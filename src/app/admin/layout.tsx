@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { cookies } from 'next/headers';
 import { verifySessionToken } from '@/lib/security/auth';
+import demo from '@/lib/security/public-demo.json';
 import {
   LayoutDashboard,
   Layers,
@@ -26,7 +27,8 @@ interface Props {
 export default async function AdminLayout({ children }: Props) {
   const cookieStore = await cookies();
   const token = cookieStore.get('mavvix_admin_session')?.value;
-  const admin = token ? verifySessionToken(token) : null;
+  const admin = token ? verifySessionToken(token, true) : null;
+  const isPublicDemo = admin?.email === demo.email;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
@@ -34,7 +36,7 @@ export default async function AdminLayout({ children }: Props) {
       <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link href="/admin" className="flex items-center gap-3">
+            <Link href={isPublicDemo ? "/admin/demo" : "/admin"} className="flex items-center gap-3">
               <div className="relative w-32 h-8">
                 <Image
                   src="/assets/mavvix/site-logo-dark-bg.png"
@@ -48,7 +50,7 @@ export default async function AdminLayout({ children }: Props) {
               </span>
             </Link>
 
-            {admin && (
+            {admin && !isPublicDemo && (
               <nav className="hidden md:flex items-center gap-4 ml-6 pl-6 border-l border-slate-800 text-xs">
                 <Link href="/admin" className="text-slate-300 hover:text-white flex items-center gap-1.5 font-medium">
                   <LayoutDashboard className="w-3.5 h-3.5 text-cyan-400" />

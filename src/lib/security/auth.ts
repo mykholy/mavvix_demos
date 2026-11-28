@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import demo from './public-demo.json';
 import { queryOne, execute } from '../db';
 
 export interface AdminUser {
@@ -24,6 +25,8 @@ export function verifyCredentials(email: string, plainText: string): AdminUser |
   );
 
   if (!user) return null;
+  if (user.email === demo.legacyOperator) return null;
+  if (user.email === demo.email && (process.env.DEMO_MODE !== 'true' || user.role !== 'viewer')) return null;
   const valid = verifyPassword(plainText, user.password_hash);
   if (!valid) return null;
 
@@ -53,7 +56,7 @@ export function createAdminSession(adminId: string): { sessionId: string; token:
   return { sessionId, token: rawToken, expiresAt };
 }
 
-export function verifySessionToken(rawToken: string): AdminUser | null {
+export function verifySessionToken(rawToken: string, allowPublicDemo = false): AdminUser | null {
   if (!rawToken) return null;
   const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
 
@@ -65,7 +68,9 @@ export function verifySessionToken(rawToken: string): AdminUser | null {
     [tokenHash]
   );
 
-  return row || null;
+  if (!row || row.email === demo.legacyOperator) return null;
+  if (row.email === demo.email && (!allowPublicDemo || process.env.DEMO_MODE !== 'true' || row.role !== 'viewer')) return null;
+  return row;
 }
 
 export function revokeSession(rawToken: string): void {

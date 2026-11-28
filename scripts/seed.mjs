@@ -20,9 +20,9 @@ const seedData = JSON.parse(fs.readFileSync(path.join(rootDir, '05_ENGINEERING',
 const designSystems = JSON.parse(fs.readFileSync(path.join(rootDir, '02_DESIGN', 'DESIGN_SYSTEMS.json'), 'utf8'));
 
 // 1. Seed Admin User
-const adminEmail = process.env.ADMIN_BOOTSTRAP_EMAIL;
+const adminEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
 const adminPass = process.env.ADMIN_BOOTSTRAP_PASSWORD;
-if (adminEmail && adminPass && adminPass.length >= 16) {
+if (adminEmail && !['admin@mavvix.demo', 'operator@mavvix.local'].includes(adminEmail) && adminPass && adminPass.length >= 16) {
   const passHash = bcrypt.hashSync(adminPass, 12);
   db.prepare("INSERT INTO admin_users (id, email, password_hash, role, active) VALUES ('admin-01', ?, ?, 'owner', 1) ON CONFLICT(email) DO UPDATE SET password_hash = excluded.password_hash")
     .run(adminEmail.toLowerCase().trim(), passHash);
