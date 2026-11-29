@@ -89,7 +89,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       db.exec('ROLLBACK');
       throw error;
     }
-    for (const locale of ['ar', 'en']) revalidatePath('/' + locale + '/preview/' + slug, 'layout');
+    revalidatePath('/[locale]/preview/' + slug, 'layout');
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Site settings transaction failed', error instanceof Error ? error.message : String(error));

@@ -33,7 +33,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
     }
 
     const refreshSite = () => {
-      for (const locale of ['ar', 'en']) revalidatePath('/' + locale + '/preview/' + slug, 'layout');
+      revalidatePath('/[locale]/preview/' + slug, 'layout');
     };
 
     if (action === 'create') {
