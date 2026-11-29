@@ -54,7 +54,7 @@ export default async function DentalServiceDetailPage(
 
   const visitFlow = Array.isArray(service.body?.visit_flow) ? service.body.visit_flow : [
     isAr ? 'الترحيب والاستماع إلى أي مخاوف أو رغبات للمراجع' : 'Welcome and initial consultation regarding your goals',
-    isAr ? 'الفحص المباشر باستخدام تصوير رقمي لطيف' : 'Gentle examination supported by low-dose digital diagnostics',
+    isAr ? 'مناقشة الفحص وما قد يتطلبه الموعد' : 'Discuss what the examination may involve',
     isAr ? 'شرح التقرير والاتفاق على الخطة والخيارات البديلة' : 'Discussion of findings and collaborative roadmap selection'
   ];
 

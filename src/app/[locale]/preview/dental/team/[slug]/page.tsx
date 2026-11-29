@@ -57,10 +57,7 @@ export default async function DentalPractitionerDetailPage(
 
   const qualifications = Array.isArray(doc.details?.qualifications)
     ? doc.details.qualifications
-    : [
-        isAr ? 'زمالة الدراسات العليا في طب الأسنان التحفظي' : 'Postgraduate Fellowship in Restorative Dentistry',
-        isAr ? 'اعتماد بروتوكولات العناية المهدئة وتقليل قلق المراجعين' : 'Certified in Gentle Clinical Techniques & Patient De-escalation'
-      ];
+    : [];
 
   const philosophy = doc.details?.philosophy || (
     isAr
@@ -142,20 +139,22 @@ export default async function DentalPractitionerDetailPage(
 
             {/* Qualifications & Consultation Days */}
             <div className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2C5251]">
-                  <Award className="w-4 h-4 text-[#2C5251]" />
-                  <span>{isAr ? 'مجالات التأهيل السريري' : 'Clinical Focus & Background'}</span>
+              {qualifications.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2C5251]">
+                    <Award className="w-4 h-4 text-[#2C5251]" />
+                    <span>{isAr ? 'خلفية الملف التعريفي النموذجي' : 'Sample profile background'}</span>
+                  </div>
+                  <ul className="space-y-1.5 text-xs text-[#557874]">
+                    {qualifications.map((q: string, idx: number) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#2C5251] flex-shrink-0 mt-0.5" />
+                        <span>{q}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="space-y-1.5 text-xs text-[#557874]">
-                  {qualifications.map((q: string, idx: number) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2C5251] flex-shrink-0 mt-0.5" />
-                      <span>{q}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              )}
 
               <div className="p-3 rounded-xl bg-[#F0F7F4] border border-[#D5E3DE] text-xs text-[#2C5251]">
                 <div className="flex items-center gap-2 font-semibold mb-1">

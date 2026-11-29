@@ -164,6 +164,14 @@ try{
      await page.screenshot({path:path.join(out,png),fullPage:true,animations:'disabled',timeout:25000});
      entry.screenshot=png;
      entry.title=pre.title;
+     if(sector==='dental'&&!subpath&&viewport.name==='mobile-390'){
+       const topic=page.locator('button[aria-controls=lumen-visit-topic]').nth(3);
+       await topic.focus();
+       await page.keyboard.press('Enter');
+       assert.equal(await topic.getAttribute('aria-pressed'),'true');
+       assert.match(await page.locator('#lumen-visit-topic').innerText(),locale==='ar'?/سبب طلب التصوير/:/Why is imaging/);
+       console.log('PASS LUMEN_VISIT_TOPIC_KEYBOARD '+locale);
+     }
      if(sector==='interiors-kitchens'&&!subpath&&['mobile-390','desktop-1440'].includes(viewport.name)){
        const studio=page.locator('#layout-studio'),buttons=studio.locator('button[aria-pressed]');
        assert.equal(await buttons.count(),4);

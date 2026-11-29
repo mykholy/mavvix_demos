@@ -42,7 +42,7 @@ export default async function DentalLocationsPage(
           <p className="text-sm sm:text-base text-[#466662] leading-relaxed">
             {isAr
               ? 'ثلاثة مواقع مصممة بعناية فائقة لتوفير بيئة علاجية مريحة وخالية من التوتر، مجهزة بأحدث تقنيات التصوير الرقمي ونظم التعقيم فائقة الدقة.'
-              : 'Three restorative environments engineered for calm consultations, state-of-the-art low-dose digital imaging, and certified sterilization standards.'}
+              : 'Explore three sample location profiles and see how consultation details can be presented before a visit.'}
           </p>
         </div>
 
