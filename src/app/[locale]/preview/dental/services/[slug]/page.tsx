@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { ClinicalReferencePhoto } from '../../ClinicalReferencePhoto';
 import { notFound } from 'next/navigation';
 import { Locale } from '@/lib/i18n/config';
 import { getDentalServiceBySlug, getDentalPractitioners } from '@/lib/db/repositories';
@@ -109,6 +110,7 @@ export default async function DentalServiceDetailPage(
             {service.summary}
           </p>
 
+          <ClinicalReferencePhoto slug={service.slug} locale={locale} hero/>
           <div className="pt-4 border-t border-[#EAEFEF] flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-xs text-[#557874]">
               <Clock className="w-4 h-4 text-[#2C5251]" />

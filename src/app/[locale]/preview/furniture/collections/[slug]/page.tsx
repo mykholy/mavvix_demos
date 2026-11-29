@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { OaklineReferencePhoto } from '../../OaklineReferencePhoto';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/i18n/config';
@@ -26,7 +27,7 @@ export default async function OakProductDetail(props:{params: Promise<{locale:Lo
  const p=oakProduct(slug);if(!p)notFound();const ar=locale==='ar';
  return <div><section className="bg-[#3E3025] text-[#F9F1E7] py-16 sm:py-24"><div className="max-w-7xl mx-auto px-5 sm:px-8">
   <nav className="text-xs text-[#E3CDAF]"><Link href={oakPath(locale)}>{ar?'الرئيسية':'Home'}</Link> / <Link href={oakPath(locale,'collections')}>{ar?'القطع':'Collection'}</Link> / {p.title[locale]}</nav>
-  <div className="mt-14 grid lg:grid-cols-[1fr_.5fr] gap-12 items-end"><div><p className="text-xs font-bold text-[#E3BE8F] tracking-[.2em]">OAKLINE OBJECT FILE / {String(p.rank).padStart(2,'0')}</p><h1 className="oakline-display text-5xl sm:text-7xl mt-6 leading-tight">{p.title[locale]}</h1><p className="mt-7 leading-9 text-base text-[#EADCC9] max-w-3xl">{p.summary[locale]}</p></div><Link href={oakPath(locale,'quote')+'?product='+p.slug} className="px-7 py-5 bg-[#E1BB8A] text-[#392C24] font-bold text-sm flex gap-3 items-center w-fit">{ar?'اختار الخامة والمقاس':'CONFIGURE A QUOTE BRIEF'}<ArrowUpRight size={18}/></Link></div>
+  <div className="mt-14 grid lg:grid-cols-[1fr_.75fr] gap-8 items-center"><div><p className="text-xs font-bold text-[#E3BE8F] tracking-[.2em]">OAKLINE OBJECT FILE / {String(p.rank).padStart(2,'0')}</p><h1 className="oakline-display text-5xl sm:text-7xl mt-6 leading-tight">{p.title[locale]}</h1><p className="mt-7 leading-9 text-base text-[#EADCC9] max-w-3xl">{p.summary[locale]}</p><Link href={oakPath(locale,'quote')+'?product='+p.slug} className="mt-7 px-7 py-5 bg-[#E1BB8A] text-[#392C24] font-bold text-sm flex gap-3 items-center w-fit">{ar?'اختار الخامة والمقاس':'CONFIGURE A QUOTE BRIEF'}<ArrowUpRight size={18}/></Link></div><OaklineReferencePhoto slug={p.slug} locale={locale} hero/></div>
  </div></section>
  <section className="max-w-7xl mx-auto px-5 sm:px-8 py-20 grid lg:grid-cols-[.5fr_1fr] gap-10"><div><Armchair size={37} className="text-[#87623F]"/><h2 className="oakline-display text-4xl mt-7">{ar?'الفكرة وراء القطعة':'The design considerations'}</h2></div><p className="text-[#66503C] leading-[2.1] text-base sm:text-lg">{p.body[locale]}</p></section>
  <section className="bg-[#EAE0D2] py-20"><div className="max-w-7xl mx-auto px-5 sm:px-8"><h2 className="oakline-display text-4xl">{ar?'نطاق المقاسات المبدئية':'Indicative dimension bounds'}</h2><p className="mt-5 text-sm leading-8 text-[#66503C]">{ar?'هذه حدود لتجربة طلب التصميم فقط، وليست مواصفات تصنيع أو قطعة منتجة.':'The ranges are for a consistent enquiry form, not actual manufacturing drawings or offered SKU specifications.'}</p>
