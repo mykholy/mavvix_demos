@@ -302,6 +302,25 @@ try {
   }
   tag('Owner changes reach warmed public routes in Arabic and English across both data models and the ecommerce header');
 
+  const inventory = '/api/admin/sites/wholesale/items';
+  const newItem = await request(first, inventory, { method: 'POST', data: {
+    action: 'create', itemData: { titleAr: 'عنصر اختبار', titleEn: 'QA inventory item ' + randomUUID(), summaryAr: '', summaryEn: '', category: 'general' },
+  }});
+  assert.equal(newItem.status(), 200, await newItem.text());
+  const { item } = await newItem.json();
+  const change = { action: 'update', itemId: item.id, itemData: { titleEn: 'Updated via saved ID' } };
+  assert.equal((await request(first, '/api/admin/sites/recruitment/items', { method: 'POST', data: change })).status(), 404);
+  assert.equal((await request(first, inventory, { method: 'POST', data: change })).status(), 200);
+  const itemDb = new DatabaseSync(livePath, { readOnly: true });
+  try {
+    assert.equal(JSON.parse(itemDb.prepare('SELECT content_json FROM portfolio_services WHERE id=?').get(item.id).content_json).title.en, 'Updated via saved ID');
+  } finally {
+    itemDb.close();
+  }
+  assert.equal((await request(first, inventory, { method: 'POST', data: { action: 'delete', itemId: item.id } })).status(), 200);
+  tag('Owner inventory uses stored IDs and rejects writes through another sector');
+
+
 
 
   const layouts = await browser.newContext({ baseURL: base.origin, reducedMotion: 'reduce' });

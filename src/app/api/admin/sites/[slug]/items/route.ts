@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken } from '@/lib/security/auth';
 import { getSiteBySlug } from '@/lib/db/repositories';
-import { updateDomainItem, createDomainItem, deleteDomainItem } from '@/lib/db/cms';
+import { updateDomainItem, createDomainItem, deleteDomainItem, siteOwnsDomainItem, inCmsTransaction } from '@/lib/db/cms';
 
 export async function POST(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
@@ -27,22 +27,27 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
     const body = await req.json();
     const { action = 'create', itemId, itemData } = body;
 
+    if ((action === 'update' || action === 'delete') &&
+        (typeof itemId !== 'string' || !siteOwnsDomainItem(slug, itemId))) {
+      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
+    }
+
     const refreshSite = () => {
       for (const locale of ['ar', 'en']) revalidatePath('/' + locale + '/preview/' + slug, 'layout');
     };
 
     if (action === 'create') {
-      const res = createDomainItem(slug, itemData);
+      const res = inCmsTransaction(() => createDomainItem(slug, itemData));
       refreshSite();
       return NextResponse.json({ success: true, item: res });
     } else if (action === 'update') {
       if (!itemId) return NextResponse.json({ error: 'Missing itemId' }, { status: 400 });
-      updateDomainItem(slug, itemId, itemData);
+      inCmsTransaction(() => updateDomainItem(slug, itemId, itemData));
       refreshSite();
       return NextResponse.json({ success: true });
     } else if (action === 'delete') {
       if (!itemId) return NextResponse.json({ error: 'Missing itemId' }, { status: 400 });
-      deleteDomainItem(slug, itemId);
+      inCmsTransaction(() => deleteDomainItem(slug, itemId));
       refreshSite();
       return NextResponse.json({ success: true });
     }

@@ -266,6 +266,7 @@ export function SiteDashboardClient({
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [isNewItem, setIsNewItem] = useState(false);
   const [savingItem, setSavingItem] = useState(false);
+  const [itemSaveError, setItemSaveError] = useState(false);
 
   // -------------------------------------------------------------
   // PAGES & BUILDER STATE
@@ -434,6 +435,7 @@ export function SiteDashboardClient({
 
   async function handleSaveItem() {
     if (!editingItem) return;
+    setItemSaveError(false);
     setSavingItem(true);
     try {
       const res = await fetch(`/api/admin/sites/${site.slug}/items`, {
@@ -456,10 +458,12 @@ export function SiteDashboardClient({
 
       if (res.ok) {
         if (isNewItem) {
+          const { item } = await res.json();
           setItems(prev => [
             {
               ...editingItem,
-              id: `item-${Date.now()}`,
+              id: item.id,
+              slug: item.slug,
               price_cents: Number(editingItem.price_cents)
             },
             ...prev
@@ -470,9 +474,11 @@ export function SiteDashboardClient({
           );
         }
         setEditingItem(null);
+      } else {
+        setItemSaveError(true);
       }
-    } catch (err) {
-      console.error('Error saving item:', err);
+    } catch {
+      setItemSaveError(true);
     } finally {
       setSavingItem(false);
     }
@@ -2662,6 +2668,9 @@ export function SiteDashboardClient({
               >
                 {isAr ? 'إلغاء' : 'Cancel'}
               </button>
+              <div>
+                {itemSaveError && <p role="alert" className="text-xs text-red-300">{isAr ? 'تعذّر حفظ العنصر. راجع البيانات وحاول مرة أخرى.' : 'Could not save the item. Check its details and try again.'}</p>}
+              </div>
               <button
                 onClick={handleSaveItem}
                 disabled={savingItem || !editingItem.title}

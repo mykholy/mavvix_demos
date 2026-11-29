@@ -487,7 +487,7 @@ export function getPublishedCmsPage(siteSlug: string, routeKey: string): { page:
   return fallback?.page.status === 'published' ? fallback : null;
 }
 
-function inCmsTransaction<T>(write: () => T): T {
+export function inCmsTransaction<T>(write: () => T): T {
   const db = getDb();
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -796,6 +796,27 @@ export function getSectorItems(siteSlug: string, locale: 'ar' | 'en' = 'ar'): an
   return [];
 }
 
+export function siteOwnsDomainItem(siteSlug: string, itemId: string): boolean {
+  const legacyTables: Record<string, string> = {
+    restaurant: 'restaurant_dishes',
+    'real-estate': 'property_units',
+    dental: 'catalog_items',
+    industrial: 'catalog_items',
+    ecommerce: 'catalog_items',
+    construction: 'example_projects',
+    portfolio: 'example_projects',
+    academy: 'academy_courses',
+  };
+  const table = Object.hasOwn(legacyTables, siteSlug) ? legacyTables[siteSlug] : undefined;
+  if (!table) return Boolean(queryOne(
+    'SELECT id FROM portfolio_services WHERE vertical_slug=? AND id=?', [siteSlug, itemId],
+  ));
+  return Boolean(queryOne(
+    'SELECT i.id FROM ' + table + ' i JOIN demo_sites s ON s.id=i.site_id WHERE s.slug=? AND i.id=?',
+    [siteSlug, itemId],
+  ));
+}
+
 export function updateDomainItem(siteSlug: string, itemId: string, data: {
   titleAr?: string;
   titleEn?: string;
@@ -811,32 +832,30 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
   if (!site) throw new Error(`Site not found: ${siteSlug}`);
 
   // Check if item is in portfolio_services
-  try {
-    const existingService = queryOne<{ id: string; content_json: string; category: string; active: number }>(
-      `SELECT id, content_json, category, active FROM portfolio_services WHERE id = ?`,
-      [itemId]
-    );
-    if (existingService) {
-      let content: any = {};
-      try { content = JSON.parse(existingService.content_json); } catch {}
-      if (data.titleAr) content.title = { ...content.title, ar: data.titleAr };
-      if (data.titleEn) content.title = { ...content.title, en: data.titleEn };
-      if (data.summaryAr) content.summary = { ...content.summary, ar: data.summaryAr };
-      if (data.summaryEn) content.summary = { ...content.summary, en: data.summaryEn };
-      if (data.priceCents !== undefined) content.price_cents = data.priceCents;
+  const existingService = queryOne<{ id: string; content_json: string; category: string; active: number }>(
+    `SELECT id, content_json, category, active FROM portfolio_services WHERE id = ? AND vertical_slug = ?`,
+    [itemId, siteSlug]
+  );
+  if (existingService) {
+    let content: any = {};
+    try { content = JSON.parse(existingService.content_json); } catch {}
+    if (data.titleAr) content.title = { ...content.title, ar: data.titleAr };
+    if (data.titleEn) content.title = { ...content.title, en: data.titleEn };
+    if (data.summaryAr) content.summary = { ...content.summary, ar: data.summaryAr };
+    if (data.summaryEn) content.summary = { ...content.summary, en: data.summaryEn };
+    if (data.priceCents !== undefined) content.price_cents = data.priceCents;
 
-      execute(
-        `UPDATE portfolio_services
-         SET category = COALESCE(?, category),
-             active = COALESCE(?, active),
-             content_json = ?,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = ?`,
-        [data.category, data.available, JSON.stringify(content), itemId]
-      );
-      return true;
-    }
-  } catch (e) {}
+    execute(
+      `UPDATE portfolio_services
+       SET category = COALESCE(?, category),
+           active = COALESCE(?, active),
+           content_json = ?,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = ? AND vertical_slug = ?`,
+      [data.category ?? null, data.available ?? null, JSON.stringify(content), itemId, siteSlug]
+    );
+    return true;
+  }
 
   if (siteSlug === 'restaurant') {
     execute(
@@ -845,7 +864,7 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
            price_cents = COALESCE(?, price_cents),
            available = COALESCE(?, available)
        WHERE id = ? AND site_id = ?`,
-      [data.category, data.priceCents, data.available, itemId, site.id]
+      [data.category ?? null, data.priceCents ?? null, data.available ?? null, itemId, site.id]
     );
   } else if (siteSlug === 'real-estate') {
     execute(
@@ -854,7 +873,7 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
            price_cents = COALESCE(?, price_cents),
            status = COALESCE(?, status)
        WHERE id = ? AND site_id = ?`,
-      [data.category, data.priceCents, data.status, itemId, site.id]
+      [data.category ?? null, data.priceCents ?? null, data.status ?? null, itemId, site.id]
     );
   } else if (siteSlug === 'dental' || siteSlug === 'industrial' || siteSlug === 'ecommerce') {
     execute(
@@ -863,7 +882,7 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
            base_price_cents = COALESCE(?, base_price_cents),
            status = COALESCE(?, status)
        WHERE id = ? AND site_id = ?`,
-      [data.category, data.priceCents, data.status, itemId, site.id]
+      [data.category ?? null, data.priceCents ?? null, data.status ?? null, itemId, site.id]
     );
   } else if (siteSlug === 'construction' || siteSlug === 'portfolio') {
     execute(
@@ -871,7 +890,7 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
        SET project_type = COALESCE(?, project_type),
            status = COALESCE(?, status)
        WHERE id = ? AND site_id = ?`,
-      [data.category, data.status, itemId, site.id]
+      [data.category ?? null, data.status ?? null, itemId, site.id]
     );
   } else if (siteSlug === 'academy') {
     execute(
@@ -880,7 +899,7 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
            level = COALESCE(?, level),
            status = COALESCE(?, status)
        WHERE id = ? AND site_id = ?`,
-      [data.category, data.category, data.status, itemId, site.id]
+      [data.category ?? null, data.category ?? null, data.status ?? null, itemId, site.id]
     );
   }
 
@@ -891,7 +910,7 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
        SET title = COALESCE(?, title),
            summary = COALESCE(?, summary)
        WHERE site_id = ? AND owner_id = ? AND locale = 'ar'`,
-      [data.titleAr, data.summaryAr, site.id, itemId]
+      [data.titleAr ?? null, data.summaryAr ?? null, site.id, itemId]
     );
   }
 
@@ -902,7 +921,7 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
        SET title = COALESCE(?, title),
            summary = COALESCE(?, summary)
        WHERE site_id = ? AND owner_id = ? AND locale = 'en'`,
-      [data.titleEn, data.summaryEn, site.id, itemId]
+      [data.titleEn ?? null, data.summaryEn ?? null, site.id, itemId]
     );
   }
 
@@ -1036,9 +1055,7 @@ export function deleteDomainItem(siteSlug: string, itemId: string) {
   const site = getSiteBySlug(siteSlug);
   if (!site) throw new Error(`Site not found: ${siteSlug}`);
 
-  try {
-    execute(`DELETE FROM portfolio_services WHERE id = ?`, [itemId]);
-  } catch (e) {}
+  execute(`DELETE FROM portfolio_services WHERE id = ? AND vertical_slug = ?`, [itemId, siteSlug]);
 
   if (siteSlug === 'restaurant') {
     execute(`DELETE FROM restaurant_dishes WHERE id = ? AND site_id = ?`, [itemId, site.id]);
