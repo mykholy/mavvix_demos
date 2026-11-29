@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/i18n/config';
@@ -42,12 +43,12 @@ export async function generateMetadata(props: { params: Promise<{ locale: Locale
   const description = ar
     ? 'تجربة موقع أثاث فاخرة فيها 10 قطع بتوصيف واضح وخامات وتشطيبات وقياسات وسلة طلب تسعير متعددة القطع محفوظة في النظام.'
     : 'Editorial furniture website with a real custom quote basket, precise dimensional preference fields, original product content and bilingual room-first design by Mavvix.';
-  return {
+  return withOwnerMetadata("furniture", locale === "ar" ? "ar" : "en", {
     title,
     description,
     openGraph: { title, description, type: 'website' },
     robots: { index: false, follow: false }
-  };
+  });
 }
 
 export default async function OaklineHome(props: { params: Promise<{ locale: Locale }> }) {

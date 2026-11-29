@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
@@ -29,12 +31,12 @@ export default async function VeloraLayout(props:{children:React.ReactNode;param
   <div className="bg-[#4B2834] text-[#FFF4EF] px-5 py-2 text-[11px] text-center leading-5 tracking-wide">
    {ar?'تجربة تصميم موقع صالون من مافكس · طلبات المواعيد للتوضيح ولا تمثل حجزًا مؤكدًا':'A Mavvix salon website concept · appointment enquiries are not confirmed bookings'}
   </div>
-  <header className="sticky z-40 top-0 bg-[#FBF8F4]/95 backdrop-blur-xl border-b border-[#E6D7D2]">
+  <header className="sticky z-40 top-0 bg-[#FBF8F4]/95 backdrop-blur-xl border-b border-[#E6D7D2]"><OwnerAnnouncement sector="salon-spa" locale={locale} />
    <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-[88px] flex items-center justify-between gap-3">
-    <Link href={veloraPath(locale)} className="flex items-center gap-2 sm:gap-3 shrink-0" aria-label={ar?'الصفحة الرئيسية':'Home'}>
+    <Link href={veloraPath(locale)} className="flex items-center gap-2 sm:gap-3 shrink-0" aria-label={ar?'الصفحة الرئيسية':'Home'}><OwnerBrand sector="salon-spa" locale={locale}>
      <span className="grid place-items-center w-9 sm:w-11 h-9 sm:h-11 rounded-full border border-[#AD8991] text-[#8B5362]"><Flower2 size={22} strokeWidth={1.3}/></span>
      <span><strong className="velora-display block text-2xl sm:text-3xl tracking-[.05em] font-semibold leading-none">VELORA</strong><span className="block text-[9px] text-[#77565F] tracking-[.28em] uppercase mt-1">BEAUTY · UNHURRIED</span></span>
-    </Link>
+    </OwnerBrand></Link>
     <nav className="hidden xl:flex items-center gap-7 text-xs font-semibold tracking-wide text-[#674650]" aria-label={ar?'القائمة الرئيسية':'Main menu'}>
       {nav.map(x=><Link href={x.href} key={x.href} className="hover:text-[#A26072] focus-visible:underline">{x.label}</Link>)}
     </nav>
@@ -61,7 +63,12 @@ export default async function VeloraLayout(props:{children:React.ReactNode;param
     </div>
     <div className="mt-8 flex flex-wrap justify-between gap-3 text-xs text-[#C5A8AB]"><span>© Mavvix Software — Velora Beauty editorial concept</span><Link href={'/'+locale+'/showcase'}>{ar?'باقي القطاعات':'See all industries'}</Link></div>
    </div>
-  </footer>
+  <OwnerContact sector="salon-spa" locale={locale} /></footer>
   <ContactDock sector="salon-spa" locale={locale}/>
  </div>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("salon-spa", locale === "ar" ? "ar" : "en", {});
 }

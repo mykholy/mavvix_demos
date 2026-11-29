@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import { ContactDock } from '@/components/shared/ContactDock';
 import { MobileSectorNav } from '@/components/shared/MobileSectorNav';
@@ -49,9 +51,9 @@ export default async function ConstructionLayout(props: Props) {
   return (
     <div className="bg-[#F2EFE9] text-[#162327] min-h-screen flex flex-col font-sans selection:bg-[#B85629] selection:text-white">
       {/* Brand Header */}
-      <header className="sticky top-0 z-40 bg-[#162327] text-white border-b border-stone-800">
+      <header className="sticky top-0 z-40 bg-[#162327] text-white border-b border-stone-800"><OwnerAnnouncement sector="construction" locale={locale} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <Link href={`/${locale}/preview/construction`} className="flex items-center gap-3 group">
+          <Link href={`/${locale}/preview/construction`} className="flex items-center gap-3 group"><OwnerBrand sector="construction" locale={locale}>
             <div className="w-10 h-10 rounded bg-[#B85629] flex items-center justify-center text-white font-bold tracking-widest text-lg shadow-sm">
               <Compass className="w-5 h-5 text-white" />
             </div>
@@ -63,7 +65,7 @@ export default async function ConstructionLayout(props: Props) {
                 {isAr ? 'أطلس للبناء والتطوير الهندسي' : 'General Contracting & Fit-Out'}
               </span>
             </div>
-          </Link>
+          </OwnerBrand></Link>
 
           <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold tracking-wider uppercase">
             {navLinks.map((link) => (
@@ -163,10 +165,15 @@ export default async function ConstructionLayout(props: Props) {
             <p>Designed and built for Mavvix Studio.</p>
           </div>
         </div>
-      </footer>
+      <OwnerContact sector="construction" locale={locale} /></footer>
       <div className="h-20 md:hidden" aria-hidden="true" />
       <ContactDock locale={locale} sector="construction" />
     </div>
   );
 }
 
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("construction", locale === "ar" ? "ar" : "en", {});
+}

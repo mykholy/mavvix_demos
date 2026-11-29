@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -15,7 +17,7 @@ export async function generateMetadata(props:{params: Promise<{ locale: string }
 
  const ar=locale==='ar';const title=ar?'PawWell — تجربة موقع عيادة بيطرية | Mavvix':'PawWell — Veterinary Clinic Website Experience | Mavvix';
  const description=ar?'تجربة موقع بيطري متخصصة للكلاب والقطط ورعاية الحيوانات الأليفة، مع ملفات خدمات وطلب زيارة محفوظ غير مؤكد. تصميم مافكس.':'Premium veterinary website concept by Mavvix: pet-first service guides, preventive care and a saved, nonconfirmed visit enquiry.';
- return {title,description,robots:{index:false,follow:false},openGraph:{title,description,type:'website'}};
+ return withOwnerMetadata("veterinary", locale === "ar" ? "ar" : "en", {title,description,robots:{index:false,follow:false},openGraph:{title,description,type:'website'}});
 }
 export default async function PawLayout(props:{children:React.ReactNode;params: Promise<{ locale: string }>}) {
  const params = await props.params;
@@ -39,13 +41,13 @@ export default async function PawLayout(props:{children:React.ReactNode;params: 
   <div className="bg-[#24463D] text-[#FFF6EA] text-[11px] leading-6 px-5 py-2 text-center">
    {ar?'PawWell تصور موقع بيطري من مافكس، وليس عيادة شغالة أو خط طوارئ أو حجز مؤكد':'PawWell is a Mavvix veterinary website concept, not a real hospital, emergency line or confirmed booking'}
   </div>
-  <header className="sticky z-40 top-0 bg-[#FFFEFA]/95 border-b border-[#DCE5D8] backdrop-blur-lg">
+  <header className="sticky z-40 top-0 bg-[#FFFEFA]/95 border-b border-[#DCE5D8] backdrop-blur-lg"><OwnerAnnouncement sector="veterinary" locale={locale} />
    <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-[77px] flex items-center justify-between gap-3">
-    <Link href={pawPath(locale)} className="min-w-0 flex items-center gap-2 sm:gap-3 shrink-0" aria-label={ar?'PawWell الرئيسية':'PawWell home'}>
+    <Link href={pawPath(locale)} className="min-w-0 flex items-center gap-2 sm:gap-3 shrink-0" aria-label={ar?'PawWell الرئيسية':'PawWell home'}><OwnerBrand sector="veterinary" locale={locale}>
      <span className="h-10 w-10 sm:w-12 sm:h-12 rounded-[1.2rem] bg-[#F3B98E] grid place-items-center text-[#24463D] shrink-0"><PawPrint size={24}/></span>
      <span className="block"><b className="paw-display text-[22px] sm:text-3xl font-black tracking-tight leading-none block">pawwell<span className="text-[#B56A43]">.</span></b>
       <span className="text-[9px] tracking-[.14em] uppercase mt-1 block text-[#557269]">CARE BEGINS WITH KNOWING</span></span>
-    </Link>
+    </OwnerBrand></Link>
     <nav aria-label={ar?'روابط PawWell':'PawWell navigation'} className="hidden xl:flex items-center gap-5 text-xs font-bold text-[#416056]">{nav.map(n=><Link key={n.href} href={n.href} className="hover:text-[#96502E]">{n.label}</Link>)}</nav>
     <div className="flex gap-2 items-center shrink-0">
      <Link href={pawPath(locale,'request')} className="rounded-full min-w-11 min-h-11 px-3 sm:px-6 py-3 inline-flex items-center justify-center bg-[#24463D] text-white text-xs font-extrabold hover:bg-[#31594B]" aria-label={ar?'طلب زيارة بيطرية غير مؤكدة':'Request a nonconfirmed veterinary visit'}>
@@ -66,7 +68,7 @@ export default async function PawLayout(props:{children:React.ReactNode;params: 
     </div>
    </div>
    <div className="max-w-7xl mx-auto px-5 sm:px-8 mt-12 border-t border-[#71877A] pt-5 flex flex-wrap justify-between text-xs text-[#CEE0D1] gap-3"><span>© Mavvix Software — PawWell editorial concept</span><Link href={'/'+locale+'/showcase'}>{ar?'معرض مواقع مافكس':'Mavvix website showcase'}</Link></div>
-  </footer>
+  <OwnerContact sector="veterinary" locale={locale} /></footer>
   <ContactDock sector="veterinary" locale={locale}/>
  </div>;
 }

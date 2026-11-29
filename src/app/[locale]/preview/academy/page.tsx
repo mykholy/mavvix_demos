@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
 import { SectorPhoto } from '@/components/shared/SectorPhoto';
@@ -15,7 +16,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const ar = params.locale === 'ar';
   const title = ar ? "منصة تعليمية احترافية | دورات ودروس واختبارات | مافكس" : "Learning Platform | Courses, Lessons & Quizzes | Mavvix";
   const description = ar ? "تجربة منصة تعليمية بمسارات ودورات ودروس متخصصة واختبارات وتقدم محفوظ وطلبات التحاق." : "Education platform with courses, subject-specific lessons, scored quizzes, persisted progress and enrollment enquiries.";
-  return { title, description, openGraph: {title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website'}, twitter: {card:'summary_large_image',title,description} };
+  return withOwnerMetadata("academy", params.locale === "ar" ? "ar" : "en", { title, description, openGraph: {title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website'}, twitter: {card:'summary_large_image',title,description} });
 }
 
 export default async function AcademyHomePage({

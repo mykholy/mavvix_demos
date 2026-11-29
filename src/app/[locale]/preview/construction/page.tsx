@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
 import { SectorPhoto } from '@/components/shared/SectorPhoto';
@@ -38,12 +39,12 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const description = ar
     ? 'استكشف أطلس للإنشاءات: هندسة الهياكل الخرسانية والمعدنية، تجهيزات المقرات الإدارية الفاخرة، معايير ضبط الجودة، ومعالج تسعير المناقصات التفاعلي.'
     : 'Explore Atlas Structures: civil concrete superstructures, corporate turnkey fit-outs, audited engineering compliance standards, and interactive tender scope configuration.';
-  return {
+  return withOwnerMetadata("construction", params.locale === "ar" ? "ar" : "en", {
     title,
     description,
     openGraph: { title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website' },
     twitter: { card: 'summary_large_image', title, description }
-  };
+  });
 }
 
 export default async function ConstructionHomePage(props: Props) {

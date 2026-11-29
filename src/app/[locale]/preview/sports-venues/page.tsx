@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/i18n/config';
@@ -39,12 +40,12 @@ export async function generateMetadata(props: {
   const description = ar
     ? 'تجربة موقع ملاعب رياضية ببطاقات أنواع ملاعب ودليل الفرق ووقت مفضل وطلب غير مؤكد محفوظ برقم مرجعي، وتصميم عربي وإنجليزي مميز.'
     : 'A distinctive football and padel website with real sport-format guides, court request preferences and a structured pending-only enquiry by Mavvix.';
-  return {
+  return withOwnerMetadata("sports-venues", locale === "ar" ? "ar" : "en", {
     title,
     description,
     openGraph: { title, description, type: 'website' },
     robots: { index: false, follow: false }
-  };
+  });
 }
 
 export default async function ArenaHome(props: {

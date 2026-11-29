@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/i18n/config';
@@ -40,12 +41,12 @@ export async function generateMetadata(props: {
   const description = ar
     ? 'تجربة موقع صالون تجميل بخدمات الشعر والأظافر والعناية وجدول استفسار منظم ومجلة تجميل. تصميم مافكس عربي وإنجليزي بدون حجوزات وهمية.'
     : 'Explore an editorial salon website with bilingual hair, nails and wellbeing service dossiers, curated beauty content and a pending-only appointment enquiry.';
-  return {
+  return withOwnerMetadata("salon-spa", locale === "ar" ? "ar" : "en", {
     title,
     description,
     openGraph: { title, description, type: 'website' },
     robots: { index: false, follow: false }
-  };
+  });
 }
 
 export default async function VeloraHome(props: { params: Promise<{ locale: Locale }> }) {

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export function AcademyHeader({ locale }: { locale: 'ar' | 'en' }) {
+export function AcademyHeader({ locale, ownerBrand }: { locale: 'ar' | 'en'; ownerBrand?: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const isAr = locale === 'ar';
@@ -24,7 +24,7 @@ export function AcademyHeader({ locale }: { locale: 'ar' | 'en' }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Brand Logo */}
-          <Link href={`/${locale}/preview/academy`} className="flex items-center gap-3 group">
+          <Link href={`/${locale}/preview/academy`} className="flex items-center gap-3 group">{ownerBrand ?? <>
             <span className="w-10 h-10 rounded-xl bg-[#192A48] text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:bg-[#5F67B5] transition-colors">
               N
             </span>
@@ -36,7 +36,7 @@ export function AcademyHeader({ locale }: { locale: 'ar' | 'en' }) {
                 {isAr ? 'أكاديمية مهنية متقدمة' : 'Applied Tech Academy'}
               </span>
             </div>
-          </Link>
+          </>}</Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-7">

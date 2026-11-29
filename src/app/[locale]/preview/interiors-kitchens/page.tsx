@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/i18n/config';
@@ -11,7 +12,7 @@ export async function generateMetadata({params}:{params:Promise<{locale:Locale}>
  const {locale}=await params;const ar=locale==='ar';
  const title=ar?'Forma Atelier | مطابخ وديكور حسب المساحة — تصميم من مافكس':'Forma Atelier | Bespoke kitchen & interior website by Mavvix';
  const description=ar?'استكشف تخطيطات المطابخ والخامات وابدأ ملف استشارة تصميم مبدئي.':'Explore kitchen layouts, finishes and an interactive preliminary design brief.';
- return {title,description,robots:{index:false,follow:false},openGraph:{title,description,type:'website',images:[formaPhoto('exclusive').url]}};
+ return withOwnerMetadata("interiors-kitchens", locale === "ar" ? "ar" : "en", {title,description,robots:{index:false,follow:false},openGraph:{title,description,type:'website',images:[formaPhoto('exclusive').url]}});
 }
 
 export default async function FormaHome({params}:{params:Promise<{locale:Locale}>}){

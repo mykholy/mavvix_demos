@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useOrder } from '@/lib/restaurant/order-context';
 
-export function RestaurantHeader({ locale }: { locale: 'ar' | 'en' }) {
+export function RestaurantHeader({ locale, ownerBrand }: { locale: 'ar' | 'en'; ownerBrand?: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { itemCount } = useOrder();
   const pathname = usePathname();
@@ -27,7 +27,7 @@ export function RestaurantHeader({ locale }: { locale: 'ar' | 'en' }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Brand Logo */}
-          <Link href={`/${locale}/preview/restaurant`} className="flex items-center gap-3 group">
+          <Link href={`/${locale}/preview/restaurant`} className="flex items-center gap-3 group">{ownerBrand ?? <>
             <span className="w-10 h-10 rounded-full bg-[#984321] text-white flex items-center justify-center font-serif text-xl font-bold shadow-sm group-hover:bg-[#9E4A28] transition-colors">
               ز
             </span>
@@ -39,7 +39,7 @@ export function RestaurantHeader({ locale }: { locale: 'ar' | 'en' }) {
                 {isAr ? 'مطبخ وتراث شرقي' : 'Heritage Culinary'}
               </span>
             </div>
-          </Link>
+          </>}</Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-7">

@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
 import { SectorPhoto } from '@/components/shared/SectorPhoto';
@@ -31,7 +32,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const ar = params.locale === 'ar';
   const title = ar ? "موقع توريدات صناعية | كتالوج ومقارنة وRFQ | مافكس" : "Industrial Supply Website | Technical Catalogue & RFQ | Mavvix";
   const description = ar ? "موقع توريدات متخصص يعرض مواصفات المنتجات الصناعية ومقارنتها وتجهيز طلب عروض أسعار متعدد البنود." : "Technical B2B catalogue with material specifications, product comparison and a multi-item procurement quotation journey.";
-  return { title, description, openGraph: {title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website'}, twitter: {card:'summary_large_image',title,description} };
+  return withOwnerMetadata("industrial", params.locale === "ar" ? "ar" : "en", { title, description, openGraph: {title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website'}, twitter: {card:'summary_large_image',title,description} });
 }
 
 export default async function IndustrialHomePage(props: Props) {

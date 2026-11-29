@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import { SectorUtilityBar } from '@/components/shared/SectorUtilityBar';
 import { ContactDock } from '@/components/shared/ContactDock';
@@ -29,10 +31,10 @@ export default async function PortfolioLayout(
     <div className="min-h-screen flex flex-col bg-[#F6F5F2] text-[#0F0F10] font-sans antialiased selection:bg-[#CCFF00] selection:text-[#0F0F10]">
       <SectorUtilityBar sector="portfolio" locale={locale} />
       {/* Swiss Editorial Header */}
-      <header className="sticky top-0 z-40 bg-[#F6F5F2]/95 backdrop-blur-md border-b border-[#E2E0D8]">
+      <header className="sticky top-0 z-40 bg-[#F6F5F2]/95 backdrop-blur-md border-b border-[#E2E0D8]"><OwnerAnnouncement sector="portfolio" locale={locale} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           {/* Logo & Monogram */}
-          <Link href={`/${locale}/preview/portfolio`} className="flex items-center gap-3 group">
+          <Link href={`/${locale}/preview/portfolio`} className="flex items-center gap-3 group"><OwnerBrand sector="portfolio" locale={locale}>
             <div className="w-10 h-10 rounded-lg bg-[#0F0F10] text-[#CCFF00] flex items-center justify-center font-mono font-bold text-sm tracking-tighter group-hover:bg-[#CCFF00] group-hover:text-[#0F0F10] transition-colors">
               SH
             </div>
@@ -44,7 +46,7 @@ export default async function PortfolioLayout(
                 {isAr ? 'إدارة إبداعية وتصميم أنظمة' : 'Design Direction & Systems'}
               </p>
             </div>
-          </Link>
+          </OwnerBrand></Link>
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-wider text-[#57544C]">
@@ -178,10 +180,15 @@ export default async function PortfolioLayout(
             </div>
           </div>
         </div>
-      </footer>
+      <OwnerContact sector="portfolio" locale={locale} /></footer>
       <div className="h-20 md:hidden" aria-hidden="true" />
       <ContactDock locale={locale} sector="portfolio" />
     </div>
   );
 }
 
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("portfolio", locale === "ar" ? "ar" : "en", {});
+}

@@ -264,6 +264,45 @@ try {
   }
   tag('Owner settings persist and audit atomically on both SQLite architectures');
 
+  for (const slug of ['construction', 'wholesale', 'ecommerce']) {
+    const storefront = await first.newPage();
+    assert.equal((await storefront.goto('/en/preview/' + slug)).status(), 200);
+    const endpoint = '/api/admin/sites/' + slug + '/settings';
+    const prefix = 'Live fixture ' + slug;
+    const response = await saveSettings(first, endpoint, {
+      nameEn: prefix, nameAr: 'هوية اختبار ' + slug,
+      themeUpdates: {
+        logoMode: 'image', logoUrl: '/assets/mavvix/site-logo-dark-bg.png',
+        faviconUrl: '/assets/mavvix/favicon.ico',
+        announcementActive: true, announcementTextEn: 'A new public announcement',
+        announcementTextAr: 'إعلان موقع جديد', announcementUrl: '/en/showcase',
+        contactEmail: 'qa-presentation@example.invalid',
+        metaTitleEn: prefix + ' SEO',
+      }
+    });
+    assert.equal(response.status(), 200, await response.text());
+    await storefront.reload();
+    const brand = storefront.locator('[data-owner-brand="' + slug + '"]');
+    await brand.getByText(prefix, { exact: true }).waitFor();
+    assert.equal(await brand.locator('img').getAttribute('src'), '/assets/mavvix/site-logo-dark-bg.png');
+    assert.match(await storefront.title(), new RegExp(prefix + ' SEO'));
+    await storefront.locator('[data-owner-announcement]').getByText('A new public announcement').waitFor();
+    assert.equal(await storefront.locator('[data-owner-contact] a[href="mailto:qa-presentation@example.invalid"]').count(), 1);
+    await storefront.goto('/ar/preview/' + slug);
+    await storefront.locator('[data-owner-brand="' + slug + '"]').getByText('هوية اختبار ' + slug).waitFor();
+    await storefront.locator('[data-owner-announcement]').getByText('إعلان موقع جديد').waitFor();
+    await storefront.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await storefront.evaluate(() => document.documentElement.scrollWidth <= innerWidth), slug + ' owner settings overflow');
+    await storefront.screenshot({ path: join(out, 'owner-' + slug + '-ar-390.png'), animations: 'disabled' });
+
+    assert.equal((await saveSettings(first, endpoint, { themeUpdates: { announcementActive: false } })).status(), 200);
+    await storefront.reload();
+    assert.equal(await storefront.locator('[data-owner-announcement]').count(), 0);
+    await storefront.close();
+  }
+  tag('Owner changes reach warmed public routes in Arabic and English across both data models and the ecommerce header');
+
+
 
   const layouts = await browser.newContext({ baseURL: base.origin, reducedMotion: 'reduce' });
   const visual = await layouts.newPage();

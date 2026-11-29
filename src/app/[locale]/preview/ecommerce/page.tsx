@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
 import { SectorPhoto } from '@/components/shared/SectorPhoto';
@@ -19,7 +20,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const ar = params.locale === 'ar';
   const title = ar ? "متجر إلكتروني راقٍ | مجموعات ومنتجات وتسوق | تصميم مافكس" : "Premium Ecommerce Website | Fashion Storefront | Mavvix";
   const description = ar ? "تصميم متجر بأقسام متخصصة وVariants وسلة وتسعير شحن وطلبات محمية وتجربة موبايل مصممة للبيع." : "A premium boutique storefront with collections, product options, cart, delivery estimates and private order receipts.";
-  return { title, description, openGraph: {title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website'}, twitter: {card:'summary_large_image',title,description} };
+  return withOwnerMetadata("ecommerce", params.locale === "ar" ? "ar" : "en", { title, description, openGraph: {title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website'}, twitter: {card:'summary_large_image',title,description} });
 }
 
 export default async function EcommerceStorefrontPage(

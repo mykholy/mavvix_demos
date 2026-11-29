@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import { ContactDock } from '@/components/shared/ContactDock';
 import { MobileSectorNav } from '@/components/shared/MobileSectorNav';
@@ -51,9 +53,9 @@ export default async function IndustrialLayout(props: Props) {
   return (
     <div className="bg-[#F4F6F6] text-[#12243C] min-h-screen flex flex-col font-sans selection:bg-[#DE9E37] selection:text-slate-900">
       {/* Brand Header */}
-      <header className="sticky top-0 z-40 bg-[#12243C] text-white border-b border-slate-800">
+      <header className="sticky top-0 z-40 bg-[#12243C] text-white border-b border-slate-800"><OwnerAnnouncement sector="industrial" locale={locale} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <Link href={`/${locale}/preview/industrial`} className="flex items-center gap-3 group">
+          <Link href={`/${locale}/preview/industrial`} className="flex items-center gap-3 group"><OwnerBrand sector="industrial" locale={locale}>
             <div className="w-10 h-10 rounded bg-[#DE9E37] flex items-center justify-center text-slate-950 font-black tracking-widest text-lg shadow-sm">
               <Factory className="w-5 h-5 text-slate-950" />
             </div>
@@ -65,7 +67,7 @@ export default async function IndustrialLayout(props: Props) {
                 {isAr ? 'فيرولاين للصناعات والتوريدات المعدنية' : 'Industrial Supplies & Precision Manufacturing'}
               </span>
             </div>
-          </Link>
+          </OwnerBrand></Link>
 
           <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold tracking-wider uppercase">
             {navLinks.map((link) => (
@@ -165,10 +167,15 @@ export default async function IndustrialLayout(props: Props) {
             <p>Built for Mavvix Studio.</p>
           </div>
         </div>
-      </footer>
+      <OwnerContact sector="industrial" locale={locale} /></footer>
       <div className="h-20 md:hidden" aria-hidden="true" />
       <ContactDock locale={locale} sector="industrial" />
     </div>
   );
 }
 
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("industrial", locale === "ar" ? "ar" : "en", {});
+}

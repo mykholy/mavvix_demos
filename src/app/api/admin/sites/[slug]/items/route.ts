@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken } from '@/lib/security/auth';
@@ -15,6 +16,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
       return NextResponse.json({ error: 'Unauthorized / غير مصرح' }, { status: 401 });
     }
 
+    if (admin.role === 'viewer') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
     const { slug } = params;
     const site = getSiteBySlug(slug);
     if (!site) {
@@ -24,16 +27,23 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
     const body = await req.json();
     const { action = 'create', itemId, itemData } = body;
 
+    const refreshSite = () => {
+      for (const locale of ['ar', 'en']) revalidatePath('/' + locale + '/preview/' + slug, 'layout');
+    };
+
     if (action === 'create') {
       const res = createDomainItem(slug, itemData);
+      refreshSite();
       return NextResponse.json({ success: true, item: res });
     } else if (action === 'update') {
       if (!itemId) return NextResponse.json({ error: 'Missing itemId' }, { status: 400 });
       updateDomainItem(slug, itemId, itemData);
+      refreshSite();
       return NextResponse.json({ success: true });
     } else if (action === 'delete') {
       if (!itemId) return NextResponse.json({ error: 'Missing itemId' }, { status: 400 });
       deleteDomainItem(slug, itemId);
+      refreshSite();
       return NextResponse.json({ success: true });
     }
 

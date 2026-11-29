@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
@@ -40,12 +41,12 @@ export async function generateMetadata(props: {
   const description = ar
     ? 'استكشف منصة صيانة سيارات متطورة تجمع بين الفحص الحاسوبي والفيزيائي المنهجي، معاير الأعطال، ومسارات صيانة شفافة بلا تخمين عشوائي.'
     : 'Explore a premium automotive engineering website with root-cause diagnostic workflows, component calibrators, and transparent manufacturer-grade service journeys.';
-  return {
+  return withOwnerMetadata("auto-service", params.locale === "ar" ? "ar" : "en", {
     title,
     description,
     openGraph: { title, description, type: 'website' },
     twitter: { card: 'summary_large_image', title, description }
-  };
+  });
 }
 
 export default async function AutoServiceHome(props: {

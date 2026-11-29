@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import {
@@ -46,12 +47,12 @@ export async function generateMetadata(props: {
   const description = ar
     ? 'موقع متكامل لخدمات التكييف والسباكة والكهرباء وحجز طلب معاينة غير مؤكد، وتجربة عربية وإنجليزية احترافية.'
     : 'Distinct home services website with AC, plumbing, electrical and safe three-step service enquiries, developed by Mavvix.';
-  return {
+  return withOwnerMetadata("home-maintenance", locale === "ar" ? "ar" : "en", {
     title,
     description,
     openGraph: { title, description, type: 'website' },
     twitter: { card: 'summary_large_image', title, description }
-  };
+  });
 }
 
 export default async function HomeCarePage(props: {
