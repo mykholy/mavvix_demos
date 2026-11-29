@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken } from '@/lib/security/auth';
 import { getSiteBySlug } from '@/lib/db/repositories';
-import { getSitePages, createCustomPage, updateCustomPage, deleteCustomPage, siteOwnsCmsPage } from '@/lib/db/cms';
+import { getSitePages, createCustomPage, updateCustomPage, deleteCustomPage, siteOwnsCmsPage, getCmsPublicationHistory, restoreCmsPublication } from '@/lib/db/cms';
 
 export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
   const token = req.cookies.get('mavvix_admin_session')?.value;
@@ -17,6 +17,11 @@ export async function GET(req: NextRequest, props: { params: Promise<{ slug: str
       return NextResponse.json({ error: 'Site not found' }, { status: 404 });
     }
 
+    const pageId = req.nextUrl.searchParams.get('pageId');
+    if (pageId) {
+      if (!siteOwnsCmsPage(slug, pageId)) return NextResponse.json({ error: 'Page not found' }, { status: 404 });
+      return NextResponse.json({ revisions: getCmsPublicationHistory(slug, pageId) }, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     const pages = getSitePages(slug);
     return NextResponse.json({ pages }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error: any) {
@@ -35,6 +40,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
     if (!admin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if (admin.role === 'viewer') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const { slug } = params;
     const site = getSiteBySlug(slug);
@@ -42,6 +48,9 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
       return NextResponse.json({ error: 'Site not found' }, { status: 404 });
     }
 
+    if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+      return NextResponse.json({ error: 'Expected JSON' }, { status: 415 });
+    }
     const body = await req.json();
     const newPage = createCustomPage(slug, body);
     return NextResponse.json({ success: true, page: newPage });
@@ -63,9 +72,13 @@ export async function PUT(
     if (!admin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if (admin.role === 'viewer') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
+    if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+      return NextResponse.json({ error: 'Expected JSON' }, { status: 415 });
+    }
     const body = await req.json();
-    const { pageId, ...updates } = body;
+    const { pageId, restoreRevision, ...updates } = body;
     if (!pageId) {
       return NextResponse.json({ error: 'Missing pageId' }, { status: 400 });
     }
@@ -73,7 +86,19 @@ export async function PUT(
       return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
 
-    updateCustomPage(pageId, updates);
+    if (restoreRevision !== undefined) {
+      if (!Number.isSafeInteger(restoreRevision) || restoreRevision < 1) {
+        return NextResponse.json({ error: 'Invalid revision' }, { status: 400 });
+      }
+      if (!restoreCmsPublication((await params).slug, pageId, restoreRevision)) {
+        return NextResponse.json({ error: 'Revision not found' }, { status: 404 });
+      }
+    } else {
+      if (updates.status !== undefined && updates.status !== 'draft' && updates.status !== 'published') {
+        return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
+      }
+      updateCustomPage(pageId, updates);
+    }
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error('Error updating custom page:', error);
@@ -93,6 +118,7 @@ export async function DELETE(
     if (!admin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if (admin.role === 'viewer') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const { searchParams } = new URL(req.url);
     const pageId = searchParams.get('pageId');

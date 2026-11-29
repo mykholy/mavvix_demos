@@ -120,7 +120,13 @@ test('additive schema upgrades on existing legacy database without dropping its 
   db.prepare("INSERT INTO demo_sites(id,slug,name_ar,name_en) VALUES('legacy-1','construction','قديم','Original')").run();
   db.prepare("INSERT INTO admin_users(id,email,password_hash,role) VALUES('demo-admin','admin@mavvix.demo','fixed','owner')").run();
   const migrations=applyPortfolioMigrations(db,root);
-  assert.equal(migrations.length,4);
+  assert.deepEqual(migrations, [
+   '0001_portfolio_verticals.sql',
+   '0002_portfolio_request_idempotency.sql',
+   '0003_portfolio_request_notes.sql',
+   '0004_disable_demo_admin_users.sql',
+   '0005_cms_publications.sql',
+  ]);
   assert.equal(applyPortfolioMigrations(db,root).length,0);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM demo_sites WHERE id='legacy-1'").get().n,1);
   assert.equal(db.prepare("SELECT active FROM admin_users WHERE id='demo-admin'").get().active,0);
