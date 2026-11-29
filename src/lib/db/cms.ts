@@ -475,6 +475,66 @@ export function getPageByRouteKey(siteSlug: string, routeKey: string): { page: C
   return null;
 }
 
+export function getPublishedCmsPage(siteSlug: string, routeKey: string): { page: CMSPage; sections: CMSSection[] } | null {
+  const row = queryOne<{ payload: string | null }>(
+    `SELECT h.payload FROM custom_cms_pages p
+     LEFT JOIN cms_publications h ON h.page_id = p.id AND p.status = 'published'
+     WHERE p.site_slug = ? AND p.route_key = ?
+     ORDER BY h.revision DESC LIMIT 1`, [siteSlug, routeKey],
+  );
+  if (row) return row.payload ? JSON.parse(row.payload) : null;
+  const fallback = getPageByRouteKey(siteSlug, routeKey);
+  return fallback?.page.status === 'published' ? fallback : null;
+}
+
+function inCmsTransaction<T>(write: () => T): T {
+  const db = getDb();
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = write();
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function recordPublication(pageId: string) {
+  execute(
+    `INSERT INTO cms_publications(page_id, revision, payload)
+     SELECT id, revision, payload FROM cms_page_documents WHERE id = ?`, [pageId],
+  );
+}
+
+export function getCmsPublicationHistory(siteSlug: string, pageId: string) {
+  return query<{ revision: number; published_at: string }>(
+    `SELECT h.revision, h.published_at FROM cms_publications h
+     JOIN custom_cms_pages p ON p.id = h.page_id
+     WHERE p.site_slug = ? AND p.id = ? ORDER BY h.revision DESC`, [siteSlug, pageId],
+  );
+}
+
+export function restoreCmsPublication(siteSlug: string, pageId: string, revision: number) {
+  return inCmsTransaction(() => {
+    const source = queryOne<{ payload: string }>(
+      `SELECT h.payload FROM cms_publications h JOIN custom_cms_pages p ON p.id = h.page_id
+       WHERE p.site_slug = ? AND p.id = ? AND h.revision = ?`, [siteSlug, pageId, revision],
+    );
+    if (!source) return false;
+    execute(
+      `UPDATE custom_cms_pages SET status='published', revision=revision+1, updated_at=CURRENT_TIMESTAMP
+       WHERE site_slug=? AND id=?`, [siteSlug, pageId],
+    );
+    execute(
+      `INSERT INTO cms_publications(page_id, revision, payload)
+       SELECT id, revision, json_set(?, '$.page.revision', revision, '$.page.updated_at', updated_at)
+       FROM custom_cms_pages WHERE site_slug=? AND id=?`, [source.payload, siteSlug, pageId],
+    );
+    return true;
+  });
+}
+
 // Create a custom page
 export function createCustomPage(siteSlug: string, data: {
   slug: string;
@@ -502,27 +562,30 @@ export function createCustomPage(siteSlug: string, data: {
   }
 
   const pageId = `custom-page-${siteSlug}-${cleanSlug}-${Date.now().toString(36)}`;
-  execute(
-    `INSERT INTO custom_cms_pages (id, site_slug, route_key, layout_variant, status, sort_order, revision, title_ar, title_en, seo_title_ar, seo_title_en, seo_desc_ar, seo_desc_en)
-     VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 10 FROM custom_cms_pages WHERE site_slug = ?), 1, ?, ?, ?, ?, ?, ?)`,
-    [
-      pageId,
-      siteSlug,
-      routeKey,
-      data.layoutVariant || 'default',
-      data.status || 'published',
-      siteSlug,
-      data.titleAr,
-      data.titleEn,
-      data.seoTitleAr || `${data.titleAr} • ${site.name_ar}`,
-      data.seoTitleEn || `${data.titleEn} • ${site.name_en}`,
-      data.seoDescAr || `صفحة ${data.titleAr} على منصة ${site.name_ar}`,
-      data.seoDescEn || `${data.titleEn} page on ${site.name_en}`
-    ]
-  );
+  return inCmsTransaction(() => {
+    execute(
+      `INSERT INTO custom_cms_pages (id, site_slug, route_key, layout_variant, status, sort_order, revision, title_ar, title_en, seo_title_ar, seo_title_en, seo_desc_ar, seo_desc_en)
+       VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 10 FROM custom_cms_pages WHERE site_slug = ?), 1, ?, ?, ?, ?, ?, ?)`,
+      [
+        pageId,
+        siteSlug,
+        routeKey,
+        data.layoutVariant || 'default',
+        data.status || 'published',
+        siteSlug,
+        data.titleAr,
+        data.titleEn,
+        data.seoTitleAr || `${data.titleAr} • ${site.name_ar}`,
+        data.seoTitleEn || `${data.titleEn} • ${site.name_en}`,
+        data.seoDescAr || `صفحة ${data.titleAr} على منصة ${site.name_ar}`,
+        data.seoDescEn || `${data.titleEn} page on ${site.name_en}`
+      ]
+    );
 
-  seedDefaultSectionsForPage(pageId, siteSlug, data.titleAr, data.titleEn);
-  return { id: pageId, route_key: routeKey };
+    seedDefaultSectionsForPage(pageId, siteSlug, data.titleAr, data.titleEn);
+    if (data.status !== 'draft') recordPublication(pageId);
+    return { id: pageId, route_key: routeKey };
+  });
 }
 
 export function siteOwnsCmsPage(siteSlug: string, pageId: string): boolean {
@@ -547,32 +610,35 @@ export function updateCustomPage(pageId: string, data: {
 }) {
   const customPage = queryOne<{ id: string }>(`SELECT id FROM custom_cms_pages WHERE id = ?`, [pageId]);
   if (customPage) {
-    execute(
-      `UPDATE custom_cms_pages
-       SET status = COALESCE(?, status),
-           layout_variant = COALESCE(?, layout_variant),
-           title_ar = COALESCE(?, title_ar),
-           title_en = COALESCE(?, title_en),
-           seo_title_ar = COALESCE(?, seo_title_ar),
-           seo_title_en = COALESCE(?, seo_title_en),
-           seo_desc_ar = COALESCE(?, seo_desc_ar),
-           seo_desc_en = COALESCE(?, seo_desc_en),
-           revision = revision + 1,
-           updated_at = CURRENT_TIMESTAMP
-       WHERE id = ?`,
-      [
-        data.status ?? null,
-        data.layoutVariant ?? null,
-        data.titleAr ?? null,
-        data.titleEn ?? null,
-        data.seoTitleAr ?? null,
-        data.seoTitleEn ?? null,
-        data.seoDescAr ?? null,
-        data.seoDescEn ?? null,
-        pageId
-      ]
-    );
-    return true;
+    return inCmsTransaction(() => {
+      execute(
+        `UPDATE custom_cms_pages
+         SET status = COALESCE(?, status),
+             layout_variant = COALESCE(?, layout_variant),
+             title_ar = COALESCE(?, title_ar),
+             title_en = COALESCE(?, title_en),
+             seo_title_ar = COALESCE(?, seo_title_ar),
+             seo_title_en = COALESCE(?, seo_title_en),
+             seo_desc_ar = COALESCE(?, seo_desc_ar),
+             seo_desc_en = COALESCE(?, seo_desc_en),
+             revision = revision + 1,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [
+          data.status ?? null,
+          data.layoutVariant ?? null,
+          data.titleAr ?? null,
+          data.titleEn ?? null,
+          data.seoTitleAr ?? null,
+          data.seoTitleEn ?? null,
+          data.seoDescAr ?? null,
+          data.seoDescEn ?? null,
+          pageId
+        ]
+      );
+      if (data.status === 'published') recordPublication(pageId);
+      return true;
+    });
   }
 
   // Legacy page fallback

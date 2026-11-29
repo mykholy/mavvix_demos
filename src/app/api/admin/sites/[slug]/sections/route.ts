@@ -44,7 +44,11 @@ export async function POST(
     if (!admin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if (admin.role === 'viewer') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
+    if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+      return NextResponse.json({ error: 'Expected JSON' }, { status: 415 });
+    }
     const body = await req.json();
     const { pageId, sections } = body;
 

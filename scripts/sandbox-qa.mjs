@@ -192,6 +192,42 @@ try {
   const published = await request(first, adminPages, { method: 'PUT', data: { pageId, status: 'published' } });
   assert.equal(published.status(), 200, (await published.text()).slice(0, 200));
   assert.equal((await second.request.get(draftUrl)).status(), 200);
+
+  const draftPreview = draftUrl + '?preview=draft';
+  assert.equal((await request(second, draftPreview)).status(), 404);
+  assert.equal((await request(first, draftPreview)).status(), 200);
+  const historyUrl = adminPages + '?pageId=' + pageId;
+  const getHistory = async () => (await (await request(first, historyUrl)).json()).revisions;
+  const [{ revision: originalRevision }] = await getHistory();
+  assert.equal((await request(first, '/api/admin/sites/industrial/pages?pageId=' + pageId)).status(), 404);
+  const editedSections = draftBefore.sections.map((section, index) => index === 0
+    ? { ...section, settings: { ...section.settings, titleEn: 'Private revision copy' } }
+    : section);
+  assert.equal((await request(first, adminSections, { method: 'POST', data: { pageId, sections: editedSections } })).status(), 200);
+  assert.match(await (await request(first, draftPreview)).text(), /Private revision copy/);
+  assert.doesNotMatch(await (await request(second, draftUrl)).text(), /Private revision copy/);
+  assert.equal((await request(first, adminPages, { method: 'PUT', data: { pageId, seoTitleEn: 'New private SEO title' } })).status(), 200);
+  assert.doesNotMatch(await (await request(second, draftUrl)).text(), /New private SEO title/);
+  assert.equal((await request(first, adminPages, { method: 'PUT', data: { pageId, status: 'published' } })).status(), 200);
+  assert.match(await (await request(second, draftUrl)).text(), /Private revision copy/);
+  assert.match(await (await request(second, draftUrl)).text(), /New private SEO title/);
+  assert.equal((await request(first, adminPages, { method: 'PUT', data: { pageId, restoreRevision: originalRevision } })).status(), 200);
+  assert.doesNotMatch(await (await request(second, draftUrl)).text(), /Private revision copy/);
+  assert.match(await (await request(first, draftPreview)).text(), /Private revision copy/);
+  assert.equal((await getHistory()).length, 3);
+  const studio = await first.newPage();
+  assert.equal((await studio.goto('/admin/sites/construction')).status(), 200);
+  await studio.getByRole('button', { name: /Section Builder|Visual Builder/ }).click();
+  await studio.locator('select').filter({ has: studio.locator('option[value="' + pageId + '"]') }).selectOption(pageId);
+  await studio.getByRole('link', { name: /معاينة المسودة|Preview draft/ }).waitFor();
+  await studio.getByRole('button', { name: /سجل النشر|Publication history/ }).click();
+  await studio.getByRole('button', { name: new RegExp('(?:استعادة النسخة |Restore publication )' + originalRevision + '$') }).waitFor();
+  await studio.close();
+
+  assert.equal((await request(first, adminPages, { method: 'PUT', data: { pageId, status: 'draft' } })).status(), 200);
+  assert.equal((await request(second, draftUrl)).status(), 404);
+  tag('Private preview, isolated published revisions, history, rollback and unpublish');
+
   assert.equal((await request(first, adminPages + '?pageId=' + pageId, { method: 'DELETE' })).status(), 200);
   tag('Private Owner access, public-demo isolation, CMS route scope and draft visibility');
 

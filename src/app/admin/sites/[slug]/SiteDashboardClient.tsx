@@ -1,5 +1,6 @@
 'use client';
 
+import { CmsPublishingControls } from './CmsPublishingControls';
 import { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -290,7 +291,7 @@ export function SiteDashboardClient({
     seoTitleEn: '',
     seoDescAr: '',
     seoDescEn: '',
-    status: 'published' as 'published' | 'draft'
+    status: 'draft' as 'published' | 'draft'
   });
   const [savingPage, setSavingPage] = useState(false);
 
@@ -584,6 +585,8 @@ export function SiteDashboardClient({
         })
       });
       if (res.ok) {
+        const savedPage = pages.find(page => page.id === selectedPageId);
+        if (savedPage) await loadSectionsForPage(savedPage);
         setSectionSaveFeedback(true);
         setTimeout(() => setSectionSaveFeedback(false), 3000);
       }
@@ -623,7 +626,7 @@ export function SiteDashboardClient({
           setPages(data.pages || []);
         }
         setShowPageModal(false);
-        setPageForm({ slug: '', titleAr: '', titleEn: '', seoTitleAr: '', seoTitleEn: '', seoDescAr: '', seoDescEn: '', status: 'published' });
+        setPageForm({ slug: '', titleAr: '', titleEn: '', seoTitleAr: '', seoTitleEn: '', seoDescAr: '', seoDescEn: '', status: 'draft' });
       }
     } catch (err) {
       console.error('Error creating page:', err);
@@ -928,6 +931,7 @@ export function SiteDashboardClient({
               <div className="flex items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
                 <span className="text-xs text-slate-400 px-2">{isAr ? 'الصفحة:' : 'Page:'}</span>
                 <select
+                  disabled={savingSections}
                   value={selectedPageId}
                   onChange={(e) => {
                     const p = pages.find(page => page.id === e.target.value);
@@ -1099,6 +1103,18 @@ export function SiteDashboardClient({
             </div>
           )}
 
+          {selectedPage?.id.startsWith('custom-page-') && selectedPage.route_key.startsWith('/p/') && (
+            <CmsPublishingControls
+              key={selectedPage.id}
+              endpoint={'/api/admin/sites/' + site.slug + '/pages'}
+              pageId={selectedPage.id}
+              previewUrl={'/' + lang + '/preview/' + site.slug + selectedPage.route_key}
+              ar={isAr}
+              busy={savingSections}
+              onStatus={status => setPages(current => current.map(page => page.id === selectedPage.id ? { ...page, status } : page))}
+            />
+          )}
+
           {/* Quick Preview link for selected page */}
           <div className="pt-4 flex justify-between items-center text-xs text-slate-400">
             <span>
@@ -1146,7 +1162,7 @@ export function SiteDashboardClient({
                   seoTitleEn: '',
                   seoDescAr: '',
                   seoDescEn: '',
-                  status: 'published'
+                  status: 'draft'
                 });
                 setShowPageModal(true);
               }}
