@@ -1,0 +1,141 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { MAX_WORKSPACE_BYTES, SESSION_SECONDS, type SandboxSnapshot, type SandboxWorkspace } from './model';
+
+const MAX_SESSIONS = 500;
+const MAX_WORKSPACES = 1_500;
+const MAX_CHANGES_PER_MINUTE = 60;
+const tokenPattern = /^[a-f0-9]{64}$/;
+
+let db: DatabaseSync | undefined;
+
+function database() {
+  if (db) return db;
+  const livePath = resolve(process.env.SQLITE_DB_PATH || join(process.cwd(), 'data', 'mavvix-demo.sqlite'));
+  const path = resolve(process.env.MAVVIX_SANDBOX_DB_PATH || join(dirname(livePath), 'mavvix-sandbox.sqlite'));
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  function canonical(file: string): string {
+    if (existsSync(file)) return realpathSync(file);
+    return join(canonical(dirname(file)), basename(file));
+  }
+  const live = canonical(livePath);
+  const sandbox = canonical(path);
+  const liveStat = existsSync(live) ? statSync(live, { bigint: true }) : null;
+  const sandboxStat = existsSync(sandbox) ? statSync(sandbox, { bigint: true }) : null;
+  if (live.toLowerCase() === sandbox.toLowerCase() ||
+    (liveStat && sandboxStat && liveStat.dev === sandboxStat.dev && liveStat.ino === sandboxStat.ino)) {
+    throw new Error('Sandbox requires a separate SQLite file');
+  }
+
+  db = new DatabaseSync(path);
+  db.exec(`
+    PRAGMA foreign_keys = ON;
+    PRAGMA busy_timeout = 5000;
+    PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS sandbox_sessions (
+      token_hash TEXT PRIMARY KEY,
+      expires_at INTEGER NOT NULL,
+      change_window INTEGER NOT NULL DEFAULT 0,
+      changes INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS sandbox_sessions_expiry ON sandbox_sessions(expires_at);
+    CREATE TABLE IF NOT EXISTS sandbox_workspaces (
+      token_hash TEXT NOT NULL REFERENCES sandbox_sessions(token_hash) ON DELETE CASCADE,
+      slug TEXT NOT NULL,
+      revision INTEGER NOT NULL DEFAULT 0,
+      document TEXT NOT NULL CHECK(length(CAST(document AS BLOB)) <= ${MAX_WORKSPACE_BYTES}),
+      PRIMARY KEY (token_hash, slug)
+    );
+  `);
+  return db;
+}
+
+function tokenHash(token: string | undefined) {
+  return token && tokenPattern.test(token) ? createHash('sha256').update(token).digest('hex') : null;
+}
+
+function snapshot(row: Record<string, unknown>): SandboxSnapshot {
+  return { revision: Number(row.revision), workspace: JSON.parse(String(row.document)) };
+}
+
+export function readSandbox(token: string | undefined, slug: string) {
+  const hash = tokenHash(token);
+  if (!hash) return null;
+  const row = database().prepare(`
+    SELECT w.revision, w.document FROM sandbox_workspaces w
+    JOIN sandbox_sessions s USING(token_hash)
+    WHERE w.token_hash = ? AND w.slug = ? AND s.expires_at > ?
+  `).get(hash, slug, Date.now());
+  return row ? snapshot(row) : null;
+}
+
+function transaction<T>(work: (connection: DatabaseSync, now: number) => T): T {
+  const connection = database();
+  connection.exec('BEGIN IMMEDIATE');
+  try {
+    const result = work(connection, Date.now());
+    connection.exec('COMMIT');
+    return result;
+  } catch (error) {
+    connection.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+export function openSandbox(token: string | undefined, slug: string, defaults: SandboxWorkspace) {
+  return transaction((connection, now) => {
+    connection.prepare('DELETE FROM sandbox_sessions WHERE expires_at <= ?').run(now);
+    const hash = tokenHash(token);
+    const session = hash ? connection.prepare('SELECT token_hash FROM sandbox_sessions WHERE token_hash = ?').get(hash) : undefined;
+
+    if (session && hash) {
+      const existing = connection.prepare('SELECT revision, document FROM sandbox_workspaces WHERE token_hash = ? AND slug = ?').get(hash, slug);
+      if (existing) return { snapshot: snapshot(existing) };
+    }
+
+    const workspaceCount = connection.prepare('SELECT count(*) AS total FROM sandbox_workspaces').get()?.total;
+    if (Number(workspaceCount) >= MAX_WORKSPACES) return { error: 'capacity' } as const;
+
+    let newToken: string | undefined;
+    let sessionHash = session ? hash : null;
+    if (!sessionHash) {
+      const sessionCount = connection.prepare('SELECT count(*) AS total FROM sandbox_sessions').get()?.total;
+      if (Number(sessionCount) >= MAX_SESSIONS) return { error: 'capacity' } as const;
+      newToken = randomBytes(32).toString('hex');
+      sessionHash = createHash('sha256').update(newToken).digest('hex');
+      connection.prepare('INSERT INTO sandbox_sessions (token_hash, expires_at) VALUES (?, ?)')
+        .run(sessionHash, now + SESSION_SECONDS * 1000);
+    }
+
+    connection.prepare('INSERT INTO sandbox_workspaces (token_hash, slug, document) VALUES (?, ?, ?)')
+      .run(sessionHash, slug, JSON.stringify(defaults));
+    return { snapshot: { workspace: defaults, revision: 0 }, newToken };
+  });
+}
+
+export function writeSandbox(token: string | undefined, slug: string, revision: number, workspace: SandboxWorkspace) {
+  const hash = tokenHash(token);
+  if (!hash) return { error: 'expired' } as const;
+  const document = JSON.stringify(workspace);
+  if (Buffer.byteLength(document) > MAX_WORKSPACE_BYTES) return { error: 'tooLarge' } as const;
+
+  return transaction((connection, now) => {
+    const session = connection.prepare(`
+      SELECT s.change_window, s.changes, w.revision FROM sandbox_sessions s
+      JOIN sandbox_workspaces w USING(token_hash)
+      WHERE s.token_hash = ? AND w.slug = ? AND s.expires_at > ?
+    `).get(hash, slug, now);
+    if (!session) return { error: 'expired' } as const;
+    const currentWindow = Math.floor(now / 60_000);
+    const changes = session.change_window === currentWindow ? Number(session.changes) : 0;
+    if (changes >= MAX_CHANGES_PER_MINUTE) return { error: 'rateLimit' } as const;
+    connection.prepare('UPDATE sandbox_sessions SET change_window = ?, changes = ? WHERE token_hash = ?')
+      .run(currentWindow, changes + 1, hash);
+    if (session.revision !== revision) return { error: 'conflict' } as const;
+    connection.prepare('UPDATE sandbox_workspaces SET document = ?, revision = revision + 1 WHERE token_hash = ? AND slug = ?')
+      .run(document, hash, slug);
+    return { snapshot: { workspace, revision: revision + 1 } };
+  });
+}

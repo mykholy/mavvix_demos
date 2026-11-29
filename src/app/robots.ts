@@ -8,7 +8,7 @@ export default function robots():MetadataRoute.Robots {
  try {const u=new URL(raw);if(u.protocol==='https:')origin=u.origin;}catch{}
  const index=Boolean(origin)&&process.env.MAVVIX_INDEX_SHOWCASE==='true';
  return index?
-  {rules:[{userAgent:'*',allow:['/ar/showcase','/en/showcase'],disallow:['/ar/preview/','/en/preview/','/admin/','/api/']}],
+  {rules:[{userAgent:'*',allow:['/ar/showcase','/en/showcase'],disallow:['/ar/preview/','/en/preview/','/ar/studio/','/en/studio/','/admin/','/api/']}],
    sitemap:origin+'/sitemap.xml'}:
   {rules:[{userAgent:'*',disallow:'/'}]};
 }

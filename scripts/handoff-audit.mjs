@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { getLessonPlan, authoredLessonCount } from './academy-curriculum.mjs';
 
 const root = join(process.cwd(), 'src', 'app', '[locale]', 'preview');
@@ -36,7 +36,7 @@ for (const [sector, paths] of Object.entries(required)) {
   assert.match(home, /isAr/, sector + ' missing visible AR/EN localization');
   for (const route of paths) assert.ok(existsSync(join(dir, route, 'page.tsx')), sector + ' missing route ' + route);
   const files = walk(dir);
-  const pageFiles = files.filter(p => p.endsWith('/page.tsx'));
+  const pageFiles = files.filter(p => basename(p) === 'page.tsx');
   const detailRoutes = pageFiles.filter(p => relative(dir,p).includes('[')).length;
   const allSource = files.filter(p=>p.endsWith('.tsx')).map(p=>readFileSync(p,'utf8')).join('\n');
   results.push({

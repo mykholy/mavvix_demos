@@ -1,0 +1,232 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { pathToFileURL } from 'node:url';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { sectorsFromRegistry } from './visual-scope.mjs';
+
+const base = new URL(process.env.MAVVIX_SANDBOX_QA_URL || 'http://127.0.0.1:31468');
+assert.equal(base.hostname, '127.0.0.1', 'Use a disposable local server and SQLite databases');
+const sandboxPath = process.env.MAVVIX_SANDBOX_DB_PATH;
+const livePath = process.env.SQLITE_DB_PATH;
+assert.ok(sandboxPath && livePath && sandboxPath !== livePath, 'Provide separate disposable SQLite files');
+assert.ok(process.env.ADMIN_BOOTSTRAP_EMAIL && process.env.ADMIN_BOOTSTRAP_PASSWORD, 'Use disposable owner login credentials');
+
+const packages = process.env.MAVVIX_VISUAL_QA_PACKAGES || '/tmp/mavvix-visual-qa';
+const { chromium } = await import(pathToFileURL(join(packages, 'node_modules/playwright/index.mjs')).href);
+const axe = join(packages, 'node_modules/axe-core/axe.min.js');
+const out = process.env.MAVVIX_SANDBOX_QA_OUTPUT || join('test-results', 'premium-sandbox');
+mkdirSync(out, { recursive: true });
+const sectors = sectorsFromRegistry(readFileSync('src/lib/verticals/registry.ts', 'utf8'));
+const stages = [];
+const shots = [];
+const studioPath = '/en/studio/construction';
+const sandboxEndpoint = '/api/sandbox/construction';
+const adminPages = '/api/admin/sites/construction/pages';
+const adminSections = '/api/admin/sites/construction/sections';
+
+function snapshotLive() {
+  const db = new DatabaseSync(livePath, { readOnly: true });
+  try {
+    return Object.fromEntries(db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name").all()
+      .map(({ name }) => [name, db.prepare('SELECT * FROM "' + name.replaceAll('"', '""') + '" ORDER BY rowid').all()]));
+  } finally {
+    db.close();
+  }
+}
+
+function tag(message) {
+  stages.push(message);
+  console.log('PASS ' + message);
+}
+
+let browser;
+let serverLog = '';
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', base.port, '-H', base.hostname], {
+  env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+for (const stream of [server.stdout, server.stderr]) {
+  stream.on('data', chunk => { serverLog = (serverLog + chunk).slice(-2500); });
+}
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 60 && server.exitCode === null; attempt++) {
+    try {
+      if ((await fetch(base.origin + studioPath)).ok && serverLog.includes('Ready')) {
+        ready = true;
+        break;
+      }
+    } catch {}
+    await sleep(500);
+  }
+  assert.ok(ready, 'Sandbox QA server did not start: ' + serverLog);
+  browser = await chromium.launch();
+  const first = await browser.newContext({ baseURL: base.origin });
+  const second = await browser.newContext({ baseURL: base.origin });
+  const page = await first.newPage();
+  async function request(context, endpoint, { headers, ...options } = {}) {
+    // Chromium sends Secure cookies on loopback. Playwright's independent HTTP
+    // client does not apply the same exception for 127.0.0.1 over HTTP.
+    const cookie = (await context.cookies()).map(({ name, value }) => name + '=' + value).join('; ');
+    return context.request.fetch(endpoint, { ...options, headers: { Cookie: cookie, ...headers } });
+  }
+  const write = (context, data, endpoint = sandboxEndpoint) => request(context, endpoint, {
+    method: 'POST', headers: { Origin: base.origin }, data,
+  });
+  const open = (context, endpoint = sandboxEndpoint) => write(context, { action: 'open' }, endpoint);
+
+  const before = snapshotLive();
+  assert.equal((await page.goto(studioPath)).status(), 200);
+  assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+  const opening = page.waitForResponse(response => new URL(response.url()).pathname === sandboxEndpoint && response.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Open workspace' }).click();
+  const opened = await opening;
+  assert.equal(opened.status(), 200, 'Open workspace returned: ' + (await opened.text()).slice(0, 150));
+  await page.getByRole('heading', { name: 'Site identity' }).waitFor();
+  const sandboxCookie = (await first.cookies()).find(cookie => cookie.name === 'mavvix_sandbox');
+  assert.ok(sandboxCookie?.httpOnly && sandboxCookie.secure && sandboxCookie.sameSite === 'Strict');
+  await page.getByLabel('Brand name (English)').fill('QA Atlas Build');
+  await page.getByLabel('Text logo mark').fill('QA');
+  await page.getByLabel('Accent color').fill('#202555');
+  await page.getByLabel('Headline (English)').fill('QA Warehouse Program');
+  await page.getByLabel('Section order').selectOption('catalog');
+  await page.getByRole('button', { name: 'Remove Office building refurbishment' }).click();
+  await page.getByRole('button', { name: 'Add item' }).click();
+  const create = page.getByRole('group', { name: 'New item' });
+  await create.getByLabel('Item name (العربية)').fill('مختبر إدارة المشروع');
+  await create.getByLabel('Item name (English)').fill('QA Project Lab');
+  const item = page.getByRole('group', { name: 'QA Project Lab' });
+  await item.getByLabel('Description (العربية)').fill('وصف نموذجي لاختبار المعاينة');
+  await item.getByLabel('Description (English)').fill('Sample project used to verify the preview.');
+  await page.getByLabel('Service warehouse extension S-1').selectOption('closed');
+  await page.getByRole('button', { name: 'Preview current edits' }).click();
+  await page.locator('#workspace-preview').getByText('QA Project Lab').waitFor();
+  await page.getByRole('button', { name: 'Save changes' }).first().click();
+  await page.getByRole('status').filter({ hasText: 'Your changes were saved.' }).waitFor();
+  await page.reload();
+  assert.equal(await page.getByLabel('Brand name (English)').inputValue(), 'QA Atlas Build');
+  assert.equal(await page.getByLabel('Service warehouse extension S-1').inputValue(), 'closed');
+  await page.getByRole('link', { name: 'View saved preview' }).click();
+  await page.getByRole('heading', { name: 'QA Warehouse Program' }).waitFor();
+  assert.equal(await page.getByText('QA Project Lab').count(), 1);
+  assert.equal(await page.getByText('Office building refurbishment').count(), 0);
+  assert.equal(await page.locator('a[href*="wa.me"], a[href^="mailto:"], form').count(), 0);
+  tag('Browser editing, logo mark, colors, ordering, CRUD, status change, reload and private preview');
+
+  const isolated = await second.newPage();
+  await isolated.goto(studioPath + '?view=preview');
+  assert.equal(await isolated.getByText('QA Project Lab').count(), 0);
+  const firstState = await (await open(first)).json();
+  const secondState = await (await open(second)).json();
+  assert.equal(firstState.workspace.brand.en, 'QA Atlas Build');
+  assert.equal(secondState.workspace.brand.en, 'Atlas Structures');
+  assert.equal((await (await open(first, '/api/sandbox/industrial')).json()).workspace.brand.en, 'Ferroline');
+  assert.equal((await write(first, { action: 'reset', revision: 0 })).status(), 409);
+  const competing = await Promise.all([1, 2].map(() => write(first, { action: 'save', ...firstState })));
+  assert.deepEqual(competing.map(result => result.status()).sort(), [200, 409]);
+  const current = await (await open(first)).json();
+  assert.equal((await write(first, { action: 'save', ...current, workspace: { ...current.workspace, catalog: [current.workspace.catalog[0], current.workspace.catalog[0]] } })).status(), 422);
+  assert.equal((await write(first, { action: 'save', ...current, workspace: { ...current.workspace, phone: 'unrecognized field' } })).status(), 422);
+  assert.equal((await first.request.post(sandboxEndpoint, { headers: { Origin: 'https://unrelated.invalid' }, data: { action: 'open' } })).status(), 403);
+  assert.equal((await first.request.post(sandboxEndpoint, { data: { action: 'open' } })).status(), 403);
+  assert.equal((await first.request.post(sandboxEndpoint, { headers: { Origin: base.origin, 'Content-Type': 'application/json' }, data: '"' + 'x'.repeat(65_536) + '"' })).status(), 413);
+  assert.equal((await write(first, { action: 'open' }, '/api/sandbox/unknown-sector')).status(), 404);
+  assert.equal((await request(first, adminPages)).status(), 401);
+  assert.equal((await request(first, adminSections)).status(), 401);
+  assert.equal((await request(first, adminSections, { method: 'POST', data: {} })).status(), 401);
+  const reset = await write(first, { action: 'reset', revision: current.revision });
+  assert.equal(reset.status(), 200);
+  assert.deepEqual((await reset.json()).workspace, secondState.workspace);
+  tag('Browser and industry isolation, optimistic concurrency, schema limits, origin controls and reset');
+
+  const sandboxDb = new DatabaseSync(sandboxPath);
+  try {
+    const sessionHash = sandboxDb.prepare('SELECT token_hash FROM sandbox_sessions LIMIT 1').get().token_hash;
+    assert.notEqual(sessionHash, sandboxCookie.value);
+    sandboxDb.prepare('UPDATE sandbox_sessions SET expires_at = 0').run();
+    assert.equal((await write(first, { action: 'reset', revision: current.revision + 1 })).status(), 401);
+    await isolated.reload();
+    assert.equal(await isolated.getByText('Open a workspace in the editor').count(), 1);
+    assert.equal((await open(first)).status(), 200);
+    assert.equal(sandboxDb.prepare('SELECT count(*) AS count FROM sandbox_sessions').get().count, 1);
+    assert.equal(sandboxDb.prepare('SELECT count(*) AS count FROM sandbox_workspaces').get().count, 1);
+    sandboxDb.prepare('UPDATE sandbox_sessions SET expires_at = 0').run();
+    assert.match(execFileSync(process.execPath, ['scripts/cleanup-sandbox.mjs'], { encoding: 'utf8' }), /Removed 1 expired sandbox sessions/);
+    assert.equal(sandboxDb.prepare('SELECT count(*) AS count FROM sandbox_workspaces').get().count, 0);
+  } finally {
+    sandboxDb.close();
+  }
+  assert.deepEqual(snapshotLive(), before);
+  tag('Expiry, cascading cleanup and zero changes to the owner SQLite database during sandbox work');
+
+  const demo = JSON.parse(readFileSync('src/lib/security/public-demo.json', 'utf8'));
+  assert.equal((await second.request.post('/api/admin/auth/login', { data: { email: demo.email, password: demo.password } })).status(), 200);
+  assert.equal((await request(second, adminPages)).status(), 401);
+  assert.equal((await request(second, adminSections)).status(), 401);
+  assert.equal((await request(second, '/admin/submissions', { maxRedirects: 0 })).status(), 307);
+  assert.equal((await request(second, '/admin/demo')).status(), 200);
+  assert.equal((await first.request.post('/api/admin/auth/login', { data: {
+    email: process.env.ADMIN_BOOTSTRAP_EMAIL, password: process.env.ADMIN_BOOTSTRAP_PASSWORD,
+  } })).status(), 200);
+  assert.equal((await request(first, adminPages)).status(), 200);
+  assert.equal((await request(first, adminSections)).status(), 200);
+  const testSlug = 'qa-draft-' + randomUUID();
+  const draft = await request(first, adminPages, { method: 'POST', data: { slug: testSlug, titleAr: 'اختبار المسودة', titleEn: 'QA draft', status: 'draft' } });
+  assert.equal(draft.status(), 200);
+  const pageId = (await draft.json()).page.id;
+  const draftUrl = '/en/preview/construction/p/' + testSlug;
+  assert.equal((await second.request.get(draftUrl)).status(), 404);
+  assert.equal((await request(first, '/api/admin/sites/industrial/pages', { method: 'PUT', data: { pageId, status: 'published' } })).status(), 404);
+  assert.equal((await request(first, '/api/admin/sites/industrial/sections', { method: 'POST', data: { pageId, sections: [] } })).status(), 404);
+  assert.equal((await request(first, '/api/admin/sites/industrial/pages?pageId=' + pageId, { method: 'DELETE' })).status(), 404);
+  const homeSection = (await (await request(first, adminSections)).json()).sections[0];
+  const draftSectionsUrl = adminSections + '?routeKey=%2Fp%2F' + testSlug;
+  const draftBefore = await (await request(first, draftSectionsUrl)).json();
+  assert.equal((await request(first, adminSections, { method: 'POST', data: { pageId, sections: [homeSection] } })).status(), 409);
+  assert.deepEqual(await (await request(first, draftSectionsUrl)).json(), draftBefore);
+  assert.equal((await request(first, adminSections, { method: 'POST', data: { pageId, sections: draftBefore.sections } })).status(), 200);
+  const published = await request(first, adminPages, { method: 'PUT', data: { pageId, status: 'published' } });
+  assert.equal(published.status(), 200, (await published.text()).slice(0, 200));
+  assert.equal((await second.request.get(draftUrl)).status(), 200);
+  assert.equal((await request(first, adminPages + '?pageId=' + pageId, { method: 'DELETE' })).status(), 200);
+  tag('Private Owner access, public-demo isolation, CMS route scope and draft visibility');
+
+  const layouts = await browser.newContext({ baseURL: base.origin, reducedMotion: 'reduce' });
+  const visual = await layouts.newPage();
+  for (const slug of sectors) {
+    assert.equal((await open(layouts, '/api/sandbox/' + slug)).status(), 200, slug);
+    for (const locale of ['ar', 'en']) {
+      const path = '/' + locale + '/studio/' + slug;
+      assert.equal((await visual.goto(path)).status(), 200);
+      assert.equal(await visual.locator('h1').count(), 1);
+      assert.equal(await visual.locator('h1').evaluate(el => el.closest('[dir]').dir), locale === 'ar' ? 'rtl' : 'ltr');
+      for (const width of [390, 1440]) {
+        await visual.setViewportSize({ width, height: 900 });
+        const scrollWidth = await visual.evaluate(() => document.documentElement.scrollWidth);
+        assert.ok(scrollWidth <= width, path + ' overflows ' + width + ': ' + scrollWidth);
+        const name = [slug, locale, width].join('-') + '.png';
+        await visual.screenshot({ path: join(out, name), fullPage: true, animations: 'disabled' });
+        shots.push(name);
+      }
+      for (const width of [320, 360, 414, 768, 1024, 1280, 1920]) {
+        await visual.setViewportSize({ width, height: 900 });
+        assert.ok(await visual.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ' overflows ' + width);
+      }
+      if (slug === 'construction') {
+        await visual.addScriptTag({ path: axe });
+        const results = await visual.evaluate(() => window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));
+        assert.deepEqual(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) })), []);
+      }
+    }
+    console.log('PASS desktop and mobile ' + slug);
+  }
+  tag('30 bilingual workspaces at nine widths, 120 screenshots and Atlas axe audit in both languages');
+} finally {
+  writeFileSync(join(out, 'report.json'), JSON.stringify({ passed: stages, screenshots: shots }, null, 2) + '\n');
+  await browser?.close();
+  server.kill();
+}

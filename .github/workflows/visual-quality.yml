@@ -66,6 +66,15 @@ jobs:
         env:
           MAVVIX_VISUAL_SECTORS: ${{ steps.scope.outputs.sectors }}
         run: node scripts/visual-qa.mjs
+      - name: Verify sandbox editing, isolation, owner boundaries and all 30 studio routes
+        if: steps.scope.outputs.sectors == 'all'
+        env:
+          DEMO_MODE: 'true'
+          MAVVIX_SANDBOX_DB_PATH: ./data/visual-sandbox.sqlite
+          MAVVIX_SANDBOX_QA_OUTPUT: artifacts/visual-qa/sandbox
+        run: |
+          node scripts/bootstrap-public-demo.mjs
+          npm run test:e2e
       - name: Upload image artifacts, issue ledger and accessibility results even on failure
         if: always()
         uses: actions/upload-artifact@v4

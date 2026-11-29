@@ -723,14 +723,21 @@ export default async function ShowcasePage(props: Props) {
                       ))}
                     </div>
 
-                    <Link
-                      href={`/${locale}/preview/${d.slug}`}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#08132D] hover:bg-[#17345D] transition-all shadow-sm shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
-                      style={{ borderBottom: `3px solid ${d.color}` }}
-                    >
-                      <span>{isAr ? 'تصفح الموقع' : 'Explore Website'}</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </Link>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <Link
+                        href={`/${locale}/preview/${d.slug}`}
+                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#08132D] px-3 py-2 text-xs font-bold text-white hover:bg-[#17345D] focus-visible:outline-2 focus-visible:outline-offset-2"
+                        style={{ borderBottom: `3px solid ${d.color}` }}
+                      >
+                        <span>{isAr ? 'تصفح الموقع' : 'Explore Website'}</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </Link>
+                      <Link href={`/${locale}/studio/${d.slug}`} prefetch={false}
+                        aria-label={`${isAr ? 'جرّب الإدارة' : 'Try management'} · ${d.name[locale]}`}
+                        className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2">
+                        {isAr ? 'جرّب الإدارة' : 'Try Management'}
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>

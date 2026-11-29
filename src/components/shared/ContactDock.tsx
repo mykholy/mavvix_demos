@@ -235,12 +235,12 @@ export function ContactDock({
             </Link>
 
             <Link
-              href="/admin/login"
+              href={`/${locale}/studio/${sector}`}
               onClick={() => setExpanded(false)}
               className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-amber-300 hover:text-amber-200 border border-amber-500/30 text-center font-medium"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-              <span>{ar ? 'لوحة الإدارة' : 'Admin Studio'}</span>
+              <span>{ar ? 'جرّب لوحة الإدارة' : 'Try Management'}</span>
             </Link>
           </div>
 

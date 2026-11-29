@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { verifySessionToken } from '@/lib/security/auth';
 import demo from '@/lib/security/public-demo.json';
-import { query } from '@/lib/db';
+import { VERTICALS } from '@/lib/verticals/registry';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,25 +18,21 @@ export default async function PublicDemoPage() {
   const user = token ? verifySessionToken(token, true) : null;
   if (!user) redirect('/admin/login');
   if (user.email !== demo.email) redirect('/admin');
-  const sites = query<{ slug: string; name_ar: string; name_en: string }>(
-    'SELECT slug, name_ar, name_en FROM demo_sites WHERE published = 1 ORDER BY slug'
-  );
   return (
     <div dir="rtl" className="font-arabic space-y-8">
       <section className="rounded-3xl border border-cyan-500/30 bg-slate-900 p-6 sm:p-8">
         <p className="text-sm font-bold text-cyan-300">Mavvix Studio · Public Demo</p>
         <h1 className="mt-3 text-3xl font-bold text-white">معاينة لوحة الإدارة</h1>
-        <p className="mt-3 text-slate-300">تجربة آمنة للعرض فقط. الطلبات المعروضة نموذجية ولا يمكن تعديل المواقع أو الوصول إلى بيانات العملاء الفعلية.</p>
+        <p className="mt-3 text-slate-300">اختر قطاعاً لتجربة تعديل الهوية والمحتوى ومتابعة الطلبات في مساحة خاصة بمتصفحك.</p>
         <Link className="mt-5 inline-block rounded-xl bg-blue-600 px-5 py-3 font-bold text-white" href="/ar/showcase">استعراض جميع المنصات</Link>
       </section>
       <section className="space-y-4">
-        <h2 className="text-xl font-bold">المواقع المنشورة في استوديو المحتوى</h2>
+        <h2 className="text-xl font-bold">مساحات العمل حسب القطاع</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {sites.map(site => <article key={site.slug} className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-cyan-300 text-xs">Published</p>
-            <h3 className="mt-2 font-bold">{site.name_ar}</h3>
-            <p className="mt-1 text-sm text-slate-400" dir="ltr">{site.name_en}</p>
-            <Link href={`/ar/preview/${site.slug}`} className="mt-4 inline-block text-sm font-bold text-cyan-300 underline">معاينة الموقع</Link>
+          {VERTICALS.map(site => <article key={site.slug} className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <h3 className="font-bold">{site.ar}</h3>
+            <p className="mt-1 text-sm text-slate-400" dir="ltr">{site.brand}</p>
+            <Link href={`/ar/studio/${site.slug}`} prefetch={false} className="mt-4 inline-block text-sm font-bold text-cyan-300 underline">فتح مساحة العمل</Link>
           </article>)}
         </div>
       </section>
