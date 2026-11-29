@@ -68,7 +68,7 @@ test('VoltEdge locally hosted editorial WebP assets match verified source and pr
     assert.match(a.original_sha1, /^[a-f0-9]{40}$/);
     assert.ok(
       a.license_url.startsWith('https://creativecommons.org/') ||
-        a.license_url.startsWith('http://creativecommons.org/'),
+      a.license_url.startsWith('http://creativecommons.org/'),
       `License URL for ${a.id} must be Creative Commons`
     );
   }

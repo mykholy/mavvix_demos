@@ -10,8 +10,8 @@ const countryOf = (s: string) =>
   ['riyadh-city-break', 'jeddah-coast'].includes(s)
     ? 'saudi-arabia'
     : s === 'tailor-made-journey'
-    ? 'flexible'
-    : 'egypt';
+      ? 'flexible'
+      : 'egypt';
 
 export function NomadForm({
   locale,
@@ -378,8 +378,8 @@ export function NomadForm({
                 ? 'جارٍ الحفظ والمعالجة...'
                 : 'Saving...'
               : ar
-              ? 'حفظ وإرسال ملف استفسار الرحلة'
-              : 'Submit Travel Planning Brief'}
+                ? 'حفظ وإرسال ملف استفسار الرحلة'
+                : 'Submit Travel Planning Brief'}
           </span>
         </button>
       </div>

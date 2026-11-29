@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { query, queryOne, execute, getDb } from './index';
 import type { Locale } from '../i18n/config';
+import { VERTICALS } from '../verticals/registry';
 
 export interface SiteRecord {
   id: string;
@@ -170,11 +171,133 @@ export interface LocalizedEditorialPost {
 
 // Sites
 export function getSiteBySlug(slug: string): SiteRecord | null {
-  return queryOne<SiteRecord>('SELECT * FROM demo_sites WHERE slug = ?', [slug]);
+  // Check overrides first
+  const override = queryOne<{ name_ar?: string; name_en?: string; theme_json?: string }>(
+    'SELECT name_ar, name_en, theme_json FROM site_theme_overrides WHERE slug = ?',
+    [slug]
+  );
+
+  const legacy = queryOne<SiteRecord>('SELECT * FROM demo_sites WHERE slug = ?', [slug]);
+  if (legacy) {
+    if (override) {
+      return {
+        ...legacy,
+        name_ar: override.name_ar || legacy.name_ar,
+        name_en: override.name_en || legacy.name_en,
+        theme_json: override.theme_json || legacy.theme_json
+      };
+    }
+    return legacy;
+  }
+
+  // Check portfolio_verticals
+  const port = queryOne<{ slug: string; name_ar: string; name_en: string; published: number }>(
+    'SELECT slug, name_ar, name_en, published FROM portfolio_verticals WHERE slug = ?',
+    [slug]
+  );
+  if (port) {
+    const meta = VERTICALS.find(v => v.slug === slug);
+    const defaultTheme = JSON.stringify({
+      primaryColor: meta?.accent || '#1667F5',
+      nameAr: port.name_ar,
+      nameEn: port.name_en
+    });
+    return {
+      id: `site-${port.slug}`,
+      slug: port.slug,
+      name_ar: override?.name_ar || port.name_ar,
+      name_en: override?.name_en || port.name_en,
+      theme_json: override?.theme_json || defaultTheme,
+      published: port.published ?? 1
+    };
+  }
+
+  // Fallback to VERTICALS registry
+  const meta = VERTICALS.find(v => v.slug === slug);
+  if (meta) {
+    const defaultTheme = JSON.stringify({
+      primaryColor: meta.accent || '#1667F5',
+      nameAr: meta.ar,
+      nameEn: meta.en
+    });
+    return {
+      id: `site-${meta.slug}`,
+      slug: meta.slug,
+      name_ar: override?.name_ar || meta.ar,
+      name_en: override?.name_en || meta.en,
+      theme_json: override?.theme_json || defaultTheme,
+      published: 1
+    };
+  }
+
+  return null;
 }
 
 export function getAllSites(): SiteRecord[] {
-  return query<SiteRecord>('SELECT * FROM demo_sites ORDER BY id ASC');
+  const legacy = query<SiteRecord>('SELECT * FROM demo_sites ORDER BY id ASC');
+  const legacySlugs = new Set(legacy.map(s => s.slug));
+
+  const port = query<{ slug: string; name_ar: string; name_en: string; published: number }>(
+    'SELECT slug, name_ar, name_en, published FROM portfolio_verticals ORDER BY wave ASC, slug ASC'
+  );
+
+  const overrides = query<{ slug: string; name_ar?: string; name_en?: string; theme_json?: string }>(
+    'SELECT slug, name_ar, name_en, theme_json FROM site_theme_overrides'
+  );
+  const overrideMap = new Map(overrides.map(o => [o.slug, o]));
+
+  const mappedLegacy = legacy.map(s => {
+    const ov = overrideMap.get(s.slug);
+    if (!ov) return s;
+    return {
+      ...s,
+      name_ar: ov.name_ar || s.name_ar,
+      name_en: ov.name_en || s.name_en,
+      theme_json: ov.theme_json || s.theme_json
+    };
+  });
+
+  const mappedPort: SiteRecord[] = [];
+  for (const p of port) {
+    if (legacySlugs.has(p.slug)) continue;
+    const ov = overrideMap.get(p.slug);
+    const meta = VERTICALS.find(v => v.slug === p.slug);
+    const defaultTheme = JSON.stringify({
+      primaryColor: meta?.accent || '#1667F5',
+      nameAr: p.name_ar,
+      nameEn: p.name_en
+    });
+    mappedPort.push({
+      id: `site-${p.slug}`,
+      slug: p.slug,
+      name_ar: ov?.name_ar || p.name_ar,
+      name_en: ov?.name_en || p.name_en,
+      theme_json: ov?.theme_json || defaultTheme,
+      published: p.published ?? 1
+    });
+  }
+
+  // Cover any remaining verticals from registry
+  for (const v of VERTICALS) {
+    if (!legacySlugs.has(v.slug) && !mappedPort.some(p => p.slug === v.slug)) {
+      const ov = overrideMap.get(v.slug);
+      const defaultTheme = JSON.stringify({
+        primaryColor: v.accent || '#1667F5',
+        nameAr: v.ar,
+        nameEn: v.en
+      });
+      mappedPort.push({
+        id: `site-${v.slug}`,
+        slug: v.slug,
+        name_ar: ov?.name_ar || v.ar,
+        name_en: ov?.name_en || v.en,
+        theme_json: ov?.theme_json || defaultTheme,
+        published: 1
+      });
+    }
+  }
+
+  return [...mappedLegacy, ...mappedPort];
 }
 
 // Projects (Construction / Portfolio)
@@ -1360,7 +1483,7 @@ export function getSubmissions(siteSlug?: string) {
   }
   sql += ` ORDER BY sub.created_at DESC`;
 
-  return query<any>(sql, params).map(r => ({
+  const legacy = query<any>(sql, params).map(r => ({
     id: r.id,
     flow_type: r.flow_type,
     status: r.status,
@@ -1369,6 +1492,49 @@ export function getSubmissions(siteSlug?: string) {
     site_slug: r.site_slug,
     site_name: { ar: r.name_ar, en: r.name_en }
   }));
+
+  // Also query portfolio_requests
+  try {
+    let portSql = `
+      SELECT r.id, r.ref_number, r.vertical_slug as site_slug, r.flow_type, r.status,
+             r.guest_name, r.guest_phone, r.payload_json, r.created_at,
+             COALESCE(v.name_ar, r.vertical_slug) as name_ar,
+             COALESCE(v.name_en, r.vertical_slug) as name_en
+      FROM portfolio_requests r
+      LEFT JOIN portfolio_verticals v ON v.slug = r.vertical_slug
+    `;
+    const portParams: any[] = [];
+    if (siteSlug) {
+      portSql += ` WHERE r.vertical_slug = ?`;
+      portParams.push(siteSlug);
+    }
+    portSql += ` ORDER BY r.created_at DESC`;
+
+    const portRequests = query<any>(portSql, portParams).map(r => {
+      let parsed: any = {};
+      try { parsed = JSON.parse(r.payload_json || '{}'); } catch {}
+      return {
+        id: r.id,
+        flow_type: r.flow_type,
+        status: r.status,
+        payload: {
+          ...parsed,
+          refNumber: r.ref_number,
+          fullName: r.guest_name,
+          phone: r.guest_phone
+        },
+        created_at: r.created_at,
+        site_slug: r.site_slug,
+        site_name: { ar: r.name_ar, en: r.name_en }
+      };
+    });
+
+    const combined = [...legacy, ...portRequests];
+    combined.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    return combined;
+  } catch (err) {
+    return legacy;
+  }
 }
 
 export function getSubmissionById(id: string) {
@@ -1379,22 +1545,63 @@ export function getSubmissionById(id: string) {
     WHERE sub.id = ?
   `;
   const sub = queryOne<any>(sql, [id]);
-  if (!sub) return null;
+  if (sub) {
+    const lines = query<any>(
+      'SELECT * FROM demo_submission_lines WHERE submission_id = ?',
+      [id]
+    ).map(l => ({
+      ...l,
+      attributes: JSON.parse(l.attributes_json || '{}')
+    }));
 
-  const lines = query<any>(
-    'SELECT * FROM demo_submission_lines WHERE submission_id = ?',
-    [sub.id]
-  ).map(l => ({
-    ...l,
-    modifiers: JSON.parse(l.modifiers_json || '[]'),
-    snapshot: JSON.parse(l.snapshot_json || '{}')
-  }));
+    return {
+      id: sub.id,
+      flow_type: sub.flow_type,
+      status: sub.status,
+      guest_token_hash: sub.guest_token_hash || '',
+      payload: JSON.parse(sub.payload_json || '{}'),
+      created_at: sub.created_at,
+      site_slug: sub.site_slug,
+      site_name: { ar: sub.name_ar, en: sub.name_en },
+      lines
+    };
+  }
 
-  return {
-    ...sub,
-    payload: JSON.parse(sub.payload_json || '{}'),
-    lines
-  };
+  // Check portfolio_requests
+  try {
+    const portSub = queryOne<any>(
+      `SELECT r.id, r.ref_number, r.vertical_slug as site_slug, r.flow_type, r.status,
+              r.guest_name, r.guest_phone, r.payload_json, r.created_at,
+              COALESCE(v.name_ar, r.vertical_slug) as name_ar,
+              COALESCE(v.name_en, r.vertical_slug) as name_en
+       FROM portfolio_requests r
+       LEFT JOIN portfolio_verticals v ON v.slug = r.vertical_slug
+       WHERE r.id = ? OR r.ref_number = ?`,
+      [id, id]
+    );
+    if (portSub) {
+      let parsed: any = {};
+      try { parsed = JSON.parse(portSub.payload_json || '{}'); } catch {}
+      return {
+        id: portSub.id,
+        flow_type: portSub.flow_type,
+        status: portSub.status,
+        guest_token_hash: '',
+        payload: {
+          ...parsed,
+          refNumber: portSub.ref_number,
+          fullName: portSub.guest_name,
+          phone: portSub.guest_phone
+        },
+        created_at: portSub.created_at,
+        site_slug: portSub.site_slug,
+        site_name: { ar: portSub.name_ar, en: portSub.name_en },
+        lines: []
+      };
+    }
+  } catch (err) {}
+
+  return null;
 }
 
 export function updateSubmissionStatus(id: string, status: string) {

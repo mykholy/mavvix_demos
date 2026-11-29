@@ -393,8 +393,8 @@ export function PulseTrialForm({
               ? 'جاري حفظ الطلب'
               : 'Saving request...'
             : ar
-            ? 'احفظ طلب تجربة الحصة'
-            : 'SAVE TRAINING INTEREST'}
+              ? 'احفظ طلب تجربة الحصة'
+              : 'SAVE TRAINING INTEREST'}
         </button>
       </div>
     </form>

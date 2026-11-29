@@ -18,7 +18,9 @@ import {
   Zap,
   HelpCircle,
   Layers,
-  Send
+  Send,
+  MessageCircle,
+  MapPin
 } from 'lucide-react';
 import type { CMSPage, CMSSection } from '@/lib/db/cms';
 import type { SiteRecord } from '@/lib/db/repositories';
@@ -44,7 +46,19 @@ const SECTOR_ACCENTS: Record<string, { primary: string; secondary: string; glow:
 export function CustomPageRenderer({ site, page, sections, locale }: Props) {
   const isAr = locale === 'ar';
   const Arrow = isAr ? ArrowLeft : ArrowRight;
-  const theme = SECTOR_ACCENTS[site.slug] || { primary: '#1667F5', secondary: '#08132D', glow: 'rgba(22, 103, 245, 0.15)' };
+
+  // Extract dynamic theme overrides saved from Admin Visual Studio
+  const rawTheme = typeof site.theme_json === 'string'
+    ? (() => { try { return JSON.parse(site.theme_json); } catch { return {}; } })()
+    : (site.theme_json || {});
+
+  const fallbackTheme = SECTOR_ACCENTS[site.slug] || { primary: '#1667F5', secondary: '#08132D', glow: 'rgba(22, 103, 245, 0.15)' };
+  const theme = {
+    primary: rawTheme.primaryColor || fallbackTheme.primary,
+    secondary: rawTheme.secondaryColor || fallbackTheme.secondary,
+    surface: rawTheme.surfaceColor || '#050811',
+    glow: rawTheme.glowColor || fallbackTheme.glow,
+  };
 
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -59,16 +73,48 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
 
   return (
     <div className={`min-h-screen bg-slate-950 text-slate-100 ${isAr ? 'font-arabic' : 'font-sans'}`} dir={isAr ? 'rtl' : 'ltr'}>
+      {/* Dynamic Announcement Bar if active */}
+      {rawTheme.announcementActive && (
+        <div
+          className="py-2.5 px-4 text-center text-xs font-bold text-white flex items-center justify-center gap-2 shadow-md relative z-50 transition-colors"
+          style={{ backgroundColor: theme.primary }}
+        >
+          <span>
+            {isAr
+              ? (rawTheme.announcementTextAr || '🎉 احصل على استشارة مجانية ودراسة جدوى فنية لمشروعك الآن')
+              : (rawTheme.announcementTextEn || '🎉 Get a complimentary technical consultation and project feasibility study today')}
+          </span>
+          {rawTheme.announcementUrl && (
+            <Link
+              href={rawTheme.announcementUrl}
+              className="underline ms-1 inline-flex items-center gap-1 hover:opacity-90 transition-opacity"
+            >
+              <span>{isAr ? 'اكتشف العرض' : 'View Offer'}</span>
+              <Arrow className="w-3 h-3" />
+            </Link>
+          )}
+        </div>
+      )}
+
       {/* Top Breadcrumb & Return Bar */}
       <nav className="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href={`/${locale}/preview/${site.slug}`}
-              className="text-xs font-bold text-white hover:text-cyan-400 transition-colors flex items-center gap-1.5"
+              className="text-xs font-bold text-white hover:text-cyan-400 transition-colors flex items-center gap-2"
             >
-              <Layers className="w-4 h-4 text-cyan-400" />
-              <span>{isAr ? site.name_ar : site.name_en}</span>
+              {rawTheme.logoMode === 'image' && rawTheme.logoUrl ? (
+                <img src={rawTheme.logoUrl} alt={site.name_en} className="h-7 w-auto object-contain" />
+              ) : (
+                <div
+                  className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-slate-950 text-xs shadow-sm"
+                  style={{ backgroundColor: theme.primary }}
+                >
+                  {(rawTheme.logoTextAr || site.name_ar || 'M').slice(0, 1)}
+                </div>
+              )}
+              <span className="font-extrabold">{isAr ? (rawTheme.logoTextAr || site.name_ar) : (rawTheme.logoTextEn || site.name_en)}</span>
             </Link>
             <span className="text-slate-600">/</span>
             <span className="text-xs text-slate-400 font-medium">
@@ -85,7 +131,7 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
             </Link>
             <Link
               href={`/${locale}/preview/${site.slug}`}
-              className="text-xs px-3 py-1.5 rounded-lg text-white font-bold transition-all flex items-center gap-1"
+              className="text-xs px-3 py-1.5 rounded-lg text-white font-bold transition-all flex items-center gap-1 shadow-md"
               style={{ backgroundColor: theme.primary }}
             >
               <span>{isAr ? 'الرئيسية' : 'Home'}</span>
@@ -507,10 +553,53 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
         })}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-10 mt-20 text-center text-xs text-slate-500 space-y-2">
-        <p>© {new Date().getFullYear()} {isAr ? site.name_ar : site.name_en}. All rights reserved.</p>
-        <p className="text-[11px] text-slate-600">Mavvix Demo Concept Platform • Fully Persisted in SQLite</p>
+      {/* Dynamic Footer */}
+      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-12 mt-20 text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          {/* Contact Bar in Footer */}
+          <div className="flex flex-wrap items-center justify-center gap-6 text-slate-400">
+            {rawTheme.contactWhatsapp && (
+              <a
+                href={`https://wa.me/${rawTheme.contactWhatsapp.replace(/[^0-9]/g, '')}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 hover:text-emerald-400 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 text-emerald-500" />
+                <span dir="ltr">WhatsApp</span>
+              </a>
+            )}
+            {rawTheme.contactPhone && (
+              <a
+                href={`tel:${rawTheme.contactPhone.replace(/\s+/g, '')}`}
+                className="flex items-center gap-1.5 hover:text-cyan-400 transition-colors"
+              >
+                <Phone className="w-4 h-4 text-cyan-500" />
+                <span dir="ltr">{rawTheme.contactPhone}</span>
+              </a>
+            )}
+            {rawTheme.contactEmail && (
+              <a
+                href={`mailto:${rawTheme.contactEmail}`}
+                className="flex items-center gap-1.5 hover:text-blue-400 transition-colors"
+              >
+                <Mail className="w-4 h-4 text-blue-500" />
+                <span>{rawTheme.contactEmail}</span>
+              </a>
+            )}
+            {(rawTheme.contactAddressAr || rawTheme.contactAddressEn) && (
+              <div className="flex items-center gap-1.5 text-slate-400">
+                <MapPin className="w-4 h-4 text-amber-500" />
+                <span>{isAr ? rawTheme.contactAddressAr : rawTheme.contactAddressEn}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="pt-6 border-t border-slate-900 text-center space-y-1 text-[11px] text-slate-600">
+            <p>© {new Date().getFullYear()} {isAr ? (rawTheme.logoTextAr || site.name_ar) : (rawTheme.logoTextEn || site.name_en)}. All rights reserved.</p>
+            <p>Mavvix Demo Concept Platform • Fully Persisted in SQLite</p>
+          </div>
+        </div>
       </footer>
     </div>
   );

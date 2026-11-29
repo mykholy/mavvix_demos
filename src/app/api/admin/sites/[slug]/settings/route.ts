@@ -37,10 +37,25 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
     const name_en = nameEn || site.name_en;
     const theme_str = JSON.stringify(updatedTheme);
 
+    // Save to site_theme_overrides (works for ALL 30 sites without schema restrictions)
     execute(
-      `UPDATE demo_sites SET name_ar = ?, name_en = ?, theme_json = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?`,
-      [name_ar, name_en, theme_str, slug]
+      `INSERT INTO site_theme_overrides (slug, name_ar, name_en, theme_json, updated_at)
+       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(slug) DO UPDATE SET
+         name_ar = excluded.name_ar,
+         name_en = excluded.name_en,
+         theme_json = excluded.theme_json,
+         updated_at = CURRENT_TIMESTAMP`,
+      [slug, name_ar, name_en, theme_str]
     );
+
+    // Also update demo_sites if it is a legacy site
+    try {
+      execute(
+        `UPDATE demo_sites SET name_ar = ?, name_en = ?, theme_json = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?`,
+        [name_ar, name_en, theme_str, slug]
+      );
+    } catch (e) {}
 
     // Audit log
     execute(
