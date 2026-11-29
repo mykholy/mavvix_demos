@@ -60,13 +60,13 @@ export default async function DentalHomePage(
               <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#193A39] leading-[1.15]">
                 {isAr
                   ? 'رعاية طبية تضع راحتك النفسية وصحة ابتسامتك في المقدمة'
-                  : 'Gentle, evidence-based dentistry designed around your peace of mind.'}
+                  : 'A calmer first dental visit starts with a conversation.'}
               </h1>
 
               <p className="text-sm sm:text-base text-[#466662] max-w-xl leading-relaxed">
                 {isAr
-                  ? 'في لومِن، نلغي قلق زيارة طبيب الأسنان عبر غرف علاجية هادئة، وفحوصات رقمية دقيقة، ومناقشة تفصيلية لكل خيارات العلاج قبل البدء.'
-                  : 'At Lumen, we replace clinical anxiety with unhurried consultations, restorative acoustics, and low-dose digital diagnostics. Every treatment plan is agreed upon collaboratively.'}
+                  ? 'تعرّف على خطوات الزيارة الأولى، وجهّز أسئلتك قبل مناقشة خيارات العلاج مع طبيب الأسنان.'
+                  : 'See what to expect from a first visit, prepare your questions and explore how a care plan can be discussed before treatment.'}
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -86,19 +86,19 @@ export default async function DentalHomePage(
                 </Link>
               </div>
 
-              {/* Trust Indicators */}
+              {/* First visit steps */}
               <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[#DDE7E3]">
                 <div>
-                  <div className="font-serif text-xl sm:text-2xl font-bold text-[#193A39]">0%</div>
-                  <div className="text-[11px] sm:text-xs text-[#557874]">{isAr ? 'ضغط أو إجراءات متسرعة' : 'Rush or pressure'}</div>
+                  <div className="font-serif text-xl sm:text-2xl font-bold text-[#193A39]">{isAr ? 'استشارة' : 'Consultation'}</div>
+                  <div className="text-[11px] sm:text-xs text-[#557874]">{isAr ? 'مساحة للأسئلة' : 'Time for questions'}</div>
                 </div>
                 <div>
-                  <div className="font-serif text-xl sm:text-2xl font-bold text-[#193A39]">100%</div>
-                  <div className="text-[11px] sm:text-xs text-[#557874]">{isAr ? 'شفافية الخطط والتكاليف' : 'Care plan transparency'}</div>
+                  <div className="font-serif text-xl sm:text-2xl font-bold text-[#193A39]">{isAr ? 'الخيارات' : 'Options'}</div>
+                  <div className="text-[11px] sm:text-xs text-[#557874]">{isAr ? 'مراجعة الخطة والتكاليف' : 'Care plan and costs'}</div>
                 </div>
                 <div>
-                  <div className="font-serif text-xl sm:text-2xl font-bold text-[#193A39]">3</div>
-                  <div className="text-[11px] sm:text-xs text-[#557874]">{isAr ? 'استوديوهات مهدئة ومجهزة' : 'Restorative studios'}</div>
+                  <div className="font-serif text-xl sm:text-2xl font-bold text-[#193A39]">{isAr ? 'المتابعة' : 'Follow-up'}</div>
+                  <div className="text-[11px] sm:text-xs text-[#557874]">{isAr ? 'خطوات الزيارة التالية' : 'Next steps'}</div>
                 </div>
               </div>
             </div>
