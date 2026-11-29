@@ -1,78 +1,96 @@
+import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
+import { z } from 'zod';
 import { verifySessionToken } from '@/lib/security/auth';
 import { getSiteBySlug } from '@/lib/db/repositories';
-import { execute } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
-export async function POST(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
-  const params = await props.params;
+const text = z.string().trim().max(500);
+const color = z.string().regex(/^#[\da-f]{6}(?:[\da-f]{2})?$/i);
+const externalUrl = z.string().trim().max(2048).refine(value => {
+  if (!value) return true;
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('mavvix_admin_session')?.value;
-    const admin = token ? verifySessionToken(token) : null;
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+});
+const link = z.union([externalUrl, z.string().trim().max(2048).regex(/^\/(?![\/\\])[^\\\u0000-\u0020]*$/)]);
+const settingsSchema = z.strictObject({
+  nameAr: z.string().trim().min(1).max(100).optional(),
+  nameEn: z.string().trim().min(1).max(100).optional(),
+  themeUpdates: z.strictObject({
+    metaTitleAr: text, metaTitleEn: text, metaDescAr: text, metaDescEn: text,
+    contactPhone: text, contactWhatsapp: text, contactEmail: text,
+    contactAddressAr: text, contactAddressEn: text,
+    logoMode: z.enum(['text', 'image']), logoUrl: link, faviconUrl: link,
+    logoTextAr: text, logoTextEn: text, logoSubtitleAr: text, logoSubtitleEn: text,
+    primaryColor: color, secondaryColor: color, surfaceColor: color, glowColor: color,
+    fontFamilyAr: text, fontFamilyEn: text,
+    socialInstagram: externalUrl, socialLinkedin: externalUrl, socialTwitter: externalUrl, socialFacebook: externalUrl,
+    announcementActive: z.boolean(), announcementTextAr: text, announcementTextEn: text, announcementUrl: link,
+  }).partial().optional(),
+});
 
-    if (!admin) {
-      return NextResponse.json({ error: 'Unauthorized / غير مصرح' }, { status: 401 });
-    }
+export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const token = req.cookies.get('mavvix_admin_session')?.value;
+  const admin = token ? verifySessionToken(token) : null;
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (admin.role === 'viewer') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
-    const { slug } = params;
-    const site = getSiteBySlug(slug);
-    if (!site) {
-      return NextResponse.json({ error: 'Site not found / الموقع غير موجود' }, { status: 404 });
-    }
+  let body: unknown;
+  try { body = await req.json(); }
+  catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
+  const parsed = settingsSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Invalid site settings', fields: parsed.error.issues.map(issue => issue.path.join('.')) }, { status: 422 });
+  }
 
-    const body = await req.json();
-    const { nameAr, nameEn, themeUpdates } = body;
-
-    let updatedTheme = site.theme_json || {};
-    if (typeof updatedTheme === 'string') {
-      try { updatedTheme = JSON.parse(updatedTheme); } catch { updatedTheme = {}; }
-    }
-
-    if (themeUpdates && typeof themeUpdates === 'object') {
-      updatedTheme = { ...updatedTheme, ...themeUpdates };
-    }
-
-    const name_ar = nameAr || site.name_ar;
-    const name_en = nameEn || site.name_en;
-    const theme_str = JSON.stringify(updatedTheme);
-
-    // Save to site_theme_overrides (works for ALL 30 sites without schema restrictions)
-    execute(
-      `INSERT INTO site_theme_overrides (slug, name_ar, name_en, theme_json, updated_at)
-       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-       ON CONFLICT(slug) DO UPDATE SET
-         name_ar = excluded.name_ar,
-         name_en = excluded.name_en,
-         theme_json = excluded.theme_json,
-         updated_at = CURRENT_TIMESTAMP`,
-      [slug, name_ar, name_en, theme_str]
-    );
-
-    // Also update demo_sites if it is a legacy site
+  const { slug } = await params;
+  const db = getDb();
+  try {
+    db.exec('BEGIN IMMEDIATE');
     try {
-      execute(
-        `UPDATE demo_sites SET name_ar = ?, name_en = ?, theme_json = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?`,
-        [name_ar, name_en, theme_str, slug]
-      );
-    } catch (e) {}
+      const site = getSiteBySlug(slug);
+      if (!site) {
+        db.exec('ROLLBACK');
+        return NextResponse.json({ error: 'Site not found' }, { status: 404 });
+      }
 
-    // Audit log
-    execute(
-      `INSERT INTO admin_audit_log (id, user_id, action, entity_type, entity_id, payload_before, payload_after)
-       VALUES (?, ?, 'update_site_settings', 'demo_site', ?, ?, ?)`,
-      [
-        `audit-${Date.now()}`,
-        admin.id,
-        slug,
-        JSON.stringify({ name_ar: site.name_ar, name_en: site.name_en }),
-        JSON.stringify({ name_ar, name_en, themeUpdates })
-      ]
-    );
+      const { nameAr = site.name_ar, nameEn = site.name_en, themeUpdates = {} } = parsed.data;
+      const current = JSON.parse(site.theme_json);
+      const theme = JSON.stringify({ ...current, ...themeUpdates });
+      const legacy = db.prepare('SELECT id FROM demo_sites WHERE slug = ?').get(slug);
 
-    return NextResponse.json({ success: true, message: 'Settings saved successfully / تم حفظ الإعدادات بنجاح' });
-  } catch (error: any) {
-    console.error('Error updating site settings:', error);
-    return NextResponse.json({ error: error.message || 'Server error' }, { status: 500 });
+      db.prepare(
+        'INSERT INTO site_theme_overrides (slug, name_ar, name_en, theme_json, updated_at) ' +
+        'VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP) ' +
+        'ON CONFLICT(slug) DO UPDATE SET name_ar = excluded.name_ar, name_en = excluded.name_en, ' +
+        'theme_json = excluded.theme_json, updated_at = CURRENT_TIMESTAMP',
+      ).run(slug, nameAr, nameEn, theme);
+
+      if (legacy) {
+        db.prepare('UPDATE demo_sites SET name_ar = ?, name_en = ?, theme_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+          .run(nameAr, nameEn, theme, legacy.id);
+      }
+
+      db.prepare(
+        "INSERT INTO admin_audit_log (id, admin_id, site_id, action, entity_type, entity_id, metadata_json) " +
+        "VALUES (?, ?, ?, 'update_site_settings', 'demo_site', ?, ?)",
+      ).run(randomUUID(), admin.id, legacy?.id ?? null, slug, JSON.stringify({
+        changedThemeFields: Object.keys(themeUpdates),
+        nameChanged: nameAr !== site.name_ar || nameEn !== site.name_en,
+      }));
+
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Site settings transaction failed', error instanceof Error ? error.message : String(error));
+    return NextResponse.json({ error: 'Could not save site settings' }, { status: 500 });
   }
 }

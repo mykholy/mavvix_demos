@@ -207,6 +207,7 @@ export function SiteDashboardClient({
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [savingSettings, setSavingSettings] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [settingsError, setSettingsError] = useState("");
 
   // Settings state
   const rawTheme = typeof site.theme_json === 'string' ? JSON.parse(site.theme_json || '{}') : (site.theme_json || {});
@@ -342,6 +343,7 @@ export function SiteDashboardClient({
   async function handleSaveSettings() {
     setSavingSettings(true);
     setSaveSuccess(false);
+    setSettingsError("");
     try {
       const res = await fetch(`/api/admin/sites/${site.slug}/settings`, {
         method: 'POST',
@@ -386,9 +388,13 @@ export function SiteDashboardClient({
       if (res.ok) {
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3500);
+      } else {
+        setSettingsError(res.status === 422
+          ? (isAr ? 'راجع الحقول والروابط والألوان قبل الحفظ.' : 'Check the settings fields, links and colors before saving.')
+          : (isAr ? 'تعذر حفظ الإعدادات. حاول مرة أخرى.' : 'Could not save settings. Try again.'));
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setSettingsError(isAr ? 'تعذر الاتصال بالخادم. حاول مرة أخرى.' : 'Could not reach the server. Try again.');
     } finally {
       setSavingSettings(false);
     }
@@ -1470,8 +1476,8 @@ export function SiteDashboardClient({
               </h2>
               <p className="text-xs text-slate-400 mt-1">
                 {isAr
-                  ? 'يتم تخزين كافة التعديلات في SQLite وتطبيقها فورياً على صفحات الموقع وتصديرها لكل المنصات.'
-                  : 'All modifications persist directly into SQLite and dynamically reflect across all client pages.'}
+                  ? 'احفظ إعدادات الهوية لاستخدامها في الصفحات المرتبطة باستوديو المحتوى.'
+                  : 'Save identity settings for pages connected to the content studio.'}
               </p>
             </div>
 
@@ -1485,13 +1491,14 @@ export function SiteDashboardClient({
             </button>
           </div>
 
+          {settingsError && <p role="alert" className="rounded-xl border border-red-500/50 bg-red-950 p-4 text-sm text-red-200">{settingsError}</p>}
           {saveSuccess && (
             <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-3 shadow-lg shadow-emerald-500/10 animate-fade-in">
               <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
               <div>
                 <p className="font-extrabold">{isAr ? 'تم حفظ التعديلات بنجاح في قاعدة البيانات!' : 'Settings successfully saved to SQLite!'}</p>
                 <p className="text-[11px] font-normal text-emerald-400/80 mt-0.5">
-                  {isAr ? 'تم تحديث هوية المنصة، الشعار، الألوان، وتهيئة محركات البحث فورياً.' : 'Site identity, theme palette, logo and SEO meta have been updated live.'}
+                  {isAr ? 'تستطيع مراجعة الإعدادات عند فتح الاستوديو مرة أخرى.' : 'Your settings will be available when you reopen the studio.'}
                 </p>
               </div>
             </div>

@@ -195,6 +195,40 @@ try {
   assert.equal((await request(first, adminPages + '?pageId=' + pageId, { method: 'DELETE' })).status(), 200);
   tag('Private Owner access, public-demo isolation, CMS route scope and draft visibility');
 
+  const legacySettings = '/api/admin/sites/construction/settings';
+  const portfolioSettings = '/api/admin/sites/wholesale/settings';
+  const saveSettings = (context, endpoint, data) => request(context, endpoint, { method: 'POST', data });
+  assert.equal((await saveSettings(second, legacySettings, {})).status(), 401);
+  assert.equal((await saveSettings(first, legacySettings, {themeUpdates: {logoUrl: 'javascript:void(0)'}})).status(), 422);
+  const saveLegacy = await saveSettings(first, legacySettings, {nameEn: 'Fixture construction', themeUpdates: {primaryColor: '#193A39'}});
+  assert.equal(saveLegacy.status(), 200, await saveLegacy.text());
+  assert.equal((await saveSettings(first, portfolioSettings, {nameEn: 'Fixture wholesale'})).status(), 200);
+
+  const ownerDb = new DatabaseSync(livePath);
+  try {
+    const getOverride = slug => ownerDb.prepare('SELECT name_en, theme_json FROM site_theme_overrides WHERE slug=?').get(slug);
+    assert.equal(getOverride('construction').name_en, 'Fixture construction');
+    assert.equal(JSON.parse(getOverride('construction').theme_json).primaryColor, '#193A39');
+    assert.equal(getOverride('wholesale').name_en, 'Fixture wholesale');
+    const legacyId = ownerDb.prepare("SELECT id FROM demo_sites WHERE slug='construction'").get().id;
+    const audits = ownerDb.prepare("SELECT site_id, metadata_json FROM admin_audit_log WHERE action='update_site_settings' AND entity_id IN ('construction','wholesale')").all();
+    assert.ok(audits.some(row => row.site_id === legacyId && JSON.parse(row.metadata_json).changedThemeFields.includes('primaryColor')));
+    assert.ok(audits.some(row => row.site_id === null && JSON.parse(row.metadata_json).nameChanged));
+    ownerDb.exec("CREATE TRIGGER qa_settings_rollback BEFORE INSERT ON admin_audit_log WHEN NEW.action='update_site_settings' BEGIN SELECT RAISE(ABORT,'QA rollback'); END");
+    try {
+      const response = await saveSettings(first, legacySettings, {nameEn: 'Must roll back'});
+      assert.equal(response.status(), 500);
+      assert.equal(getOverride('construction').name_en, 'Fixture construction');
+      assert.equal(ownerDb.prepare("SELECT name_en FROM demo_sites WHERE slug='construction'").get().name_en, 'Fixture construction');
+    } finally {
+      ownerDb.exec('DROP TRIGGER qa_settings_rollback');
+    }
+  } finally {
+    ownerDb.close();
+  }
+  tag('Owner settings persist and audit atomically on both SQLite architectures');
+
+
   const layouts = await browser.newContext({ baseURL: base.origin, reducedMotion: 'reduce' });
   const visual = await layouts.newPage();
   for (const slug of sectors) {
