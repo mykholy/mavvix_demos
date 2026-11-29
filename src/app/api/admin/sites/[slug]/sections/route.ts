@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken } from '@/lib/security/auth';
 import { getSiteBySlug } from '@/lib/db/repositories';
-import { getPageByRouteKey, savePageSections } from '@/lib/db/cms';
+import { getPageByRouteKey, savePageSections, siteOwnsCmsPage } from '@/lib/db/cms';
 
 export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const token = req.cookies.get('mavvix_admin_session')?.value;
+  if (!token || !verifySessionToken(token)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   const params = await props.params;
   try {
     const { slug } = params;
@@ -21,7 +25,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ slug: str
       return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ page: res.page, sections: res.sections });
+    return NextResponse.json({ page: res.page, sections: res.sections }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error: any) {
     console.error('Error fetching sections:', error);
     return NextResponse.json({ error: error.message || 'Server error' }, { status: 500 });
@@ -30,7 +34,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ slug: str
 
 export async function POST(
   req: NextRequest,
-  _context: { params: Promise<{ slug: string }> }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
     const cookieStore = await cookies();
@@ -44,11 +48,20 @@ export async function POST(
     const body = await req.json();
     const { pageId, sections } = body;
 
-    if (!pageId || !Array.isArray(sections)) {
+    if (typeof pageId !== 'string' || !pageId || !Array.isArray(sections)) {
       return NextResponse.json({ error: 'Invalid payload: pageId and sections array required' }, { status: 400 });
     }
+    if (!siteOwnsCmsPage((await params).slug, pageId)) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 });
+    }
 
-    savePageSections(pageId, sections);
+    if (sections.some(section => !section || (section.id != null && typeof section.id !== 'string') ||
+      typeof section.section_type !== 'string' || !section.settings || typeof section.settings !== 'object')) {
+      return NextResponse.json({ error: 'Invalid sections' }, { status: 400 });
+    }
+    if (!savePageSections(pageId, sections)) {
+      return NextResponse.json({ error: 'Section IDs must belong to this page' }, { status: 409 });
+    }
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error('Error saving sections:', error);

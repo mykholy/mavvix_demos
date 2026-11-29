@@ -525,6 +525,15 @@ export function createCustomPage(siteSlug: string, data: {
   return { id: pageId, route_key: routeKey };
 }
 
+export function siteOwnsCmsPage(siteSlug: string, pageId: string): boolean {
+  const custom = queryOne<{ site_slug: string }>('SELECT site_slug FROM custom_cms_pages WHERE id = ?', [pageId]);
+  if (custom) return custom.site_slug === siteSlug;
+  return Boolean(queryOne(`
+    SELECT p.id FROM site_pages p JOIN demo_sites s ON s.id = p.site_id
+    WHERE p.id = ? AND s.slug = ?
+  `, [pageId, siteSlug]));
+}
+
 // Update custom page metadata
 export function updateCustomPage(pageId: string, data: {
   titleAr?: string;
@@ -552,14 +561,14 @@ export function updateCustomPage(pageId: string, data: {
            updated_at = CURRENT_TIMESTAMP
        WHERE id = ?`,
       [
-        data.status,
-        data.layoutVariant,
-        data.titleAr,
-        data.titleEn,
-        data.seoTitleAr,
-        data.seoTitleEn,
-        data.seoDescAr,
-        data.seoDescEn,
+        data.status ?? null,
+        data.layoutVariant ?? null,
+        data.titleAr ?? null,
+        data.titleEn ?? null,
+        data.seoTitleAr ?? null,
+        data.seoTitleEn ?? null,
+        data.seoDescAr ?? null,
+        data.seoDescEn ?? null,
         pageId
       ]
     );
@@ -578,7 +587,7 @@ export function updateCustomPage(pageId: string, data: {
                revision = revision + 1,
                updated_at = CURRENT_TIMESTAMP
            WHERE id = ?`,
-          [data.status, data.layoutVariant, pageId]
+          [data.status ?? null, data.layoutVariant ?? null, pageId]
         );
       }
       if (data.titleAr || data.seoTitleAr || data.seoDescAr) {
@@ -588,7 +597,7 @@ export function updateCustomPage(pageId: string, data: {
                seo_title = COALESCE(?, seo_title),
                seo_description = COALESCE(?, seo_description)
            WHERE site_id = ? AND owner_type = 'page' AND owner_id = ? AND locale = 'ar'`,
-          [data.titleAr, data.seoTitleAr, data.seoDescAr, legacyPage.site_id, pageId]
+          [data.titleAr ?? null, data.seoTitleAr ?? null, data.seoDescAr ?? null, legacyPage.site_id, pageId]
         );
       }
       if (data.titleEn || data.seoTitleEn || data.seoDescEn) {
@@ -598,7 +607,7 @@ export function updateCustomPage(pageId: string, data: {
                seo_title = COALESCE(?, seo_title),
                seo_description = COALESCE(?, seo_description)
            WHERE site_id = ? AND owner_type = 'page' AND owner_id = ? AND locale = 'en'`,
-          [data.titleEn, data.seoTitleEn, data.seoDescEn, legacyPage.site_id, pageId]
+          [data.titleEn ?? null, data.seoTitleEn ?? null, data.seoDescEn ?? null, legacyPage.site_id, pageId]
         );
       }
       return true;
@@ -645,74 +654,37 @@ export function savePageSections(pageId: string, sections: Array<{
   active: number;
   settings: CMSSectionSettings;
 }>) {
-  const customPage = queryOne<{ id: string; site_slug: string }>(`SELECT id, site_slug FROM custom_cms_pages WHERE id = ?`, [pageId]);
-  if (customPage) {
-    const existingSecs = query<{ id: string }>(`SELECT id FROM custom_cms_sections WHERE page_id = ?`, [pageId]);
-    const incomingIds = new Set(sections.filter(s => s.id).map(s => s.id));
-
-    for (const es of existingSecs) {
-      if (!incomingIds.has(es.id)) {
-        execute(`DELETE FROM custom_cms_sections WHERE id = ?`, [es.id]);
-      }
-    }
-
-    sections.forEach((sec, idx) => {
-      const secId = sec.id && !sec.id.startsWith('temp-') ? sec.id : `sec-${pageId}-${Date.now().toString(36)}-${idx}`;
-      execute(
-        `INSERT OR REPLACE INTO custom_cms_sections (id, page_id, section_type, section_variant, settings_json, sort_order, active, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
-        [
-          secId,
-          pageId,
-          sec.section_type,
-          sec.section_variant || 'default',
-          JSON.stringify(sec.settings),
-          (idx + 1) * 10,
-          sec.active !== undefined ? sec.active : 1
-        ]
-      );
-    });
-
-    execute(`UPDATE custom_cms_pages SET revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [pageId]);
-    return true;
-  }
-
-  // Legacy page fallback
+  const db = getDb();
+  db.exec('BEGIN IMMEDIATE');
   try {
-    const legacyPage = queryOne<{ id: string }>(`SELECT id FROM site_pages WHERE id = ?`, [pageId]);
-    if (legacyPage) {
-      const existingSecs = query<{ id: string }>(`SELECT id FROM page_sections WHERE page_id = ?`, [pageId]);
-      const incomingIds = new Set(sections.filter(s => s.id).map(s => s.id));
-
-      for (const es of existingSecs) {
-        if (!incomingIds.has(es.id)) {
-          execute(`DELETE FROM page_sections WHERE id = ?`, [es.id]);
-        }
-      }
-
-      sections.forEach((sec, idx) => {
-        const secId = sec.id && !sec.id.startsWith('temp-') ? sec.id : `sec-${pageId}-${Date.now().toString(36)}-${idx}`;
-        execute(
-          `INSERT OR REPLACE INTO page_sections (id, page_id, section_type, section_variant, settings_json, sort_order, active)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [
-            secId,
-            pageId,
-            sec.section_type,
-            sec.section_variant || 'default',
-            JSON.stringify(sec.settings),
-            (idx + 1) * 10,
-            sec.active !== undefined ? sec.active : 1
-          ]
-        );
-      });
-
-      execute(`UPDATE site_pages SET revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [pageId]);
-      return true;
+    const isCustom = Boolean(queryOne('SELECT id FROM custom_cms_pages WHERE id = ?', [pageId]));
+    const pageTable = isCustom ? 'custom_cms_pages' : 'site_pages';
+    const sectionTable = isCustom ? 'custom_cms_sections' : 'page_sections';
+    const existing = new Set(query<{ id: string }>(
+      'SELECT id FROM ' + sectionTable + ' WHERE page_id = ?', [pageId],
+    ).map(section => section.id));
+    const persistentIds = sections.flatMap(section => section.id && !section.id.startsWith('temp-') ? [section.id] : []);
+    if (new Set(persistentIds).size !== persistentIds.length || persistentIds.some(id => !existing.has(id))) {
+      db.exec('ROLLBACK');
+      return false;
     }
-  } catch (e) {}
 
-  throw new Error(`Page not found: ${pageId}`);
+    execute('DELETE FROM ' + sectionTable + ' WHERE page_id = ?', [pageId]);
+    const insert = db.prepare(
+      'INSERT INTO ' + sectionTable + ' (id, page_id, section_type, section_variant, settings_json, sort_order, active) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    );
+    sections.forEach((section, index) => {
+      const id = section.id && existing.has(section.id) ? section.id : 'sec-' + crypto.randomUUID();
+      insert.run(id, pageId, section.section_type, section.section_variant || 'default',
+        JSON.stringify(section.settings), (index + 1) * 10, section.active ?? 1);
+    });
+    execute('UPDATE ' + pageTable + ' SET revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [pageId]);
+    db.exec('COMMIT');
+    return true;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
 }
 
 // -------------------------------------------------------------

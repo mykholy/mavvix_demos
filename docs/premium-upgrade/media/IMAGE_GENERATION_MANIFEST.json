@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "industrySlug": "construction",
+      "assetId": "project-scope",
+      "destination": "public/assets/portfolio/construction/project-scope.webp",
+      "pageSection": "Project lifecycle / structure",
+      "visualConcept": "Mid-rise reinforced concrete frame under construction",
+      "generationPrompt": "Photoreal editorial photograph of a fictional mid-rise office structure in contemporary Cairo. Show repetitive bays, intact edge protection and a clear view between levels. Use a restrained elevated three-quarter viewpoint. Empty site, no signage, no logos, no text.",
+      "aspectRatio": "3:2",
+      "recommendedDimensions": {
+        "width": 1800,
+        "height": 1200
+      },
+      "composition": "Elevated three-quarter view with open space on the left",
+      "lighting": "Soft morning light after haze",
+      "colorDirection": "Concrete grey, dusty sand and muted terracotta",
+      "alt": {
+        "ar": "هيكل مبنى إداري خيالي من الخرسانة المسلحة قيد الإنشاء",
+        "en": "Reinforced-concrete frame of a fictional office building under construction"
+      },
+      "existingProvenance": "docs/30-verticals/media/construction.media-manifest.json",
+      "generationStatus": "planned"
+    },
+    {
+      "industrySlug": "industrial",
+      "assetId": "flange-spec",
+      "destination": "public/assets/portfolio/industrial/flange-spec.webp",
+      "pageSection": "Technical catalog / steel fitting",
+      "visualConcept": "Precision steel flange with bolt pattern visible",
+      "generationPrompt": "Photoreal product editorial photograph of an industrial steel flange on a neutral workshop bench. Show the full machined flange, an unobstructed bolt-hole pattern and brushed tool marks. Use an oblique catalog angle and shallow depth of field. No brands, dimensions or labels.",
+      "aspectRatio": "3:2",
+      "recommendedDimensions": {
+        "width": 1800,
+        "height": 1200
+      },
+      "composition": "Centered oblique packshot with room above the part",
+      "lighting": "Large cool overhead softbox",
+      "colorDirection": "Brushed silver, blue-gray background",
+      "alt": {
+        "ar": "فلنجة فولاذية تظهر فتحات التثبيت وآثار التشغيل",
+        "en": "Steel flange showing bolt holes and machining marks"
+      },
+      "existingProvenance": "docs/30-verticals/media/industrial.media-manifest.json",
+      "generationStatus": "planned"
+    },
+    {
+      "industrySlug": "real-estate",
+      "assetId": "courtyard-plan",
+      "destination": "public/assets/portfolio/real-estate/courtyard-plan.webp",
+      "pageSection": "Property detail / gallery",
+      "visualConcept": "Courtyard-facing duplex in warm daylight",
+      "generationPrompt": "Architectural editorial photo of a fictional duplex and private courtyard in a contemporary Egyptian development. Show cream stone, timber screen and drought-tolerant planting from the terrace. Keep furniture understated and use straight verticals. No address, landmarks, people or signage.",
+      "aspectRatio": "3:2",
+      "recommendedDimensions": {
+        "width": 1800,
+        "height": 1200
+      },
+      "composition": "View from terrace toward courtyard and glazing",
+      "lighting": "Soft late-afternoon daylight",
+      "colorDirection": "Limestone, warm timber and olive foliage",
+      "alt": {
+        "ar": "شرفة وحدة دوبلكس خيالية تطل على فناء خاص",
+        "en": "Terrace of a fictional duplex overlooking its private courtyard"
+      },
+      "existingProvenance": "docs/30-verticals/media/real-estate.media-manifest.json",
+      "generationStatus": "planned"
+    },
+    {
+      "industrySlug": "dental",
+      "assetId": "patient-preparation",
+      "destination": "public/assets/portfolio/dental/patient-preparation.webp",
+      "pageSection": "Patient guide / preparation",
+      "visualConcept": "Consultation space with a view into the operatory",
+      "generationPrompt": "Professional healthcare interior editorial photo of a fictional dental consultation room. Show a chair and a clear, clean doorway into an operatory. Empty room, generic equipment, no screens with text, no patient, no real clinic identity.",
+      "aspectRatio": "3:2",
+      "recommendedDimensions": {
+        "width": 1800,
+        "height": 1200
+      },
+      "composition": "Seated eye level with tidy edges and calm negative space",
+      "lighting": "Diffuse daylight and practical lighting",
+      "colorDirection": "Sage, white and neutral wood",
+      "alt": {
+        "ar": "غرفة استشارة خالية تطل على غرفة علاج أسنان مجهزة",
+        "en": "Empty consultation room looking into a dental operatory"
+      },
+      "existingProvenance": "docs/30-verticals/media/dental.media-manifest.json",
+      "generationStatus": "planned"
+    },
+    {
+      "industrySlug": "ecommerce",
+      "assetId": "workshop-details",
+      "destination": "public/assets/portfolio/ecommerce/workshop-details.webp",
+      "pageSection": "Lookbook / construction detail",
+      "visualConcept": "Woven scarf and stitched leather satchel",
+      "generationPrompt": "Luxury fashion still life of an original chestnut leather satchel and off-white woven scarf on tumbled limestone. Show fabric weave and leather stitching with honest texture and no brand marks. Preserve negative space for optional accessible copy outside the image.",
+      "aspectRatio": "3:2",
+      "recommendedDimensions": {
+        "width": 1800,
+        "height": 1200
+      },
+      "composition": "Top-down crop with the objects on the right half",
+      "lighting": "Controlled directional morning light",
+      "colorDirection": "Chestnut, cream and dark aubergine",
+      "alt": {
+        "ar": "حقيبة جلدية موضوعة بجوار وشاح منسوج على سطح حجري",
+        "en": "Leather satchel beside a woven scarf on limestone"
+      },
+      "existingProvenance": "docs/30-verticals/media/ecommerce.media-manifest.json",
+      "generationStatus": "planned"
+    },
+    {
+      "industrySlug": "portfolio",
+      "assetId": "publication-case",
+      "destination": "public/assets/portfolio/portfolio/publication-case.webp",
+      "pageSection": "Case study / editorial system",
+      "visualConcept": "Fictional culture publication mockups",
+      "generationPrompt": "Editorial photograph of original independent design work, with two fictional cultural journals and an alternating page grid. Use abstract glyph-like shapes and neutral ruled blocks without readable text or actual logos. Compose an offset stack on charcoal paper.",
+      "aspectRatio": "3:2",
+      "recommendedDimensions": {
+        "width": 1800,
+        "height": 1200
+      },
+      "composition": "Offset stack with a view of the binding from above",
+      "lighting": "Soft sidelight and controlled shadows",
+      "colorDirection": "Charcoal, ivory and a small lime accent",
+      "alt": {
+        "ar": "مجلات ثقافية خيالية مفتوحة تعرض تنسيق الصفحات والتجليد",
+        "en": "Open fictional culture journals showing page layouts and binding"
+      },
+      "existingProvenance": "docs/30-verticals/media/portfolio.media-manifest.json",
+      "generationStatus": "planned"
+    },
+    {
+      "industrySlug": "restaurant",
+      "assetId": "seasonal-citrus",
+      "destination": "public/assets/portfolio/restaurant/seasonal-citrus.webp",
+      "pageSection": "Menu / seasonal menu feature",
+      "visualConcept": "Seasonal citrus salad with herbs",
+      "generationPrompt": "Fine-dining editorial photograph of sliced orange and grapefruit salad in a ceramic plate, dressed with herbs and toasted seeds. Show real preparation texture and keep the table setting sparse. No menu text, brand or faces.",
+      "aspectRatio": "3:2",
+      "recommendedDimensions": {
+        "width": 1800,
+        "height": 1200
+      },
+      "composition": "Three-quarter overhead with space around the plate",
+      "lighting": "Warm window light",
+      "colorDirection": "Citrus orange, olive green and terracotta",
+      "alt": {
+        "ar": "سلطة حمضيات موسمية بالأعشاب والبذور المحمصة",
+        "en": "Seasonal citrus salad with herbs and toasted seeds"
+      },
+      "existingProvenance": "docs/30-verticals/media/restaurant.media-manifest.json",
+      "generationStatus": "planned"
+    },
+    {
+      "industrySlug": "academy",
+      "assetId": "applied-lab",
+      "destination": "public/assets/portfolio/academy/applied-lab.webp",
+      "pageSection": "Lesson preview / applied exercise",
+      "visualConcept": "Hands at a team data workshop",
+      "generationPrompt": "Editorial photography of an Egypt-inspired adult learning studio. Show the hands of two adult learners arranging simple data diagrams and notes with a laptop at the edge of the frame. Content on the screen and paper is abstract with no personal information or legible text.",
+      "aspectRatio": "3:2",
+      "recommendedDimensions": {
+        "width": 1800,
+        "height": 1200
+      },
+      "composition": "Overhead workspace composition, no faces",
+      "lighting": "Balanced natural window light",
+      "colorDirection": "Navy, cream and muted coral",
+      "alt": {
+        "ar": "متعلّمان بالغان يرتبان مخططات بيانات خلال تمرين عملي",
+        "en": "Two adult learners arranging diagrams during a practical data exercise"
+      },
+      "existingProvenance": "docs/30-verticals/media/academy.media-manifest.json",
+      "generationStatus": "planned"
+    }
+  ]
+}

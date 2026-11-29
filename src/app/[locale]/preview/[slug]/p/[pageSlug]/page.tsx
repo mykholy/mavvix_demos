@@ -3,6 +3,7 @@ import { getSiteBySlug } from '@/lib/db/repositories';
 import { getPageByRouteKey } from '@/lib/db/cms';
 import { CustomPageRenderer } from '@/components/cms/CustomPageRenderer';
 import { ContactDock } from '@/components/shared/ContactDock';
+import { getVertical } from '@/lib/verticals/registry';
 
 interface Props {
   params: Promise<{
@@ -18,11 +19,12 @@ export default async function CustomDynamicPage(props: Props) {
 
   const site = getSiteBySlug(slug);
   if (!site) notFound();
+  const sector = getVertical(slug);
 
   const routeKey = `/p/${pageSlug}`;
   const cmsData = getPageByRouteKey(slug, routeKey);
 
-  if (!cmsData || !cmsData.page) {
+  if (!cmsData || cmsData.page.status !== 'published') {
     notFound();
   }
 
@@ -34,7 +36,7 @@ export default async function CustomDynamicPage(props: Props) {
         sections={cmsData.sections}
         locale={locale}
       />
-      <ContactDock locale={locale} sector={slug as any} />
+      {sector && <ContactDock locale={locale} sector={sector.slug} />}
     </>
   );
 }
