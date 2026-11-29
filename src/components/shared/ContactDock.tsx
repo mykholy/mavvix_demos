@@ -125,7 +125,7 @@ export function ContactDock({
     <aside
       data-mavvix-contact-dock
       aria-label={ar ? 'أدوات مافكس والتواصل التجاري' : 'Mavvix Commercial Hub & Navigation'}
-      className="fixed z-[85] bottom-4 end-4 sm:bottom-6 sm:end-6 font-arabic no-print"
+      className="fixed z-[85] bottom-[max(0.5rem,env(safe-area-inset-bottom))] end-2 sm:bottom-6 sm:end-6 font-arabic no-print"
     >
       {/* Expanded Modal / Floating Drawer */}
       {expanded && (
@@ -133,7 +133,7 @@ export function ContactDock({
           id={`mavvix-dock-options-${sector}`}
           role="dialog"
           aria-modal="true"
-          className="mb-3 w-[calc(100vw-2rem)] max-w-sm sm:max-w-md rounded-3xl bg-slate-900/95 backdrop-blur-2xl text-white shadow-2xl ring-1 ring-white/10 p-5 space-y-5 animate-in fade-in zoom-in-95 duration-200"
+          className="mb-2 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain w-[calc(100vw-1rem)] max-w-sm sm:max-w-md rounded-3xl bg-slate-900/95 backdrop-blur-2xl text-white shadow-2xl ring-1 ring-white/10 p-5 space-y-5 animate-in fade-in zoom-in-95 duration-200"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -269,16 +269,16 @@ export function ContactDock({
       )}
 
       {/* Floating Action Trigger Button / Hub Pill */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-end gap-1.5 sm:gap-2">
         {/* Persistent one-tap conversion controls; not hidden behind the expanded hub. */}
         <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => track('whatsapp_click')}
-           className="sm:hidden flex items-center justify-center gap-2 min-h-12 rounded-full bg-[#16864F] text-white px-4 py-3 text-xs font-bold shadow-xl"
+           className="sm:hidden flex items-center justify-center gap-1.5 min-h-11 rounded-full bg-[#16864F] text-white px-2.5 py-2 text-[11px] font-bold shadow-xl"
            aria-label={ar ? 'واتساب مافكس لتنفيذ موقع مشابه' : 'WhatsApp Mavvix to commission a website'}>
-          <MessageCircle size={19} aria-hidden="true" />
-          <span>{ar ? 'عايز موقع زي ده' : 'Build my site'}</span>
+          <MessageCircle size={17} aria-hidden="true" />
+          <span>{ar ? 'اطلب موقعك' : 'Build my site'}</span>
         </a>
         <a href={`tel:${MAVVIX_CONTACT.phoneE164}`} onClick={() => track('phone_click')}
-           className="sm:hidden grid place-items-center min-w-12 min-h-12 rounded-full bg-slate-900 text-white shadow-xl"
+           className="sm:hidden grid place-items-center min-w-11 min-h-11 rounded-full bg-slate-900 text-white shadow-xl"
            aria-label={ar ? 'اتصال مباشر بمافكس' : 'Call Mavvix directly'}>
           <Phone size={19} aria-hidden="true" />
         </a>
@@ -300,7 +300,7 @@ export function ContactDock({
           aria-label={expanded ? (ar ? 'إغلاق خيارات التواصل' : 'Close contact options') : (ar ? 'المزيد من خيارات التواصل' : 'More contact options')}
           aria-controls={`mavvix-dock-options-${sector}`}
           onClick={() => setExpanded((v) => !v)}
-          className={`relative group flex items-center gap-2.5 min-h-12 min-w-12 px-3 sm:px-4 py-2.5 rounded-full text-white font-bold text-xs sm:text-sm shadow-2xl transition-all duration-300 active:scale-95 ${
+          className={`relative group flex items-center gap-2.5 min-h-11 min-w-11 sm:min-h-12 sm:min-w-12 px-2.5 sm:px-4 py-2.5 rounded-full text-white font-bold text-xs sm:text-sm shadow-2xl transition-all duration-300 active:scale-95 ${
             expanded
               ? 'bg-slate-900 ring-2 ring-slate-700'
               : 'bg-gradient-to-r from-mavvix-blue via-blue-600 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 ring-2 ring-blue-400/30 shadow-blue-500/25'

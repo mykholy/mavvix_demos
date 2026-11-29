@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: black-friday-capture-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   capture:
     if: github.event_name != 'pull_request' || github.head_ref == 'marketing/black-friday-2026-capture'
@@ -47,6 +47,8 @@ jobs:
           npm run db:migrate
           npm run db:seed
           npm run build
+          npm run typecheck
+          node --check marketing/black-friday-capture.cjs
       - name: Run actual Chromium captures
         run: |
           npm run start -- -p 31467 -H 127.0.0.1 >/tmp/mavvix-marketing-app.log 2>&1 &

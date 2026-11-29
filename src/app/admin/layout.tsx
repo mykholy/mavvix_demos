@@ -1,3 +1,5 @@
+import type { Metadata, Viewport } from 'next';
+import '@/styles/globals.css';
 import Link from 'next/link';
 import Image from 'next/image';
 import { cookies } from 'next/headers';
@@ -20,6 +22,21 @@ import {
   GraduationCap
 } from 'lucide-react';
 
+export const viewport: Viewport = {
+  themeColor: '#08132D',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+};
+
+export const metadata: Metadata = {
+  title: { default: 'Mavvix | Digital Experiences & Commercial Platform Factory', template: '%s | Mavvix' },
+  description: 'Enterprise digital experiences and commercial web platforms built by Mavvix Software.',
+  robots: { index: false, follow: false },
+  referrer: 'no-referrer',
+  icons: { icon: '/assets/mavvix/favicon.ico', apple: '/assets/mavvix/apple-touch-icon.png' },
+};
+
 interface Props {
   children: React.ReactNode;
 }
@@ -31,6 +48,12 @@ export default async function AdminLayout({ children }: Props) {
   const isPublicDemo = admin?.email === demo.email;
 
   return (
+    <html lang="ar" dir="rtl" className="scroll-smooth">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
+      <body className="antialiased min-h-screen flex flex-col font-arabic">
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       {/* Top Admin Header */}
       <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
@@ -104,6 +127,8 @@ export default async function AdminLayout({ children }: Props) {
         {children}
       </main>
     </div>
+      </body>
+    </html>
   );
 }
 
