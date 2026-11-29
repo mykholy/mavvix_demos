@@ -262,7 +262,7 @@ export function SiteDashboardClient({
   // -------------------------------------------------------------
   // SECTOR INVENTORY CRUD STATE
   // -------------------------------------------------------------
-  const isWholesale = site.slug === 'wholesale';
+  const isRequestCatalogue = site.slug === 'wholesale' || site.slug === 'auto-service';
   const [items, setItems] = useState<any[]>(initialSectorItems);
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [isNewItem, setIsNewItem] = useState(false);
@@ -443,10 +443,10 @@ export function SiteDashboardClient({
             titleAr: editingItem.title,
             titleEn: editingItem.name_en || editingItem.title,
             summaryAr: editingItem.summary,
-            summaryEn: isWholesale ? editingItem.summary_en : (editingItem.summary_en || editingItem.summary),
+            summaryEn: isRequestCatalogue ? editingItem.summary_en : (editingItem.summary_en || editingItem.summary),
             category: editingItem.category,
-            priceCents: isWholesale ? undefined : Number(editingItem.price_cents),
-            available: isWholesale ? editingItem.available : undefined,
+            priceCents: isRequestCatalogue ? undefined : Number(editingItem.price_cents),
+            available: isRequestCatalogue ? editingItem.available : undefined,
             status: editingItem.status || 'published'
           }
         })
@@ -1266,8 +1266,8 @@ export function SiteDashboardClient({
                 {isAr ? 'كتالوج ومحتوى المنصة الفعلي' : 'Sector Inventory & Catalog Items'}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                {isWholesale
-                  ? (isAr ? 'تظهر الأصناف المرئية في الكتالوج العام ونموذج طلب العرض.' : 'Visible items appear in the public catalogue and RFQ form.')
+                {isRequestCatalogue
+                  ? (isAr ? 'تظهر العناصر المرئية في الكتالوج العام ونموذج الطلب.' : 'Visible items appear in the public catalogue and request form.')
                   : (isAr
                     ? `أضف عناصر أو عدّل بيانات الكتالوج لموقع ${siteNameAr}.`
                     : `Add and update catalogue records for ${siteNameEn}.`)}
@@ -1325,7 +1325,7 @@ export function SiteDashboardClient({
 
                   {/* Attributes & Edit Actions */}
                   <div className="pt-3 border-t border-slate-900 flex items-center justify-between text-xs">
-                    {isWholesale ? (
+                    {isRequestCatalogue ? (
                       <span className={item.available === 0 ? 'text-slate-400' : 'text-emerald-400'}>
                         {item.available === 0 ? (isAr ? 'مخفي' : 'Hidden') : (isAr ? 'ظاهر' : 'Visible')}
                       </span>
@@ -2641,7 +2641,7 @@ export function SiteDashboardClient({
                     className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-cyan-500"
                   />
                 </div>
-                {isWholesale ? (
+                {isRequestCatalogue ? (
                   <label className="flex items-center gap-2 text-slate-300 font-bold">
                     <input
                       type="checkbox"
@@ -2649,7 +2649,7 @@ export function SiteDashboardClient({
                       onChange={e => setEditingItem({ ...editingItem, available: e.target.checked ? 1 : 0 })}
                       className="size-4 accent-cyan-500"
                     />
-                    {isAr ? 'إظهار في الكتالوج وطلبات العروض' : 'Show in catalogue and RFQs'}
+                    {isAr ? 'إظهار في الكتالوج ونموذج الطلب' : 'Show in catalogue and request form'}
                   </label>
                 ) : <div>
                   <label htmlFor="owner-item-price" className="block text-slate-300 font-bold mb-1">
@@ -2675,7 +2675,7 @@ export function SiteDashboardClient({
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-cyan-500 resize-none"
                 />
               </div>
-              {isWholesale && (
+              {isRequestCatalogue && (
                 <label className="block text-slate-300 font-bold">
                   {isAr ? 'الوصف بالإنجليزية' : 'Summary (English)'}
                   <textarea
