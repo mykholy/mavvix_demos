@@ -59,8 +59,8 @@ const STANDARDS_DATA: StandardItem[] = [
     acceptanceCriteriaAr: 'خلو كامل من الشروخ والمسام والاندماج غير المكتمل وفق معايير الفئة الأولى.',
     acceptanceCriteriaEn: 'Zero planar flaws, cracks, or incomplete penetration per Class A structural acceptance criteria.',
     inspectionFrequency: '100% full-penetration welds',
-    metric: 'NDT Pass Rate',
-    metricValue: '99.8%'
+    metric: 'Inspection record',
+    metricValue: 'Weld checks'
   },
   {
     id: 'std-mep',
@@ -104,8 +104,8 @@ const STANDARDS_DATA: StandardItem[] = [
     acceptanceCriteriaAr: 'صفر حوادث مهدرة للوقت (Zero LTI) والتزام كامل بتصاريح العمل الساخن والمغلق.',
     acceptanceCriteriaEn: 'Zero Lost Time Incidents across all active civil sites with 100% verified daily toolbox attendance.',
     inspectionFrequency: 'Daily site safety audits',
-    metric: 'Safe Man-Hours',
-    metricValue: '1.4M+ Hours'
+    metric: 'Safety record',
+    metricValue: 'Briefing log'
   },
   {
     id: 'std-qaqc',
@@ -119,8 +119,8 @@ const STANDARDS_DATA: StandardItem[] = [
     acceptanceCriteriaAr: 'اعتماد المهندس الاستشاري المشرف قبل صب أي خرسانة أو إغلاق أي حائط جاف.',
     acceptanceCriteriaEn: 'Formal Consultant Engineer sign-off before concrete placement or architectural wall concealment.',
     inspectionFrequency: 'Continuous per inspection notice',
-    metric: 'First-Time Pass',
-    metricValue: '98.5%'
+    metric: 'Quality record',
+    metricValue: 'Inspection request'
   }
 ];
 
@@ -147,7 +147,7 @@ export function AtlasStandardsGrid({ locale }: { locale: Locale }) {
           <p className="text-stone-600 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
             {isAr
               ? 'كل بند إنشائي وكهروميكانيكي يخضع لمعايير كود دقيقة، واختبارات معملية موثقة قبل الاعتماد والتسليم.'
-              : 'Every civil, structural, and mechanical package is governed by certified international codes, field test reports, and consultant sign-offs.'}
+              : 'The examples show how an owner can record reference codes, test reports and consultant sign-offs within a project scope.'}
           </p>
         </div>
 
@@ -255,7 +255,7 @@ export function AtlasStandardsGrid({ locale }: { locale: Locale }) {
             {activeItem.metricValue}
           </span>
           <span className="text-[10px] text-emerald-400 font-semibold block mt-0.5">
-            Verified Pass Gate
+            Example inspection record
           </span>
         </div>
       </div>
