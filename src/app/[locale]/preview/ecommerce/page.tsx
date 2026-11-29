@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
@@ -43,8 +44,7 @@ export default async function EcommerceStorefrontPage(
 
   const featuredProducts = products.slice(0, 8);
 
-  return (
-    <div className="space-y-16 sm:space-y-24 pb-20">
+  return (<><div className="space-y-16 sm:space-y-24 pb-20">
       {/* Campaign Editorial Hero */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#F2ECE4] via-[#F7F2EC] to-[#FAF8F5] pt-12 sm:pt-20 pb-16 sm:pb-24 border-b border-[#E8E1D9]" style={getSectorHeroStyle('ecommerce')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -320,6 +320,7 @@ export default async function EcommerceStorefrontPage(
       )}
       <SectorDepth sector="ecommerce" locale={locale} />
     </div>
-  );
+      <PublishedNativeHome sector="ecommerce" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }
 

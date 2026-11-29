@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
@@ -41,8 +42,7 @@ export default async function PortfolioHomePage(
 
   const flagshipCases = cases.slice(0, 4);
 
-  return (
-    <div className="space-y-16 sm:space-y-24 pb-20">
+  return (<><div className="space-y-16 sm:space-y-24 pb-20">
       {/* Swiss Editorial Hero */}
       <section className="pt-12 sm:pt-20 pb-16 sm:pb-24 border-b border-[#E2E0D8]" style={getSectorHeroStyle('portfolio')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -356,5 +356,6 @@ export default async function PortfolioHomePage(
 
       <SectorDepth sector="portfolio" locale={locale} />
     </div>
-  );
+      <PublishedNativeHome sector="portfolio" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

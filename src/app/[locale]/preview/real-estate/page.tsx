@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
@@ -48,8 +49,7 @@ export default async function RealEstateHomePage(props: Props) {
   const articles = getEditorialPosts('real-estate', locale).slice(0, 3);
   const developments = getDevelopments(locale).slice(0, 3);
 
-  return (
-    <div className="space-y-16 pb-20">
+  return (<><div className="space-y-16 pb-20">
       {/* Hero Section */}
       <section className="bg-[#25312D] text-white pt-16 pb-24 border-b border-stone-800" style={getSectorHeroStyle('real-estate')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -401,5 +401,6 @@ export default async function RealEstateHomePage(props: Props) {
 
       <SectorDepth sector="real-estate" locale={locale} />
     </div>
-  );
+      <PublishedNativeHome sector="real-estate" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

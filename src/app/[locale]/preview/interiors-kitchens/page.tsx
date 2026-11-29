@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -24,7 +25,7 @@ export default async function FormaHome({params}:{params:Promise<{locale:Locale}
  const eyebrow='text-[#843F2B] text-xs font-bold tracking-wide';
  const cta='inline-flex items-center justify-center gap-4 min-h-12 bg-[#9A4B32] text-white px-6 py-4 text-sm font-bold hover:bg-[#773623] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#292722]';
  const textlink='inline-flex items-center gap-3 text-sm font-bold underline underline-offset-[6px]';
- return <div className="bg-[#F5F0E8] text-[#292722]">
+ return (<><div className="bg-[#F5F0E8] text-[#292722]">
   <section data-sector-specific="architectural-editorial-hero" className={wrap+' pt-6 sm:pt-16 pb-10 sm:pb-12 lg:pb-20'}>
    <div className="grid lg:grid-cols-[.78fr_1.22fr] gap-5 sm:gap-9 lg:gap-14 items-center">
     <div className="min-w-0">
@@ -77,5 +78,7 @@ export default async function FormaHome({params}:{params:Promise<{locale:Locale}
   </section>
   <section data-sector-specific="design-questions" className="bg-[#FFFCF7]"><div className={wrap+' py-16 sm:py-24 grid lg:grid-cols-[.7fr_1.3fr] gap-10'}><div><p className={eyebrow}>{t('الأسئلة الشائعة','GOOD TO KNOW')}</p><h2 className={heading+' mt-4'}>{t('خلّي التفاصيل واضحة.','Make the details clear.')}</h2></div><div className="border-t border-[#B8AB9B]">{FORMA.faq.map((f,i)=><details className="border-b border-[#B8AB9B] py-5" key={i}><summary className="cursor-pointer font-bold leading-7">{formaText(f.q,locale)}</summary><p className="mt-4 text-[#544D44] text-sm leading-8">{formaText(f.a,locale)}</p></details>)}</div></div></section>
   <section data-sector-specific="mavvix-business-conversion" className="bg-[#292722] text-[#F5F0E8]"><div className={wrap+' py-16 sm:py-24 grid lg:grid-cols-[1fr_auto] gap-9 items-center'}><div><p className="text-xs text-[#E6B99F] font-bold">MAVVIX / DIGITAL STUDIO</p><h2 className={heading+' mt-4'}>{t('شغلك يستحق موقع بنفس فخامته.','Your work deserves a website just as considered.')}</h2><p className="mt-5 leading-8 text-[#E6D9C8] max-w-3xl">{t('نصمم لشركتك تجربة رقمية بهويتك وصور مشروعاتك الحقيقية، مع استقبال طلبات التصميم وإدارتها. Forma تصور مستقل من مافكس وليس شركة تنفيذ مطابخ.','Mavvix can build a bespoke experience using your real brand, project photography and enquiry workflow. Forma is an independent website concept, not an operating fabricator.')}</p><div className="mt-6 flex flex-wrap gap-3 text-sm font-bold text-[#F5F0E8]">{[t('برمجة خاصة بهويتك','Bespoke development'),t('كتالوج تفاعلي','Interactive catalogue'),t('إدارة طلبات العملاء','Lead management')].map(v=><span key={v} className="border border-[#8E8274] px-4 py-2">{v}</span>)}</div></div><a href={ar?'https://mavvix.com/ar/contact':'https://mavvix.com/en/contact'} className="inline-flex gap-4 items-center justify-center min-h-12 px-7 py-4 bg-[#E6B99F] text-[#292722] font-bold text-sm">{t('اطلب موقع لشركتك','Commission your website')}<ArrowUpRight size={20}/></a></div></section>
- </div>;
+ </div>
+      <PublishedNativeHome sector="interiors-kitchens" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -75,8 +76,7 @@ export default async function AutoServiceHome(props: {
         ['04', 'Document Digital Service Passport', 'Inspect replaced worn parts and retain an auditable digital maintenance history for future value.']
       ];
 
-  return (
-    <div className="bg-[#0F141C] text-white min-h-screen">
+  return (<><div className="bg-[#0F141C] text-white min-h-screen">
       {/* 01 - Editorial Hero */}
       <section
         data-sector-specific="hero"
@@ -644,5 +644,6 @@ export default async function AutoServiceHome(props: {
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="auto-service" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

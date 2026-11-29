@@ -500,6 +500,33 @@ export function inCmsTransaction<T>(write: () => T): T {
   }
 }
 
+export function getPublishedNativeHome(siteSlug: string): { page: CMSPage; sections: CMSSection[] } | null {
+  const row = queryOne<{ payload: string }>(
+    'SELECT payload FROM cms_native_home_publications WHERE site_slug=? AND visible=1', [siteSlug],
+  );
+  return row ? JSON.parse(row.payload) : null;
+}
+
+export function writeNativeHomePublication(siteSlug: string, pageId: string, publish: boolean) {
+  return inCmsTransaction(() => {
+    const content = getPageByRouteKey(siteSlug, '/');
+    if (!content || content.page.id !== pageId) return false;
+    if (!publish) {
+      execute('UPDATE cms_native_home_publications SET visible=0 WHERE site_slug=?', [siteSlug]);
+      return true;
+    }
+    const sections = content.sections.filter(section =>
+      section.active !== 0 && ['hero', 'features', 'split', 'faq', 'cta'].includes(section.section_type),
+    );
+    execute(
+      'INSERT INTO cms_native_home_publications(site_slug,payload,visible) VALUES (?,?,1) ' +
+      'ON CONFLICT(site_slug) DO UPDATE SET payload=excluded.payload, visible=1, published_at=CURRENT_TIMESTAMP',
+      [siteSlug, JSON.stringify({ page: content.page, sections })],
+    );
+    return true;
+  });
+}
+
 function recordPublication(pageId: string) {
   execute(
     `INSERT INTO cms_publications(page_id, revision, payload)

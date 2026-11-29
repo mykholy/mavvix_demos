@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -56,8 +57,7 @@ export default async function VoltHome({
     );
   };
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: Hero */}
       <section data-sector-specific="energy-hero" className="bg-[#12352D] text-white">
         <div className={wrap + ' grid gap-9 lg:grid-cols-[.95fr_1.05fr] items-center py-14 lg:py-24'}>
@@ -367,5 +367,6 @@ export default async function VoltHome({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="solar-energy" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

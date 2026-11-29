@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
@@ -45,8 +46,7 @@ export default async function DentalHomePage(
   const articles = getEditorialPosts('dental', locale);
   const locations = getDentalLocations(locale);
 
-  return (
-    <div className="space-y-16 sm:space-y-24 pb-20">
+  return (<><div className="space-y-16 sm:space-y-24 pb-20">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#EDF5F2] via-[#F4F8F7] to-[#F7FAF9] pt-12 sm:pt-20 pb-16 sm:pb-24 border-b border-[#E0EBE7]" style={getSectorHeroStyle('dental')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -345,6 +345,7 @@ export default async function DentalHomePage(
       </section>
       <SectorDepth sector="dental" locale={locale} />
     </div>
-  );
+      <PublishedNativeHome sector="dental" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }
 

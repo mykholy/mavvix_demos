@@ -30,6 +30,7 @@ interface Props {
   page: CMSPage;
   sections: CMSSection[];
   locale: 'ar' | 'en';
+  onlySections?: boolean;
 }
 
 const SECTOR_ACCENTS: Record<string, { primary: string; secondary: string; glow: string }> = {
@@ -43,8 +44,10 @@ const SECTOR_ACCENTS: Record<string, { primary: string; secondary: string; glow:
   academy: { primary: '#4F46E5', secondary: '#0F172A', glow: 'rgba(79, 70, 229, 0.15)' },
 };
 
-export function CustomPageRenderer({ site, page, sections, locale }: Props) {
+export function CustomPageRenderer({ site, page, sections, locale, onlySections = false }: Props) {
   const isAr = locale === 'ar';
+  const HeroHeading = onlySections ? 'h2' : 'h1';
+  const SectionContainer = onlySections ? 'div' : 'main';
   const Arrow = isAr ? ArrowLeft : ArrowRight;
 
   // Extract dynamic theme overrides saved from Admin Visual Studio
@@ -64,7 +67,7 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', message: '' });
 
-  const activeSections = sections.filter(s => s.active !== 0);
+  const activeSections = sections.filter(s => s.active !== 0 && (!onlySections || ['hero', 'features', 'split', 'faq', 'cta'].includes(s.section_type)));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,9 +75,9 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
   };
 
   return (
-    <div className={`min-h-screen bg-slate-950 text-slate-100 ${isAr ? 'font-arabic' : 'font-sans'}`} dir={isAr ? 'rtl' : 'ltr'}>
+    <div className={`${onlySections ? '' : 'min-h-screen '}bg-slate-950 text-slate-100 ${isAr ? 'font-arabic' : 'font-sans'}`} dir={isAr ? 'rtl' : 'ltr'}>
       {/* Dynamic Announcement Bar if active */}
-      {rawTheme.announcementActive && (
+      {!onlySections && rawTheme.announcementActive && (
         <div
           className="py-2.5 px-4 text-center text-xs font-bold text-white flex items-center justify-center gap-2 shadow-md relative z-50 transition-colors"
           style={{ backgroundColor: theme.primary }}
@@ -97,7 +100,7 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
       )}
 
       {/* Top Breadcrumb & Return Bar */}
-      <nav className="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40">
+      {!onlySections && <nav className="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -139,10 +142,10 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
             </Link>
           </div>
         </div>
-      </nav>
+      </nav>}
 
       {/* RENDER SECTIONS */}
-      <main className="space-y-16 sm:space-y-24 py-8 sm:py-12">
+      <SectionContainer className="space-y-16 sm:space-y-24 py-8 sm:py-12">
         {activeSections.map((sec, idx) => {
           const settings = sec.settings || {};
           const title = isAr ? settings.titleAr : settings.titleEn;
@@ -182,9 +185,9 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
                         <span>{badge}</span>
                       </div>
                     )}
-                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
+                    <HeroHeading className="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
                       {title}
-                    </h1>
+                    </HeroHeading>
                     {subtitle && (
                       <p className="text-sm sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
                         {subtitle}
@@ -455,7 +458,7 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
           }
 
           // 7. CONTACT / INQUIRY FORM
-          if (sec.section_type === 'contact') {
+          if (!onlySections && sec.section_type === 'contact') {
             return (
               <section key={sec.id || idx} id="contact" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
                 <div className="text-center space-y-2">
@@ -551,10 +554,10 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
 
           return null;
         })}
-      </main>
+      </SectionContainer>
 
       {/* Dynamic Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-12 mt-20 text-xs text-slate-500">
+      {!onlySections && <footer className="border-t border-slate-800/80 bg-slate-950/80 py-12 mt-20 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Contact Bar in Footer */}
           <div className="flex flex-wrap items-center justify-center gap-6 text-slate-400">
@@ -600,7 +603,7 @@ export function CustomPageRenderer({ site, page, sections, locale }: Props) {
             <p>Mavvix Demo Concept Platform • Fully Persisted in SQLite</p>
           </div>
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
@@ -35,8 +36,7 @@ export default async function LedgerHome({
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const services = LEDGERPOINT.services;
 
-  return (
-    <div>
+  return (<><div>
       {/* 01 - data-led editorial art direction */}
       <section
         data-sector-specific="finance-editorial-hero"
@@ -591,5 +591,6 @@ export default async function LedgerHome({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="accounting" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

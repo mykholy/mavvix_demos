@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
@@ -97,8 +98,7 @@ export default async function ConstructionHomePage(props: Props) {
     }
   ];
 
-  return (
-    <div className="space-y-20 pb-20">
+  return (<><div className="space-y-20 pb-20">
       {/* Elevated Architectural Hero Section */}
       <section className="relative bg-[#12181F] text-white pt-16 pb-20 border-b border-stone-800 overflow-hidden">
         {/* Subtle CAD Blueprint Grid Background */}
@@ -455,5 +455,6 @@ export default async function ConstructionHomePage(props: Props) {
 
       <SectorDepth sector="construction" locale={locale} />
     </div>
-  );
+      <PublishedNativeHome sector="construction" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -69,8 +70,7 @@ export default async function RouteLineHome({
     }
   ];
 
-  return (
-    <div className="bg-[#F5F3ED] text-[#102A3A] selection:bg-[#F3B43F] selection:text-[#102A3A]">
+  return (<><div className="bg-[#F5F3ED] text-[#102A3A] selection:bg-[#F3B43F] selection:text-[#102A3A]">
       {/* 01. Freight Terminal Hero */}
       <section data-sector-specific="freight-terminal-hero" className="bg-[#102A3A] text-white">
         <div className={wrap + ' grid gap-8 py-12 lg:py-20 lg:grid-cols-[.85fr_1.15fr] lg:items-center'}>
@@ -429,5 +429,6 @@ export default async function RouteLineHome({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="logistics" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

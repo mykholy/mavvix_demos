@@ -320,6 +320,29 @@ try {
   assert.equal((await request(first, inventory, { method: 'POST', data: { action: 'delete', itemId: item.id } })).status(), 200);
   tag('Owner inventory uses stored IDs and rejects writes through another sector');
 
+  for (const sector of ['construction', 'wholesale']) {
+    const homeEndpoint = '/api/admin/sites/' + sector + '/pages';
+    const liveHome = '/en/preview/' + sector;
+    assert.doesNotMatch(await (await second.request.get(liveHome)).text(), /data-native-home-content/);
+    const homeSections = '/api/admin/sites/' + sector + '/sections';
+    const { page: nativeHome, sections: defaults } = await (await request(first, homeSections)).json();
+    const sections = defaults.map((section, index) => index === 0
+      ? { ...section, settings: { ...section.settings, titleEn: 'A saved home block ' + sector } }
+      : section);
+    assert.equal((await request(first, homeSections, { method:'POST', data:{pageId:nativeHome.id, sections} })).status(), 200);
+    const privateHome = '/admin/sites/' + sector + '/home-preview?locale=en';
+    assert.match(await (await request(first, privateHome)).text(), /A saved home block/);
+    const publicDraft = await request(second, privateHome);
+    assert.equal(publicDraft.status(), 404);
+    assert.doesNotMatch(await (await second.request.get(liveHome)).text(), /A saved home block/);
+    assert.equal((await request(first, homeEndpoint, { method:'PUT', data:{pageId:nativeHome.id, homePublication:'publish'} })).status(), 200);
+    assert.match(await (await second.request.get(liveHome)).text(), /A saved home block/);
+    assert.equal((await request(first, homeEndpoint, { method:'PUT', data:{pageId:nativeHome.id, homePublication:'unpublish'} })).status(), 200);
+    assert.doesNotMatch(await (await second.request.get(liveHome)).text(), /A saved home block/);
+  }
+  tag('Saved homepage sections stay private until explicitly published on both data models');
+
+
 
 
 

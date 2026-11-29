@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
@@ -38,8 +39,7 @@ export default async function AcademyHomePage({
     ['course-01', 'course-04', 'course-06', 'course-09'].includes(c.slug)
   );
 
-  return (
-    <div className="space-y-20 pb-16">
+  return (<><div className="space-y-20 pb-16">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#192A48]/5 via-[#F5F7FF] to-[#F5F7FF] pt-16 pb-20 border-b border-[#192A48]/10" style={getSectorHeroStyle('academy')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -411,6 +411,7 @@ export default async function AcademyHomePage({
       </section>
       <SectorDepth sector="academy" locale={locale as 'ar' | 'en'} />
     </div>
-  );
+      <PublishedNativeHome sector="academy" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }
 

@@ -126,6 +126,7 @@ test('additive schema upgrades on existing legacy database without dropping its 
    '0003_portfolio_request_notes.sql',
    '0004_disable_demo_admin_users.sql',
    '0005_cms_publications.sql',
+   '0006_native_home_publications.sql',
   ]);
   assert.equal(applyPortfolioMigrations(db,root).length,0);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM demo_sites WHERE id='legacy-1'").get().n,1);

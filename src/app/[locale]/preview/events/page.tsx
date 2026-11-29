@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -62,8 +63,7 @@ export default async function LumaHome({
     }
   ];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01. Hero Section */}
       <section
         data-sector-specific="event-production-editorial-hero"
@@ -377,5 +377,6 @@ export default async function LumaHome({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="events" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

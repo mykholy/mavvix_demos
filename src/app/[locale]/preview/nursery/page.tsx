@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
 import { BLOOM, BLOOM_PHOTOS, bloomPath } from '@/lib/verticals/nursery/data';
@@ -24,8 +25,7 @@ export default async function BloomHome(props: { params: Promise<{ locale: Local
   const ages = BLOOM.services.filter((p) => p.category === 'age');
   const photo = BLOOM_PHOTOS[0];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01 - Hero */}
       <section
         data-sector-specific="bloom-learning-hero"
@@ -437,5 +437,6 @@ export default async function BloomHome(props: { params: Promise<{ locale: Local
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="nursery" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
 import { MOTION, MOTION_PHOTO, MOTION_PHOTO_SOURCE, motionPath, motionText } from '@/lib/verticals/physiotherapy/data';
@@ -19,8 +20,7 @@ export default async function MotionLabHome(props: { params: Promise<{ locale: L
     [ar ? 'خطة ومراجعة معتمدة' : 'Clinician-led follow-up', ar ? 'توقيت الجلسات والتعليمات يتحدد بعد تقييم، مش من الموقع.' : 'Plans, timing and instructions follow a real assessment.']
   ];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: typographic mobility editorial hero */}
       <section data-sector-specific="movement-hero" className="relative bg-[#E9F4EC] overflow-hidden">
         <div className="absolute top-[-150px] end-[-100px] rounded-full w-[660px] h-[660px] border border-[#B8D6C2]" aria-hidden="true" />
@@ -335,5 +335,6 @@ export default async function MotionLabHome(props: { params: Promise<{ locale: L
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="physiotherapy" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -54,8 +55,7 @@ export default async function OasisHome({
     );
   };
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: Hero Section */}
       <section
         data-sector-specific="slow-hospitality-hero"
@@ -412,5 +412,6 @@ export default async function OasisHome({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="boutique-hotel" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

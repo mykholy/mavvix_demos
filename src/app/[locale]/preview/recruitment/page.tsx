@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -65,8 +66,7 @@ export default async function Home({
     );
   };
 
-  return (
-    <div>
+  return (<><div>
       {/* Hero Section */}
       <section
         data-sector-specific="talent-hero"
@@ -354,5 +354,6 @@ export default async function Home({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="recruitment" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }
