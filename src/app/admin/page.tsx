@@ -3,38 +3,19 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { verifySessionToken } from '@/lib/security/auth';
 import { query, queryOne } from '@/lib/db';
-import { getSubmissions } from '@/lib/db/repositories';
+import { getSubmissions, getAllSites } from '@/lib/db/repositories';
 import {
   Layers,
   Inbox,
   Database,
   ShieldCheck,
-  Building2,
-  Factory,
-  Home,
-  HeartPulse,
-  ShoppingBag,
-  Palette,
-  UtensilsCrossed,
-  GraduationCap,
-  ArrowRight,
   CheckCircle2,
   Clock,
   ExternalLink,
   Settings,
   Sparkles
 } from 'lucide-react';
-
-const verticals = [
-  { slug: 'construction', name: 'Atlas Structures', ar: 'أطلس للبناء والتطوير', icon: Building2, color: 'text-amber-500', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
-  { slug: 'industrial', name: 'Ferroline Supplies', ar: 'فيرولاين للصناعات المعدنية', icon: Factory, color: 'text-yellow-500', bg: 'bg-yellow-500/10', border: 'border-yellow-500/30' },
-  { slug: 'real-estate', name: 'Meridian Residences', ar: 'ميريديان للتطوير العقاري', icon: Home, color: 'text-stone-400', bg: 'bg-stone-500/10', border: 'border-stone-500/30' },
-  { slug: 'dental', name: 'Lumen Dental', ar: 'لومن لطب وجراحة الأسنان', icon: HeartPulse, color: 'text-emerald-500', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30' },
-  { slug: 'ecommerce', name: 'Noria Atelier', ar: 'نوريا أتيليه للأزياء', icon: ShoppingBag, color: 'text-orange-500', bg: 'bg-orange-500/10', border: 'border-orange-500/30' },
-  { slug: 'portfolio', name: 'Salma Hassan', ar: 'سلمى حسن — استوديو التصميم', icon: Palette, color: 'text-blue-500', bg: 'bg-blue-500/10', border: 'border-blue-500/30' },
-  { slug: 'restaurant', name: 'Saffron Table', ar: 'سفرة زعفران للمأكولات الفاخرة', icon: UtensilsCrossed, color: 'text-amber-600', bg: 'bg-amber-600/10', border: 'border-amber-600/30' },
-  { slug: 'academy', name: 'Nova Learning', ar: 'أكاديمية نوفا للتعليم والتدريب', icon: GraduationCap, color: 'text-indigo-500', bg: 'bg-indigo-500/10', border: 'border-indigo-500/30' },
-];
+import { AdminSitesGrid } from './AdminSitesGrid';
 
 export default async function AdminDashboardPage() {
   const cookieStore = await cookies();
@@ -45,16 +26,20 @@ export default async function AdminDashboardPage() {
     redirect('/admin/login');
   }
 
+  // Fetch all 30 sites with SQLite overrides
+  const allSites = getAllSites();
+
   // Fetch real statistics from SQLite
-  const sitesCount = queryOne<{ c: number }>('SELECT COUNT(*) as c FROM demo_sites WHERE published = 1')?.c || 8;
+  const sitesCount = allSites.length;
   const projectsCount = queryOne<{ c: number }>('SELECT COUNT(*) as c FROM example_projects')?.c || 0;
   const itemsCount = queryOne<{ c: number }>('SELECT COUNT(*) as c FROM catalog_items')?.c || 0;
   const unitsCount = queryOne<{ c: number }>('SELECT COUNT(*) as c FROM property_units')?.c || 0;
   const dishesCount = queryOne<{ c: number }>('SELECT COUNT(*) as c FROM restaurant_dishes')?.c || 0;
   const coursesCount = queryOne<{ c: number }>('SELECT COUNT(*) as c FROM academy_courses')?.c || 0;
+  const portfolioServicesCount = queryOne<{ c: number }>('SELECT COUNT(*) as c FROM portfolio_services')?.c || 0;
   const submissions = getSubmissions();
 
-  const totalEntities = projectsCount + itemsCount + unitsCount + dishesCount + coursesCount;
+  const totalEntities = projectsCount + itemsCount + unitsCount + dishesCount + coursesCount + portfolioServicesCount;
 
   return (
     <div className="space-y-8 font-arabic" dir="rtl">
@@ -68,10 +53,10 @@ export default async function AdminDashboardPage() {
             <span>Mavvix Demo Factory Studio • Operator View</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            استوديو إدارة المحتوى والمنصات الرقمية
+            استوديو إدارة المحتوى والمنصات الرقمية (30 موقعاً)
           </h1>
           <p className="mt-1 text-slate-400 text-xs sm:text-sm max-w-2xl">
-            إدارة المواقع الثمانية السابقة، ومراجعة استفسارات القطاعات الجديدة في قائمة منفصلة محمية بالصلاحيات.
+            التحكم الشامل في هوية المواقع البصرية، الألوان والشعارات، منشئ السكاشن، والكتالوج، وإدارة كافة الطلبات الواردة.
           </p>
         </div>
 
@@ -134,79 +119,24 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Sector Switcher: Dedicated Portals for each of the 8 sites */}
+      {/* Sector Switcher: Dedicated Portals for all 30 sites */}
       <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-cyan-400" />
-              <span>لوحات التحكم المخصصة لكل منصة (8 مواقع)</span>
+              <span>لوحات التحكم المخصصة لكافة المنصات ({allSites.length} موقعاً)</span>
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              ادخل على لوحة تحكم أي موقع لإدارة الكتالوج والمحتوى، مراجعة الطلبات، وتعديل إعدادات الـ SEO.
+              ادخل على لوحة تحكم أي موقع لإدارة الهوية البصرية، الألوان، الشعار، منشئ السكاشن، الكتالوج والخدمات، والـ SEO.
             </p>
           </div>
-          <span className="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-slate-950 text-slate-400 border border-slate-800">
-            MULTI-TENANT STUDIO
+          <span className="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-slate-950 text-slate-400 border border-slate-800 shrink-0">
+            ENTERPRISE MULTI-TENANT STUDIO
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {verticals.map((v) => {
-            const Icon = v.icon;
-            return (
-              <div
-                key={v.slug}
-                className="bg-slate-950/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 transition-all flex flex-col justify-between group hover:shadow-xl"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${v.bg} border ${v.border}`}>
-                      <Icon className={`w-5 h-5 ${v.color}`} />
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800 uppercase">
-                      {v.slug}
-                    </span>
-                  </div>
-
-                  <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">
-                    {v.ar}
-                  </h3>
-                  <p className="text-xs text-slate-400 font-sans mt-0.5" dir="ltr">
-                    {v.name}
-                  </p>
-                </div>
-
-                <div className="pt-4 mt-4 border-t border-slate-900 space-y-2">
-                  <Link
-                    href={`/admin/sites/${v.slug}`}
-                    className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-colors border border-slate-700"
-                  >
-                    <Settings className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>لوحة تحكم الموقع</span>
-                  </Link>
-
-                  <div className="flex items-center justify-between text-xs px-1 text-slate-400">
-                    <Link
-                      href={`/ar/preview/${v.slug}`}
-                      target="_blank"
-                      className="hover:text-cyan-300 text-[11px] flex items-center gap-1"
-                    >
-                      <span>الموقع لايف</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </Link>
-                    <Link
-                      href={`/admin/submissions?site=${v.slug}`}
-                      className="hover:text-amber-300 text-[11px]"
-                    >
-                      الطلبات الواردة
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <AdminSitesGrid sites={allSites} />
       </div>
 
       {/* Recent Submissions Queue */}

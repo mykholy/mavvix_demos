@@ -493,8 +493,8 @@ export function HomeMaintenanceForm({
                     ? 'جارٍ الحفظ...'
                     : 'Saving...'
                   : ar
-                  ? 'حفظ الاستفسار'
-                  : 'Save request'}
+                    ? 'حفظ الاستفسار'
+                    : 'Save request'}
               </button>
             </div>
           </form>

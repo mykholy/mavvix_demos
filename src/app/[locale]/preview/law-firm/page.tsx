@@ -64,17 +64,17 @@ export default async function LexoraHome(props: { params: Promise<{ locale: Loca
 
   const stages = ar
     ? [
-        ['01', 'حدّد المجال', 'فئة عامة فقط: عقود أو شركات أو أصول أو تعاملات دولية.'],
-        ['02', 'حدّد الدولة', 'القواعد والاختصاصات تتغير بين الدول والجهات التنظيمية.'],
-        ['03', 'احمِ التفاصيل', 'لا ترسل وثائق أو أسماء أطراف أو أرقام قضايا عبر الموقع العام.'],
-        ['04', 'اطلب التحقق', 'أي تمثيل أو موعد أو أتعاب يحتاج محاميًا مرخصًا وتأكيدًا فعليًا.']
-      ]
+      ['01', 'حدّد المجال', 'فئة عامة فقط: عقود أو شركات أو أصول أو تعاملات دولية.'],
+      ['02', 'حدّد الدولة', 'القواعد والاختصاصات تتغير بين الدول والجهات التنظيمية.'],
+      ['03', 'احمِ التفاصيل', 'لا ترسل وثائق أو أسماء أطراف أو أرقام قضايا عبر الموقع العام.'],
+      ['04', 'اطلب التحقق', 'أي تمثيل أو موعد أو أتعاب يحتاج محاميًا مرخصًا وتأكيدًا فعليًا.']
+    ]
     : [
-        ['01', 'Classify the area', 'A broad category is enough for the first contact.'],
-        ['02', 'Select jurisdiction', 'Applicable procedures and regulators vary between countries.'],
-        ['03', 'Protect the facts', 'Avoid documents, counterparties, case IDs and privileged details.'],
-        ['04', 'Seek confirmation', 'Only qualified counsel can confirm representation, scope or fees.']
-      ];
+      ['01', 'Classify the area', 'A broad category is enough for the first contact.'],
+      ['02', 'Select jurisdiction', 'Applicable procedures and regulators vary between countries.'],
+      ['03', 'Protect the facts', 'Avoid documents, counterparties, case IDs and privileged details.'],
+      ['04', 'Seek confirmation', 'Only qualified counsel can confirm representation, scope or fees.']
+    ];
 
   return (
     <div>

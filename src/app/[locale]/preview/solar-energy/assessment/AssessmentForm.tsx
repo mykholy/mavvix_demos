@@ -257,8 +257,8 @@ export function AssessmentForm({
               ? 'جارٍ الحفظ'
               : 'Saving'
             : ar
-            ? 'حفظ طلب الدراسة'
-            : 'Save assessment request'}
+              ? 'حفظ طلب الدراسة'
+              : 'Save assessment request'}
         </button>
       </fieldset>
     </form>

@@ -321,8 +321,8 @@ export function LumaForm({
                 ? 'جارٍ الحفظ والمعالجة...'
                 : 'Saving...'
               : ar
-              ? 'حفظ وإرسال ملف المتطلبات'
-              : 'Submit Planning Brief'}
+                ? 'حفظ وإرسال ملف المتطلبات'
+                : 'Submit Planning Brief'}
           </span>
         </button>
       </div>

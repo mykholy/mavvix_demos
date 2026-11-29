@@ -3,15 +3,9 @@ import { redirect, notFound } from 'next/navigation';
 import { verifySessionToken } from '@/lib/security/auth';
 import {
   getSiteBySlug,
-  getSubmissions,
-  getProjects,
-  getCatalogItems,
-  getPropertyUnits,
-  getDentalServices,
-  getRestaurantDishes,
-  getAcademyCourses,
+  getSubmissions
 } from '@/lib/db/repositories';
-import { getSitePages, getPageByRouteKey } from '@/lib/db/cms';
+import { getSitePages, getPageByRouteKey, getSectorItems } from '@/lib/db/cms';
 import { SiteDashboardClient } from './SiteDashboardClient';
 
 const SECTOR_ROUTES_MAP: Record<string, string[]> = {
@@ -148,29 +142,8 @@ export default async function SiteDetailPage(
   // Fetch submissions specifically for this site
   const siteSubmissions = getSubmissions(slug);
 
-  // Fetch sector-specific inventory/items for this site
-  let sectorItems: any[] = [];
-  try {
-    if (slug === 'restaurant') {
-      sectorItems = getRestaurantDishes('ar');
-    } else if (slug === 'real-estate') {
-      sectorItems = getPropertyUnits('ar');
-    } else if (slug === 'construction') {
-      sectorItems = getProjects('construction', 'ar');
-    } else if (slug === 'industrial') {
-      sectorItems = getCatalogItems('industrial', 'ar');
-    } else if (slug === 'dental') {
-      sectorItems = getDentalServices('ar');
-    } else if (slug === 'ecommerce') {
-      sectorItems = getCatalogItems('ecommerce', 'ar');
-    } else if (slug === 'portfolio') {
-      sectorItems = getProjects('portfolio', 'ar');
-    } else if (slug === 'academy') {
-      sectorItems = getAcademyCourses('ar');
-    }
-  } catch (err) {
-    console.error('Error fetching sector items for', slug, err);
-  }
+  // Fetch sector-specific inventory/items for this site (supports all 30 sites)
+  const sectorItems = getSectorItems(slug, 'ar');
 
   const siteRoutes = SECTOR_ROUTES_MAP[slug] || ['', '/about', '/contact'];
   const initialPages = getSitePages(slug);

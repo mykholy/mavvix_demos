@@ -317,8 +317,8 @@ export function LexoraConsultationForm({
               ? 'جارٍ الحفظ...'
               : 'Saving...'
             : ar
-            ? 'حفظ الاستفسار العام'
-            : 'Save initial enquiry'}
+              ? 'حفظ الاستفسار العام'
+              : 'Save initial enquiry'}
         </button>
       </div>
     </form>

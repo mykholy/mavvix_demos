@@ -190,8 +190,8 @@ export default async function FitnessHome(props: { params: Promise<{ locale: Loc
                     (i === 1
                       ? 'bg-[#6241AB] text-white'
                       : i === 2
-                      ? 'bg-[#E0FE61] text-[#141421]'
-                      : 'bg-[#141421] text-white')
+                        ? 'bg-[#E0FE61] text-[#141421]'
+                        : 'bg-[#141421] text-white')
                   }
                 >
                   <div className="flex justify-between items-start">

@@ -15,6 +15,33 @@ import {
   Palette,
   UtensilsCrossed,
   GraduationCap,
+  Wrench,
+  Sparkles,
+  Dumbbell,
+  Scissors,
+  Sparkle,
+  Activity,
+  Stethoscope,
+  Dog,
+  Baby,
+  Scale,
+  Calculator,
+  Plane,
+  Bed,
+  PartyPopper,
+  Trophy,
+  Armchair,
+  Paintbrush,
+  Hammer,
+  Sun,
+  Truck,
+  Users,
+  Package,
+  Phone,
+  MapPin,
+  Type,
+  Image as ImageIcon,
+  Maximize2,
   ArrowRight,
   ArrowLeft,
   ArrowUp,
@@ -42,7 +69,6 @@ import {
   Edit,
   Eye,
   EyeOff,
-  Sparkles,
   Zap,
   HelpCircle,
   Layout,
@@ -71,18 +97,90 @@ const SECTOR_ICONS: Record<string, any> = {
   portfolio: Palette,
   restaurant: UtensilsCrossed,
   academy: GraduationCap,
+  'auto-service': Wrench,
+  'car-detailing': Sparkles,
+  fitness: Dumbbell,
+  'salon-spa': Scissors,
+  'skin-clinic': Sparkle,
+  physiotherapy: Activity,
+  'diagnostics-lab': Stethoscope,
+  veterinary: Dog,
+  nursery: Baby,
+  'law-firm': Scale,
+  accounting: Calculator,
+  'travel-agency': Plane,
+  'boutique-hotel': Bed,
+  events: PartyPopper,
+  'sports-venues': Trophy,
+  furniture: Armchair,
+  'interiors-kitchens': Paintbrush,
+  'home-maintenance': Hammer,
+  'solar-energy': Sun,
+  logistics: Truck,
+  recruitment: Users,
+  wholesale: Package,
 };
 
 const SECTOR_COLORS: Record<string, string> = {
   construction: '#D26A3B',
-  industrial: '#DE9E37',
+  industrial: '#C38D32',
   'real-estate': '#A8764F',
-  dental: '#2A8E7D',
-  ecommerce: '#9E472A',
-  portfolio: '#3B82F6',
-  restaurant: '#C65D23',
-  academy: '#4F46E5',
+  dental: '#519C84',
+  ecommerce: '#B7806A',
+  portfolio: '#CCFF00',
+  restaurant: '#BA5C34',
+  academy: '#EF6A55',
+  'auto-service': '#FB6935',
+  'car-detailing': '#4CCBF4',
+  fitness: '#8F63FF',
+  'salon-spa': '#E0A8A5',
+  'skin-clinic': '#B7A3DA',
+  physiotherapy: '#79C9C1',
+  'diagnostics-lab': '#60B6EF',
+  veterinary: '#F3B98E',
+  nursery: '#F5C04E',
+  'law-firm': '#B79B6A',
+  accounting: '#50C2C3',
+  'travel-agency': '#E0AB6A',
+  'boutique-hotel': '#CBA676',
+  events: '#DCB8A6',
+  'sports-venues': '#E6A04A',
+  furniture: '#C89B65',
+  'interiors-kitchens': '#B9866B',
+  'home-maintenance': '#F7B347',
+  'solar-energy': '#C7DA59',
+  logistics: '#F08A4B',
+  recruitment: '#73A6D9',
+  wholesale: '#EE8766',
 };
+
+const THEME_PRESETS = [
+  { nameAr: 'برونزي وترابي (مقاولات وعقارات)', nameEn: 'Terracotta Bronze', primary: '#D26A3B', secondary: '#162327', surface: '#080E1A', glow: '#D26A3B40' },
+  { nameAr: 'عنبر وملكي ذهبي (فنادق وضيافة)', nameEn: 'Royal Amber Gold', primary: '#DE9E37', secondary: '#1C1917', surface: '#0C0A09', glow: '#DE9E3740' },
+  { nameAr: 'زمردي سريري (صحة وعيادات)', nameEn: 'Clinical Emerald', primary: '#2A8E7D', secondary: '#111C1A', surface: '#060F0D', glow: '#2A8E7D40' },
+  { nameAr: 'ياقوت أزرق سيبراني (تكنولوجيا)', nameEn: 'Cyber Sapphire', primary: '#1667F5', secondary: '#0F172A', surface: '#020617', glow: '#1667F540' },
+  { nameAr: 'لايم نيون فائق (رياضة وجيم)', nameEn: 'Volt Lime Neon', primary: '#CCFF00', secondary: '#1A1D20', surface: '#0A0D10', glow: '#CCFF0040' },
+  { nameAr: 'وردي مخملي ناعم (تجميل وسبا)', nameEn: 'Velvet Rose Quartz', primary: '#E0A8A5', secondary: '#261B22', surface: '#140D12', glow: '#E0A8A540' },
+  { nameAr: 'خشب إسبريسو دافئ (مطاعم وأثاث)', nameEn: 'Espresso Walnut', primary: '#C89B65', secondary: '#241E19', surface: '#120E0A', glow: '#C89B6540' },
+  { nameAr: 'فولاذي تنفيذي (محاماة ومحاسبة)', nameEn: 'Executive Slate', primary: '#B79B6A', secondary: '#1E293B', surface: '#0F172A', glow: '#B79B6A40' },
+];
+
+const ARABIC_FONTS = [
+  { id: 'Cairo', name: 'Cairo (القاهرة) — متوازن وهندسي قياسي' },
+  { id: 'Tajawal', name: 'Tajawal (تجوال) — عصري وناعم للقراءة' },
+  { id: 'IBM Plex Sans Arabic', name: 'IBM Plex Sans Arabic — تقني ومؤسسي صارم' },
+  { id: 'Readex Pro', name: 'Readex Pro — تصميم ريادي حديث' },
+  { id: 'Almarai', name: 'Almarai (المراعي) — واضح وسهل القراءة' },
+  { id: 'Alexandria', name: 'Alexandria (الإسكندرية) — فخم للشاشات الحديثة' },
+];
+
+const ENGLISH_FONTS = [
+  { id: 'Plus Jakarta Sans', name: 'Plus Jakarta Sans — عصري ورفيع المستوى' },
+  { id: 'Inter', name: 'Inter — عالمي ونظيف للواجهات' },
+  { id: 'Outfit', name: 'Outfit — هندسي وفاخر للعلامات' },
+  { id: 'Playfair Display', name: 'Playfair Display — كلاسيكي وفخم للعقارات والضيافة' },
+  { id: 'Space Grotesk', name: 'Space Grotesk — تقني ومستقبلي للصناعة' },
+];
 
 export function SiteDashboardClient({
   site,
@@ -94,7 +192,16 @@ export function SiteDashboardClient({
   initialHomeSections = [],
 }: Props) {
   const [lang, setLang] = useState<'ar' | 'en'>('ar');
-  const [activeTab, setActiveTab] = useState<'overview' | 'builder' | 'pages' | 'catalog' | 'submissions' | 'settings' | 'routes'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'builder' | 'pages' | 'catalog' | 'submissions' | 'settings' | 'routes'>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const t = params.get('tab') as any;
+      if (['overview', 'builder', 'pages', 'catalog', 'submissions', 'settings', 'routes'].includes(t)) {
+        return t;
+      }
+    }
+    return 'overview';
+  });
   const [submissions, setSubmissions] = useState(initialSubmissions);
   const [selectedSub, setSelectedSub] = useState<any | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -112,6 +219,43 @@ export function SiteDashboardClient({
   const [contactPhone, setContactPhone] = useState(rawTheme.contactPhone || '+20 101 779 9042');
   const [contactWhatsapp, setContactWhatsapp] = useState(rawTheme.contactWhatsapp || '201017799042');
   const [contactEmail, setContactEmail] = useState(rawTheme.contactEmail || `info@${site.slug}.mavvix.demo`);
+  const [contactAddressAr, setContactAddressAr] = useState(rawTheme.contactAddressAr || 'القاهرة الجديدة، مصر • الرياض، المملكة العربية السعودية');
+  const [contactAddressEn, setContactAddressEn] = useState(rawTheme.contactAddressEn || 'New Cairo, Egypt • Riyadh, Saudi Arabia');
+
+  // Branding: Logo & Favicon
+  const [logoMode, setLogoMode] = useState<'text' | 'image'>(rawTheme.logoMode || 'text');
+  const [logoUrl, setLogoUrl] = useState(rawTheme.logoUrl || '');
+  const [logoTextAr, setLogoTextAr] = useState(rawTheme.logoTextAr || site.name_ar || '');
+  const [logoTextEn, setLogoTextEn] = useState(rawTheme.logoTextEn || site.name_en || '');
+  const [logoSubtitleAr, setLogoSubtitleAr] = useState(rawTheme.logoSubtitleAr || 'المنصة الرقمية المعتمدة');
+  const [logoSubtitleEn, setLogoSubtitleEn] = useState(rawTheme.logoSubtitleEn || 'Official Digital Platform');
+  const [faviconUrl, setFaviconUrl] = useState(rawTheme.faviconUrl || '');
+
+  // Colors & Visual Palette Engine
+  const defaultAccent = SECTOR_COLORS[site.slug] || '#1667F5';
+  const [primaryColor, setPrimaryColor] = useState(rawTheme.primaryColor || defaultAccent);
+  const [secondaryColor, setSecondaryColor] = useState(rawTheme.secondaryColor || '#0B111E');
+  const [surfaceColor, setSurfaceColor] = useState(rawTheme.surfaceColor || '#050811');
+  const [glowColor, setGlowColor] = useState(rawTheme.glowColor || `${defaultAccent}33`);
+
+  // Typography Engine
+  const [fontFamilyAr, setFontFamilyAr] = useState(rawTheme.fontFamilyAr || 'Cairo');
+  const [fontFamilyEn, setFontFamilyEn] = useState(rawTheme.fontFamilyEn || 'Plus Jakarta Sans');
+
+  // Social Channels
+  const [socialInstagram, setSocialInstagram] = useState(rawTheme.socialInstagram || '');
+  const [socialLinkedin, setSocialLinkedin] = useState(rawTheme.socialLinkedin || '');
+  const [socialTwitter, setSocialTwitter] = useState(rawTheme.socialTwitter || '');
+  const [socialFacebook, setSocialFacebook] = useState(rawTheme.socialFacebook || '');
+
+  // Top Announcement Banner
+  const [announcementActive, setAnnouncementActive] = useState(Boolean(rawTheme.announcementActive));
+  const [announcementTextAr, setAnnouncementTextAr] = useState(rawTheme.announcementTextAr || '🎉 احصل على استشارة مجانية ودراسة جدوى فنية لمشروعك الآن');
+  const [announcementTextEn, setAnnouncementTextEn] = useState(rawTheme.announcementTextEn || '🎉 Get a complimentary technical consultation and project feasibility study today');
+  const [announcementUrl, setAnnouncementUrl] = useState(rawTheme.announcementUrl || `/${lang}/preview/${site.slug}#contact`);
+
+  // Sub-tabs inside Settings Studio
+  const [settingsSubTab, setSettingsSubTab] = useState<'theme' | 'logo' | 'typography' | 'announcement' | 'contact' | 'seo'>('theme');
 
   // -------------------------------------------------------------
   // SECTOR INVENTORY CRUD STATE
@@ -213,12 +357,35 @@ export function SiteDashboardClient({
             contactPhone,
             contactWhatsapp,
             contactEmail,
+            contactAddressAr,
+            contactAddressEn,
+            logoMode,
+            logoUrl,
+            logoTextAr,
+            logoTextEn,
+            logoSubtitleAr,
+            logoSubtitleEn,
+            faviconUrl,
+            primaryColor,
+            secondaryColor,
+            surfaceColor,
+            glowColor,
+            fontFamilyAr,
+            fontFamilyEn,
+            socialInstagram,
+            socialLinkedin,
+            socialTwitter,
+            socialFacebook,
+            announcementActive,
+            announcementTextAr,
+            announcementTextEn,
+            announcementUrl,
           },
         }),
       });
       if (res.ok) {
         setSaveSuccess(true);
-        setTimeout(() => setSaveSuccess(false), 3000);
+        setTimeout(() => setSaveSuccess(false), 3500);
       }
     } catch (err) {
       console.error(err);
@@ -610,12 +777,12 @@ export function SiteDashboardClient({
             onClick={() => setActiveTab('settings')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === 'settings'
-                ? 'bg-white text-slate-900 shadow-md'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black shadow-md'
+                : 'text-cyan-400 hover:text-white hover:bg-slate-800/60'
             }`}
           >
-            <Settings className="w-4 h-4" />
-            <span>{isAr ? 'الإعدادات و SEO' : 'Settings & SEO'}</span>
+            <Palette className="w-4 h-4" />
+            <span>{isAr ? 'الهوية والألوان و SEO' : 'Identity, Colors & SEO'}</span>
           </button>
 
           <button
@@ -1287,125 +1454,733 @@ export function SiteDashboardClient({
       )}
 
       {/* -------------------------------------------------------------
-          TAB 6: SETTINGS & SEO
+          TAB 6: SETTINGS, BRANDING & SEO STUDIO
       ------------------------------------------------------------- */}
       {activeTab === 'settings' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-8">
+          {/* Header & Save Action */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
             <div>
-              <h2 className="text-lg font-bold text-white">
-                {isAr ? 'إعدادات الموقع، الاتصال، ومحركات البحث (SEO)' : 'Site Identity, Contact & SEO Settings'}
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 text-xs font-semibold mb-2">
+                <Palette className="w-3.5 h-3.5 text-cyan-400" />
+                <span>{isAr ? 'استوديو الهوية البصرية والتحكم الشامل' : 'Comprehensive Visual Studio'}</span>
+              </div>
+              <h2 className="text-xl font-bold text-white tracking-tight">
+                {isAr ? 'التحكم الكامل في هوية الموقع، الألوان، الشعار، و SEO' : 'Complete Site Identity, Colors, Logo & SEO'}
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-1">
                 {isAr
-                  ? 'يتم حفظ كافة التعديلات في SQLite وتنعكس مباشرة على صفحات الويب ومعاينة Google SERP.'
-                  : 'Persisted to SQLite and reflected in website headers and Google SERP previews.'}
+                  ? 'يتم تخزين كافة التعديلات في SQLite وتطبيقها فورياً على صفحات الموقع وتصديرها لكل المنصات.'
+                  : 'All modifications persist directly into SQLite and dynamically reflect across all client pages.'}
               </p>
             </div>
 
             <button
               onClick={handleSaveSettings}
               disabled={savingSettings}
-              className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all shadow-lg shadow-cyan-600/20 flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 text-xs font-black transition-all shadow-xl shadow-cyan-500/25 flex items-center gap-2 disabled:opacity-50 shrink-0"
             >
-              {savingSettings ? <Clock className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-              <span>{isAr ? 'حفظ الإعدادات' : 'Save Changes'}</span>
+              {savingSettings ? <Clock className="w-4 h-4 animate-spin text-slate-950" /> : <Check className="w-4 h-4 text-slate-950 stroke-[3]" />}
+              <span>{savingSettings ? (isAr ? 'جاري الحفظ في SQLite...' : 'Saving...') : (isAr ? 'حفظ كافة التغييرات' : 'Save All Changes')}</span>
             </button>
           </div>
 
           {saveSuccess && (
-            <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{isAr ? 'تم حفظ وتحديث الإعدادات بنجاح!' : 'Settings successfully updated in SQLite!'}</span>
+            <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-3 shadow-lg shadow-emerald-500/10 animate-fade-in">
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
+              <div>
+                <p className="font-extrabold">{isAr ? 'تم حفظ التعديلات بنجاح في قاعدة البيانات!' : 'Settings successfully saved to SQLite!'}</p>
+                <p className="text-[11px] font-normal text-emerald-400/80 mt-0.5">
+                  {isAr ? 'تم تحديث هوية المنصة، الشعار، الألوان، وتهيئة محركات البحث فورياً.' : 'Site identity, theme palette, logo and SEO meta have been updated live.'}
+                </p>
+              </div>
             </div>
           )}
 
-          {/* Form Fields */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                {isAr ? 'اسم الموقع / العلامة (عربي)' : 'Site Name (Arabic)'}
-              </label>
-              <input
-                type="text"
-                value={siteNameAr}
-                onChange={e => setSiteNameAr(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                {isAr ? 'اسم الموقع / العلامة (English)' : 'Site Name (English)'}
-              </label>
-              <input
-                type="text"
-                value={siteNameEn}
-                onChange={e => setSiteNameEn(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                {isAr ? 'عنوان صفحة البحث Meta Title (عربي)' : 'Meta Title (Arabic)'}
-              </label>
-              <input
-                type="text"
-                value={metaTitleAr}
-                onChange={e => setMetaTitleAr(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                {isAr ? 'عنوان صفحة البحث Meta Title (English)' : 'Meta Title (English)'}
-              </label>
-              <input
-                type="text"
-                value={metaTitleEn}
-                onChange={e => setMetaTitleEn(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                {isAr ? 'وصف الموقع لمحركات البحث Meta Description' : 'Meta Description'}
-              </label>
-              <textarea
-                rows={2}
-                value={metaDescAr}
-                onChange={e => setMetaDescAr(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 resize-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                {isAr ? 'رقم واتساب المباشر' : 'WhatsApp Number'}
-              </label>
-              <input
-                type="text"
-                value={contactWhatsapp}
-                onChange={e => setContactWhatsapp(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                {isAr ? 'البريد الإلكتروني الرسمي' : 'Official Email'}
-              </label>
-              <input
-                type="email"
-                value={contactEmail}
-                onChange={e => setContactEmail(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
-              />
-            </div>
+          {/* Settings Sub-Navigation Tabs */}
+          <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-950 border border-slate-800/80 overflow-x-auto">
+            {[
+              { id: 'theme', icon: Palette, labelAr: '🎨 الألوان والهوية', labelEn: 'Colors & Theme' },
+              { id: 'logo', icon: ImageIcon, labelAr: '🖼️ الشعار والأيقونة', labelEn: 'Logo & Favicon' },
+              { id: 'typography', icon: Type, labelAr: '🔤 الخطوط والطباعة', labelEn: 'Typography' },
+              { id: 'announcement', icon: Zap, labelAr: '📢 الشريط الترويجي', labelEn: 'Announcement Bar' },
+              { id: 'contact', icon: Phone, labelAr: '📞 الاتصال والمقر', labelEn: 'Contact & Location' },
+              { id: 'seo', icon: Search, labelAr: '🔍 محركات البحث SEO', labelEn: 'Search & SEO' },
+            ].map(tab => {
+              const TabIcon = tab.icon;
+              const isSelected = settingsSubTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setSettingsSubTab(tab.id as any)}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-cyan-500 text-slate-950 shadow-md font-black'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                  }`}
+                >
+                  <TabIcon className="w-3.5 h-3.5" />
+                  <span>{isAr ? tab.labelAr : tab.labelEn}</span>
+                </button>
+              );
+            })}
           </div>
+
+          {/* ---------------- SUB-TAB 1: PALETTE & THEME ---------------- */}
+          {settingsSubTab === 'theme' && (
+            <div className="space-y-6">
+              {/* Presets Grid */}
+              <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span>{isAr ? 'قوالب ألوان فورية جاهزة بنقرة واحدة (8 أنماط فاخرة)' : 'Instant Luxury Palettes (1-Click)'}</span>
+                  </span>
+                  <span className="text-[10px] text-slate-500 font-mono">WCAG AA COMPLIANT</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {THEME_PRESETS.map((p, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setPrimaryColor(p.primary);
+                        setSecondaryColor(p.secondary);
+                        setSurfaceColor(p.surface);
+                        setGlowColor(p.glow);
+                      }}
+                      className="p-3 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 text-right transition-all flex flex-col justify-between group"
+                    >
+                      <div className="flex items-center gap-1.5 mb-2">
+                        <span className="w-3.5 h-3.5 rounded-full shadow" style={{ backgroundColor: p.primary }} />
+                        <span className="w-3.5 h-3.5 rounded-full shadow" style={{ backgroundColor: p.secondary }} />
+                        <span className="w-3.5 h-3.5 rounded-full shadow" style={{ backgroundColor: p.surface }} />
+                      </div>
+                      <span className="text-[11px] font-bold text-slate-200 group-hover:text-cyan-300 truncate">
+                        {isAr ? p.nameAr.split('(')[0] : p.nameEn}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* 4 Pickers */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                  <label className="block text-xs font-bold text-slate-300">
+                    {isAr ? 'اللون الرئيسي (Primary)' : 'Primary Accent'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={primaryColor}
+                      onChange={e => setPrimaryColor(e.target.value)}
+                      className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0 p-0"
+                    />
+                    <input
+                      type="text"
+                      value={primaryColor}
+                      onChange={e => setPrimaryColor(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-xs uppercase"
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-500">{isAr ? 'أزرار الإجراء، الشارات، والروابط النشطة' : 'Buttons, badges, and primary accents'}</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                  <label className="block text-xs font-bold text-slate-300">
+                    {isAr ? 'اللون الثانوي (Secondary)' : 'Secondary Accent'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={secondaryColor}
+                      onChange={e => setSecondaryColor(e.target.value)}
+                      className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0 p-0"
+                    />
+                    <input
+                      type="text"
+                      value={secondaryColor}
+                      onChange={e => setSecondaryColor(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-xs uppercase"
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-500">{isAr ? 'خلفيات الأقسام الداكنة والحدود' : 'Section backdrops and deep contrasts'}</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                  <label className="block text-xs font-bold text-slate-300">
+                    {isAr ? 'لون السطح الداكن (Surface)' : 'Dark Surface'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={surfaceColor}
+                      onChange={e => setSurfaceColor(e.target.value)}
+                      className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0 p-0"
+                    />
+                    <input
+                      type="text"
+                      value={surfaceColor}
+                      onChange={e => setSurfaceColor(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-xs uppercase"
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-500">{isAr ? 'خلفيات البطاقات والكروت التفاعلية' : 'Cards and container backgrounds'}</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                  <label className="block text-xs font-bold text-slate-300">
+                    {isAr ? 'لون الهالة والإضاءة (Glow)' : 'Ambient Glow'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={glowColor.length > 7 ? glowColor.slice(0, 7) : glowColor}
+                      onChange={e => setGlowColor(`${e.target.value}40`)}
+                      className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0 p-0"
+                    />
+                    <input
+                      type="text"
+                      value={glowColor}
+                      onChange={e => setGlowColor(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-xs uppercase"
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-500">{isAr ? 'الإضاءة المحيطة وتأثيرات النيون' : 'Ambient halo and glowing highlights'}</p>
+                </div>
+              </div>
+
+              {/* LIVE THEME SIMULATOR CARD */}
+              <div className="p-6 rounded-3xl border transition-all space-y-4" style={{ backgroundColor: surfaceColor, borderColor: primaryColor + '55', boxShadow: `0 20px 40px -15px ${primaryColor}25` }}>
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <span className="text-xs font-bold text-white flex items-center gap-2">
+                    <Eye className="w-4 h-4" style={{ color: primaryColor }} />
+                    <span>{isAr ? 'معاينة حية للمكونات والألوان المعتمدة' : 'Live Interactive Theme Simulator'}</span>
+                  </span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-white">REALTIME PREVIEW</span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                  <div className="space-y-3">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white" style={{ backgroundColor: primaryColor }}>
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>{isAr ? 'نموذج الشارة الترويجية' : 'Featured Badge'}</span>
+                    </div>
+                    <h3 className="text-xl font-extrabold text-white leading-tight">
+                      {isAr ? siteNameAr : siteNameEn}
+                    </h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {isAr ? metaDescAr : metaDescEn}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-3 justify-end">
+                    <button
+                      type="button"
+                      className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs text-white shadow-lg transition-transform hover:scale-105"
+                      style={{ backgroundColor: primaryColor, boxShadow: `0 8px 20px ${primaryColor}40` }}
+                    >
+                      {isAr ? 'زر رئيسي تجريبي' : 'Primary Action'}
+                    </button>
+                    <button
+                      type="button"
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs text-white border transition-colors hover:bg-white/5"
+                      style={{ borderColor: primaryColor + '88' }}
+                    >
+                      {isAr ? 'زر ثانوي شفاف' : 'Secondary Outline'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ---------------- SUB-TAB 2: LOGO & FAVICON ---------------- */}
+          {settingsSubTab === 'logo' && (
+            <div className="space-y-6">
+              {/* Logo Mode Toggle */}
+              <div className="flex items-center gap-3 p-1 rounded-xl bg-slate-950 border border-slate-800 max-w-md">
+                <button
+                  type="button"
+                  onClick={() => setLogoMode('text')}
+                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${
+                    logoMode === 'text' ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {isAr ? 'شعار نصي فخم (Text Emblem)' : 'Text Emblem'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLogoMode('image')}
+                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${
+                    logoMode === 'image' ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {isAr ? 'رابط صورة الشعار (Image URL)' : 'Image Logo URL'}
+                </button>
+              </div>
+
+              {logoMode === 'image' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        {isAr ? 'رابط صورة الشعار عالي الدقة (PNG / SVG / WebP)' : 'Logo Image URL'}
+                      </label>
+                      <input
+                        type="url"
+                        value={logoUrl}
+                        onChange={e => setLogoUrl(e.target.value)}
+                        placeholder="https://example.com/logo.png"
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 font-mono"
+                      />
+                      <p className="text-[11px] text-slate-400 mt-1">
+                        {isAr ? 'يفضل استخدام صورة ذات خلفية شفافة بنسبة عرض 3:1 أو 1:1.' : 'Recommended: Transparent background PNG or SVG with 3:1 or 1:1 aspect.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col items-center justify-center min-h-[160px] text-center">
+                    <span className="text-[11px] text-slate-400 mb-3">{isAr ? 'معاينة الشعار المباشرة' : 'Live Logo Preview'}</span>
+                    {logoUrl ? (
+                      <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 inline-block max-w-full">
+                        <img src={logoUrl} alt="Logo Preview" className="h-12 w-auto object-contain mx-auto" />
+                      </div>
+                    ) : (
+                      <div className="text-slate-600 text-xs flex flex-col items-center gap-1">
+                        <ImageIcon className="w-8 h-8 opacity-40" />
+                        <span>{isAr ? 'أدخل رابط الصورة بالأعلى للمعاينة' : 'Enter image URL to preview'}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        {isAr ? 'نص الشعار الرئيسي (عربي)' : 'Emblem Title (Arabic)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={logoTextAr}
+                        onChange={e => setLogoTextAr(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        {isAr ? 'نص الشعار الرئيسي (English)' : 'Emblem Title (English)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={logoTextEn}
+                        onChange={e => setLogoTextEn(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                        {isAr ? 'السطر الفرعي / الصفة الرسمية' : 'Subtitle / Tagline'}
+                      </label>
+                      <input
+                        type="text"
+                        value={logoSubtitleAr}
+                        onChange={e => setLogoSubtitleAr(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col items-center justify-center min-h-[160px] text-center">
+                    <span className="text-[11px] text-slate-400 mb-4">{isAr ? 'معاينة الشعار النصي الفاخر' : 'Text Emblem Preview'}</span>
+                    <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl inline-block max-w-sm text-center">
+                      <div className="w-10 h-10 rounded-xl mx-auto mb-2 flex items-center justify-center font-black text-slate-950 text-base" style={{ backgroundColor: primaryColor }}>
+                        {logoTextAr.slice(0, 1) || 'M'}
+                      </div>
+                      <h4 className="text-base font-extrabold text-white tracking-wide">
+                        {isAr ? logoTextAr : logoTextEn}
+                      </h4>
+                      <p className="text-[10px] text-slate-400 mt-0.5 tracking-wider uppercase font-semibold">
+                        {isAr ? logoSubtitleAr : logoSubtitleEn}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Favicon Setting & Browser Tab Preview */}
+              <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-white flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-cyan-400" />
+                    <span>{isAr ? 'أيقونة التبويب في المتصفح (Favicon URL)' : 'Browser Favicon'}</span>
+                  </h4>
+                  <span className="text-[10px] text-slate-500">.ico / .png / .svg</span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                  <div>
+                    <input
+                      type="url"
+                      value={faviconUrl}
+                      onChange={e => setFaviconUrl(e.target.value)}
+                      placeholder="https://example.com/favicon.png"
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 font-mono"
+                    />
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2">
+                    <div className="w-4 h-4 rounded-full overflow-hidden bg-slate-800 flex items-center justify-center">
+                      {faviconUrl ? (
+                        <img src={faviconUrl} alt="Favicon" className="w-3.5 h-3.5 object-contain" />
+                      ) : (
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: primaryColor }} />
+                      )}
+                    </div>
+                    <span className="text-xs text-slate-200 truncate font-medium">
+                      {isAr ? metaTitleAr : metaTitleEn}
+                    </span>
+                    <span className="text-[10px] text-slate-500 ms-auto">×</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ---------------- SUB-TAB 3: TYPOGRAPHY ---------------- */}
+          {settingsSubTab === 'typography' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-2">
+                    {isAr ? 'الخط المعتمد للغة العربية (Arabic Font)' : 'Arabic Font Family'}
+                  </label>
+                  <select
+                    value={fontFamilyAr}
+                    onChange={e => setFontFamilyAr(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 font-bold"
+                  >
+                    {ARABIC_FONTS.map(f => (
+                      <option key={f.id} value={f.id} className="bg-slate-900 text-white py-1">
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-2">
+                    {isAr ? 'الخط المعتمد للغة الإنجليزية (English Font)' : 'English Font Family'}
+                  </label>
+                  <select
+                    value={fontFamilyEn}
+                    onChange={e => setFontFamilyEn(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 font-bold"
+                  >
+                    {ENGLISH_FONTS.map(f => (
+                      <option key={f.id} value={f.id} className="bg-slate-900 text-white py-1">
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Typography Preview Sandbox */}
+              <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+                <span className="text-xs font-bold text-slate-400 block border-b border-slate-800 pb-2">
+                  {isAr ? 'معاينة القراءة وتناغم الخطوط' : 'Live Typography Reading Preview'}
+                </span>
+                <div className="space-y-3">
+                  <h3 className="text-2xl font-black text-white" style={{ fontFamily: isAr ? fontFamilyAr : fontFamilyEn }}>
+                    {isAr ? 'التميز الهندسي والريادة في الحلول المتكاملة' : 'Precision Engineering & Strategic Architecture'}
+                  </h3>
+                  <p className="text-sm text-slate-300 leading-relaxed max-w-3xl" style={{ fontFamily: isAr ? fontFamilyAr : fontFamilyEn }}>
+                    {isAr
+                      ? 'نحن نقدم منصات رقمية متكاملة مصممة خصيصاً لتلبية متطلبات كبرى الشركات في مصر والمملكة العربية السعودية، مع بنية تحتية مستقرة وسريعة تتوافق مع أعلى معايير الجودة والأداء التجاري.'
+                      : 'We architect enterprise-grade digital platforms engineered specifically for leading companies across Egypt and the Gulf, featuring robust data schemas and uncompromising commercial aesthetics.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ---------------- SUB-TAB 4: ANNOUNCEMENT BAR ---------------- */}
+          {settingsSubTab === 'announcement' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between p-5 rounded-2xl bg-slate-950 border border-slate-800">
+                <div>
+                  <h4 className="text-sm font-bold text-white">
+                    {isAr ? 'تفعيل الشريط الترويجي أعلى الموقع' : 'Activate Top Announcement Banner'}
+                  </h4>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {isAr ? 'يظهر في أعلى صفحات الموقع مع رابط مباشر لعروض الخصم أو حجز الاستشارات.' : 'Sticky top announcement across all public routes with direct CTA link.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setAnnouncementActive(!announcementActive)}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                    announcementActive ? 'bg-cyan-500' : 'bg-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      announcementActive ? (isAr ? '-translate-x-6' : 'translate-x-6') : (isAr ? '-translate-x-1' : 'translate-x-1')
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {announcementActive && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                      {isAr ? 'نص الشريط الترويجي (عربي)' : 'Announcement Text (Arabic)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={announcementTextAr}
+                      onChange={e => setAnnouncementTextAr(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                      {isAr ? 'نص الشريط الترويجي (English)' : 'Announcement Text (English)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={announcementTextEn}
+                      onChange={e => setAnnouncementTextEn(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                      {isAr ? 'رابط الزر أو الوجهة (URL)' : 'CTA Target Link'}
+                    </label>
+                    <input
+                      type="text"
+                      value={announcementUrl}
+                      onChange={e => setAnnouncementUrl(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 font-mono"
+                    />
+                  </div>
+
+                  {/* Preview Banner */}
+                  <div className="md:col-span-2 p-3 rounded-xl text-center text-xs font-bold text-white shadow-md flex items-center justify-center gap-2" style={{ backgroundColor: primaryColor }}>
+                    <span>{isAr ? announcementTextAr : announcementTextEn}</span>
+                    <ArrowRight className="w-3.5 h-3.5 rotate-180 rtl:rotate-0" />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ---------------- SUB-TAB 5: CONTACT & SOCIAL ---------------- */}
+          {settingsSubTab === 'contact' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
+                    <span>{isAr ? 'رقم واتساب المباشر' : 'WhatsApp Number'}</span>
+                    {contactWhatsapp && (
+                      <a
+                        href={`https://wa.me/${contactWhatsapp.replace(/[^0-9]/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[11px] text-emerald-400 hover:underline flex items-center gap-1"
+                      >
+                        <MessageCircle className="w-3 h-3" />
+                        <span>{isAr ? 'تجربة محادثة' : 'Test Chat'}</span>
+                      </a>
+                    )}
+                  </label>
+                  <input
+                    type="text"
+                    value={contactWhatsapp}
+                    onChange={e => setContactWhatsapp(e.target.value)}
+                    placeholder="201017799042"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {isAr ? 'رقم الهاتف الرسمي' : 'Official Phone Number'}
+                  </label>
+                  <input
+                    type="text"
+                    value={contactPhone}
+                    onChange={e => setContactPhone(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {isAr ? 'البريد الإلكتروني المعتمد' : 'Official Email'}
+                  </label>
+                  <input
+                    type="email"
+                    value={contactEmail}
+                    onChange={e => setContactEmail(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {isAr ? 'عنوان المقر الرئيسي (عربي)' : 'Physical Address (Arabic)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={contactAddressAr}
+                    onChange={e => setContactAddressAr(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {isAr ? 'عنوان المقر الرئيسي (English)' : 'Physical Address (English)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={contactAddressEn}
+                    onChange={e => setContactAddressEn(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+              </div>
+
+              {/* Social Channels */}
+              <div className="pt-4 border-t border-slate-800 space-y-4">
+                <h4 className="text-xs font-bold text-white flex items-center gap-2">
+                  <Share2 className="w-4 h-4 text-cyan-400" />
+                  <span>{isAr ? 'روابط شبكات التواصل الاجتماعي' : 'Official Social Profiles'}</span>
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Instagram URL</label>
+                    <input
+                      type="url"
+                      value={socialInstagram}
+                      onChange={e => setSocialInstagram(e.target.value)}
+                      placeholder="https://instagram.com/..."
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">LinkedIn URL</label>
+                    <input
+                      type="url"
+                      value={socialLinkedin}
+                      onChange={e => setSocialLinkedin(e.target.value)}
+                      placeholder="https://linkedin.com/company/..."
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Twitter / X URL</label>
+                    <input
+                      type="url"
+                      value={socialTwitter}
+                      onChange={e => setSocialTwitter(e.target.value)}
+                      placeholder="https://x.com/..."
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Facebook URL</label>
+                    <input
+                      type="url"
+                      value={socialFacebook}
+                      onChange={e => setSocialFacebook(e.target.value)}
+                      placeholder="https://facebook.com/..."
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ---------------- SUB-TAB 6: SEO & GOOGLE SERP ---------------- */}
+          {settingsSubTab === 'seo' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
+                    <span>{isAr ? 'عنوان صفحة البحث Meta Title (عربي)' : 'Meta Title (Arabic)'}</span>
+                    <span className={`text-[10px] font-mono ${metaTitleAr.length > 60 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                      {metaTitleAr.length} / 60
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    value={metaTitleAr}
+                    onChange={e => setMetaTitleAr(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
+                    <span>{isAr ? 'عنوان صفحة البحث Meta Title (English)' : 'Meta Title (English)'}</span>
+                    <span className={`text-[10px] font-mono ${metaTitleEn.length > 60 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                      {metaTitleEn.length} / 60
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    value={metaTitleEn}
+                    onChange={e => setMetaTitleEn(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
+                    <span>{isAr ? 'وصف الموقع لمحركات البحث Meta Description' : 'Meta Description'}</span>
+                    <span className={`text-[10px] font-mono ${metaDescAr.length > 160 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                      {metaDescAr.length} / 160
+                    </span>
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={metaDescAr}
+                    onChange={e => setMetaDescAr(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-cyan-500 resize-none leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              {/* LIVE GOOGLE SERP CARD SIMULATOR */}
+              <div className="p-6 rounded-2xl bg-white text-slate-900 shadow-xl space-y-2 border border-slate-200" dir="ltr">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                  <span className="w-5 h-5 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[10px] text-blue-600">
+                    G
+                  </span>
+                  <span className="text-slate-800 font-medium">https://showcase.mavvix.com/{lang}/preview/{site.slug}</span>
+                  <span className="text-slate-400">⋮</span>
+                </div>
+                <h4 className="text-lg font-medium text-[#1a0dab] hover:underline cursor-pointer leading-snug">
+                  {isAr ? metaTitleAr : metaTitleEn}
+                </h4>
+                <p className="text-xs text-[#4d5156] leading-relaxed max-w-2xl line-clamp-2">
+                  {isAr ? metaDescAr : metaDescEn}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

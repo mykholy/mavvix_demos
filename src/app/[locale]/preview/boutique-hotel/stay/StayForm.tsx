@@ -278,8 +278,8 @@ export function StayForm({
               ? 'جارٍ الحفظ'
               : 'Saving'
             : ar
-            ? 'حفظ طلب الإقامة'
-            : 'Save stay enquiry'}
+              ? 'حفظ طلب الإقامة'
+              : 'Save stay enquiry'}
         </button>
       </fieldset>
     </form>
