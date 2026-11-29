@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { estimateTender } from '@/lib/content/construction-budget.mjs';
 import { queryOne } from '@/lib/db';
 import { createSubmission, verifyEcommerceCoupon, verifyRestaurantSlotAvailable } from '@/lib/db/repositories';
 import { checkRateLimit, getRequestIdentity } from '@/lib/security/rate-limit';
@@ -53,6 +54,13 @@ export async function POST(request: Request, props: { params: Promise<{ vertical
     }
 
     let order: Record<string, unknown> = { ...payload };
+
+    if (flowType === 'construction_quote') {
+      const estimate = estimateTender(payload.areaM2, payload.services);
+      if (payload.services !== undefined && !estimate) return reject('INVALID_SCOPE', 'Choose valid packages and area');
+      order = { ...payload, estimate };
+      lines = lines.map(line => ({ ...line, unit_price_cents: 0 }));
+    }
 
     if (flowType === 'ecommerce_order') {
       if (!lines.length) return reject('EMPTY_CART', 'Choose at least one product');

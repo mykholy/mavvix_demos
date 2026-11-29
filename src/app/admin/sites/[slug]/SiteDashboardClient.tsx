@@ -2711,6 +2711,13 @@ export function SiteDashboardClient({
                 </div>
               </div>
 
+              {selectedSub.flow_type === 'construction_quote' && selectedSub.payload?.estimate?.basis === 'illustrative-v1' && (
+                <p className="rounded-lg border border-slate-700 p-3 text-slate-100">
+                  {isAr ? 'نطاق تخطيطي توضيحي' : 'Illustrative planning range'}{' · '}
+                  <bdi>{new Intl.NumberFormat(isAr ? 'ar-EG' : 'en-EG').format(selectedSub.payload.estimate.low)} – {new Intl.NumberFormat(isAr ? 'ar-EG' : 'en-EG').format(selectedSub.payload.estimate.high)} EGP</bdi>
+                </p>
+              )}
+
               <div>
                 <span className="text-slate-400 font-bold block mb-1">{isAr ? 'بيانات العميل والطلب' : 'Client Details'}</span>
                 <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300 overflow-x-auto leading-relaxed">

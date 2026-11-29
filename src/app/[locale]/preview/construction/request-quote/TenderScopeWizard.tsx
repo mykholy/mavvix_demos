@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { estimateTender } from '@/lib/content/construction-budget.mjs';
 import type { Locale } from '@/lib/i18n/config';
 import {
   CheckCircle2,
@@ -33,7 +34,9 @@ export function TenderScopeWizard({ locale, initialRef, initialService, initialA
   const [sector, setSector] = useState(initialRef?.includes('office') ? 'commercial' : 'residential');
   const [projectStage, setProjectStage] = useState('new_tender');
   const [services, setServices] = useState<string[]>(
-    initialService ? [initialService, 'value-engineering'] : ['fit-out', 'mep']
+    initialService === 'value-engineering' ? ['value-engineering', 'fit-out'] :
+      initialService && estimateTender(1, [initialService, 'value-engineering'])
+        ? [initialService, 'value-engineering'] : ['fit-out', 'mep']
   );
   const [areaM2, setAreaM2] = useState<number>(initialArea ? parseInt(initialArea, 10) : 450);
   const [timeline, setTimeline] = useState('3_months');
@@ -45,6 +48,18 @@ export function TenderScopeWizard({ locale, initialRef, initialService, initialA
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<{ id: string; refNumber: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const estimate = estimateTender(areaM2, services);
+  const amount = new Intl.NumberFormat(isAr ? 'ar-EG' : 'en-EG', {
+    style: 'currency', currency: 'EGP', maximumFractionDigits: 0,
+  });
+  const budgetSummary = estimate && (
+    <p role="status" className="rounded-lg border border-stone-300 bg-stone-50 p-4 text-sm text-stone-800">
+      <strong>{isAr ? 'نطاق تخطيطي توضيحي' : 'Illustrative planning range'}</strong>
+      {' · '}<bdi>{amount.format(estimate.low)} – {amount.format(estimate.high)}</bdi>
+      <span className="mt-1 block">{isAr ? 'مبني على أسعار افتراضية للمتر المربع للخدمات المختارة. التسعير الفعلي يحتاج مراجعة المشروع.' : 'Based on sample per-square-metre rates for the selected packages. A project review is required for a quote.'}</span>
+    </p>
+  );
 
   function toggleService(id: string) {
     if (services.includes(id)) {
@@ -58,8 +73,8 @@ export function TenderScopeWizard({ locale, initialRef, initialService, initialA
 
   async function handleSubmit() {
     setError(null);
-    if (areaM2 <= 0 || isNaN(areaM2)) {
-      setError(isAr ? 'يجب إدخال مساحة صالحة أكبر من الصفر' : 'Gross area must be a positive number');
+    if (!Number.isSafeInteger(areaM2) || areaM2 < 1 || areaM2 > 100000) {
+      setError(isAr ? 'أدخل مساحة صحيحة من ١ إلى ١٠٠٬٠٠٠ متر مربع' : 'Enter a whole area from 1 to 100,000 m²');
       return;
     }
     if (services.length < 2) {
@@ -92,7 +107,6 @@ export function TenderScopeWizard({ locale, initialRef, initialService, initialA
             source_type: 'service',
             source_id: s,
             quantity: 1,
-            unit_price_cents: areaM2 * 25000,
           })),
         }),
       });
@@ -371,6 +385,8 @@ export function TenderScopeWizard({ locale, initialRef, initialService, initialA
         </div>
       )}
 
+      {step >= 2 && budgetSummary}
+
       {/* Step 3: Constraints & Timeline */}
       {step === 3 && (
         <div className="space-y-6">
@@ -507,7 +523,7 @@ export function TenderScopeWizard({ locale, initialRef, initialService, initialA
           <button
             type="button"
             onClick={() => {
-              if (step === 2 && (areaM2 <= 0 || isNaN(areaM2))) {
+              if (step === 2 && (!Number.isSafeInteger(areaM2) || areaM2 < 1 || areaM2 > 100000)) {
                 setError(isAr ? 'يرجى إدخال مساحة صالحة' : 'Valid gross area required');
                 return;
               }

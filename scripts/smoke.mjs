@@ -123,7 +123,7 @@ try {
   console.log('PASS: 8/8 industry sites include actual Mavvix WhatsApp and call conversion links in AR/EN');
 
   const examples = [
-    ['construction', 'construction_quote', { sector:'residential', projectStage:'planning', services:['fit-out','mep'], areaM2:200,
+    ['construction', 'construction_quote', { sector:'residential', projectStage:'planning', services:['fit-out','mep'], areaM2:200, estimate:{low:1,high:1},
       timeline:'next_quarter', budgetBand:'scoping', clientName:'QA Contact', clientContact:'qa@example.invalid' },
       [{source_type:'service',source_id:'fit-out',quantity:1},{source_type:'service',source_id:'mep',quantity:1}]],
     ['industrial','industrial_rfq',{buyerCompany:'QA Industrial',buyerEmail:'qa@example.invalid',packaging:'standard',destination:'Cairo'},
@@ -146,6 +146,9 @@ try {
     const data = await response.json();
     assert.equal(response.status, 200, sector + ' client enquiry failed: ' + JSON.stringify(data));
     assert.ok(data.success && /^MVX-/.test(data.refNumber), sector + ' did not issue a proper request reference');
+    if (sector === 'construction') {
+      assert.deepEqual(data.order.estimate, { currency:'EGP', low:310000, high:530000, basis:'illustrative-v1' });
+    }
   }
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0,10);
   const reserved = await post('/api/demo/restaurant',{
