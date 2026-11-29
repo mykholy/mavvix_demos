@@ -18,11 +18,11 @@ export function AtlasVisualGallery({ locale }: { locale: Locale }) {
     <section className="bg-[#161D24] text-white py-16 border-y border-stone-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-stone-800">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-6 border-b border-stone-800">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-stone-900 border border-stone-700 rounded text-amber-400 text-xs font-mono font-semibold uppercase tracking-wider mb-2">
               <Camera className="w-3.5 h-3.5" />
-              <span>ATLAS VERIFIED PHOTOGRAPHY & SITE ARCHIVE</span>
+              <span>ATLAS ENGINEERING REFERENCES</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
               {isAr ? 'الأرشيف البصري الميداني للمشروعات' : 'Field Engineering & Architectural Archive'}
@@ -30,12 +30,12 @@ export function AtlasVisualGallery({ locale }: { locale: Locale }) {
             <p className="text-stone-400 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
               {isAr
                 ? 'توثيق بصري تفصيلي يغطي الهياكل الإنشائية، والواجهات المعمارية، وتجهيزات المكاتب الإدارية، والأنظمة الميكانيكية، والمخططات التنفيذية.'
-                : 'Photographic documentation spanning civil superstructures, facade engineering, workplace fit-outs, central MEP systems, and approved CAD drafts.'}
+                : 'Photographic documentation spanning civil superstructures, facade engineering, workplace fit-outs, central MEP systems, and technical drawings.'}
             </p>
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 bg-[#12181F] p-1.5 rounded-xl border border-stone-800 shrink-0 overflow-x-auto max-w-full">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-xl border border-stone-800 bg-[#12181F] p-1.5">
             {(['all', 'structural', 'facades', 'interior', 'systems', 'technical'] as const).map((cat) => {
               const labels = {
                 all: isAr ? 'الكل' : 'All',
@@ -50,12 +50,13 @@ export function AtlasVisualGallery({ locale }: { locale: Locale }) {
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setActiveCategory(cat);
                     const matching = cat === 'all' ? atlasPhotos[0] : atlasPhotos.find((p) => p.category === cat);
                     if (matching) setActivePhoto(matching);
                   }}
-                  className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                  className={`inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                     active
                       ? 'bg-[#B85629] text-white shadow-sm'
                       : 'text-stone-400 hover:text-white hover:bg-stone-800'

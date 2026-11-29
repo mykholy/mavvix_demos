@@ -72,7 +72,7 @@ export default async function ConstructionHomePage(props: Props) {
       title: isAr ? 'التنفيذ الإنشائي والهياكل الخرسانية' : 'Structural & Civil Construction',
       desc: isAr
         ? 'إشراف وتنفيذ كامل للأعمال الإنشائية، الأساسات، والهياكل الخرسانية والمعدنية ذات البحور الواسعة.'
-        : 'Full civil engineering execution, certified concrete superstructure C50/60, and certified steel erection.',
+        : 'Scope planning for reinforced concrete structures, steel erection and consultant inspection.',
       icon: Ruler,
       href: `/${locale}/preview/construction/services/structural`
     },
@@ -81,7 +81,7 @@ export default async function ConstructionHomePage(props: Props) {
       title: isAr ? 'الأعمال الكهروميكانيكية (MEP)' : 'MEP Contracting & Systems',
       desc: isAr
         ? 'تخطيط وتنفيذ شبكات التكييف المركزي، مكافحة الحريق، ومحطات الكهرباء المتطورة وأنظمة إدارة المباني (BMS).'
-        : 'HVAC plant design, NFPA certified fire suppression, low-current distribution, and automated building management integration.',
+        : 'Coordinate HVAC, fire protection, low-current systems and building management interfaces.',
       icon: Layers,
       href: `/${locale}/preview/construction/services/mep`
     },
@@ -90,7 +90,7 @@ export default async function ConstructionHomePage(props: Props) {
       title: isAr ? 'الهندسة القيمية وضبط التكاليف' : 'Value Engineering & BOQ Auditing',
       desc: isAr
         ? 'دراسة جداول الكميات والبدائل المعتمدة لتقليل التكاليف دون المساس بسلامة المنشأة وكفاءتها التشغيلية.'
-        : 'BOQ optimization, certified material qualification, and value engineering to optimize capital outlay with zero compromise on safety.',
+        : 'Compare material submittals and scope alternatives through bills of quantities and design reviews.',
       icon: FileCheck2,
       href: `/${locale}/preview/construction/services/value-engineering`
     }
@@ -133,23 +133,23 @@ export default async function ConstructionHomePage(props: Props) {
 
               <p className="text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed">
                 {isAr
-                  ? 'شركة مقاولات هندسية متكاملة تقدم حلول التنفيذ الإنشائي، وتجهيز المقرات الإدارية الفاخرة، والأعمال الكهروميكانيكية المتطورة بأسلوب شفاف يربط كل بند بتكلفته وجدوله الزمني الحقيقي.'
-                  : 'Delivering commercial architectural contracting, certified civil superstructures, and turnkey corporate fit-outs through milestone governance, transparent BOQ tracking, and verified safety benchmarks.'}
+                  ? 'خطّط لنطاق الأعمال الإنشائية وتجهيز المقرات والأعمال الكهروميكانيكية من خلال جدول كميات واضح ومراحل تسليم محددة.'
+                  : 'Plan the building structure, office fit-out and building services around a clear bill of quantities and defined handover stages.'}
               </p>
 
-              {/* Verified Metrics Badge Strip */}
+              {/* Tender scope checkpoints */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
                 <div className="bg-[#161D24] p-3 rounded-xl border border-stone-800">
-                  <span className="text-[11px] font-mono text-stone-400 block">{isAr ? 'مساحات منجزة' : 'BUA Executed'}</span>
-                  <span className="text-base sm:text-lg font-bold font-mono text-white">124,000+ m²</span>
+                  <span className="text-[11px] font-mono text-stone-400 block">{isAr ? 'نطاق المشروع' : 'Project scope'}</span>
+                  <span className="text-base sm:text-lg font-bold font-mono text-white">{isAr ? 'جدول الكميات' : 'Bill of quantities'}</span>
                 </div>
                 <div className="bg-[#161D24] p-3 rounded-xl border border-stone-800">
-                  <span className="text-[11px] font-mono text-stone-400 block">{isAr ? 'ساعات آمنة (LTI)' : 'Safe Hours'}</span>
-                  <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">1.4M+ Hours (0 LTI)</span>
+                  <span className="text-[11px] font-mono text-stone-400 block">{isAr ? 'التخطيط' : 'Planning'}</span>
+                  <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">{isAr ? 'مراحل التنفيذ' : 'Work stages'}</span>
                 </div>
                 <div className="bg-[#161D24] p-3 rounded-xl border border-stone-800 col-span-2 sm:col-span-1">
-                  <span className="text-[11px] font-mono text-stone-400 block">{isAr ? 'معيار الجودة' : 'QA/QC Rating'}</span>
-                  <span className="text-base sm:text-lg font-bold font-mono text-amber-400">99.8% NDT Pass</span>
+                  <span className="text-[11px] font-mono text-stone-400 block">{isAr ? 'التسليم' : 'Handover'}</span>
+                  <span className="text-base sm:text-lg font-bold font-mono text-amber-400">{isAr ? 'سجل الفحوصات' : 'Inspection records'}</span>
                 </div>
               </div>
 
@@ -185,7 +185,7 @@ export default async function ConstructionHomePage(props: Props) {
                 </div>
                 <div className="absolute bottom-4 start-4 end-4 space-y-1">
                   <span className="text-xs font-mono text-amber-400 font-bold uppercase tracking-wider block">
-                    ACTIVE PROJECT DOSSIER // CIVIL ENGINEERING
+                    {isAr ? 'صورة مرجعية إنشائية' : 'Structural reference photograph'}
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-white">
                     {isAr ? heroPhoto.ar : heroPhoto.en}
@@ -203,7 +203,7 @@ export default async function ConstructionHomePage(props: Props) {
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="font-bold text-white block">{isAr ? 'معايير الكود المعتمدة' : 'Certified Engineering Codes'}</span>
+                    <span className="font-bold text-white block">{isAr ? 'مراجع هندسية لنطاق العمل' : 'Engineering scope references'}</span>
                     <span className="text-stone-400 text-[11px]">ACI 318-19 • AWS D1.1 • NFPA 101/13</span>
                   </div>
                 </div>
