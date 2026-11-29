@@ -14,7 +14,7 @@ concurrency:
 jobs:
   capture:
     if: github.event_name != 'pull_request' || github.head_ref == 'marketing/black-friday-2026-capture'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       SQLITE_DB_PATH: ./data/marketing-local.sqlite
@@ -38,7 +38,7 @@ jobs:
           npm ci
           npm install --prefix /tmp/mavvix-marketing --no-save --no-package-lock playwright@1.58.2
           /tmp/mavvix-marketing/node_modules/.bin/playwright install --with-deps chromium
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
       - name: Seed local SQLite and build
         run: |
           export ADMIN_BOOTSTRAP_EMAIL="capture-operator@mavvix.invalid"
