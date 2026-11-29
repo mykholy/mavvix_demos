@@ -811,6 +811,8 @@ export function getSectorItems(siteSlug: string, locale: 'ar' | 'en' = 'ar'): an
           title: content.title?.[locale] || content.title?.ar || content.title?.en || s.slug,
           name_en: content.title?.en || s.slug,
           summary: content.summary?.[locale] || content.summary?.ar || content.summary?.en || '',
+          summary_ar: content.summary?.ar ?? '',
+          summary_en: content.summary?.en ?? '',
           price_cents: content.price_cents || 0,
           available: s.active,
           active: s.active
@@ -868,8 +870,8 @@ export function updateDomainItem(siteSlug: string, itemId: string, data: {
     try { content = JSON.parse(existingService.content_json); } catch {}
     if (data.titleAr) content.title = { ...content.title, ar: data.titleAr };
     if (data.titleEn) content.title = { ...content.title, en: data.titleEn };
-    if (data.summaryAr) content.summary = { ...content.summary, ar: data.summaryAr };
-    if (data.summaryEn) content.summary = { ...content.summary, en: data.summaryEn };
+    if (data.summaryAr !== undefined) content.summary = { ...content.summary, ar: data.summaryAr };
+    if (data.summaryEn !== undefined) content.summary = { ...content.summary, en: data.summaryEn };
     if (data.priceCents !== undefined) content.price_cents = data.priceCents;
 
     execute(
@@ -964,14 +966,18 @@ export function createDomainItem(siteSlug: string, data: {
   priceCents?: number;
   imageUrl?: string;
   sku?: string;
+  available?: number;
 }) {
   const site = getSiteBySlug(siteSlug);
   if (!site) throw new Error(`Site not found: ${siteSlug}`);
 
-  const cleanSlug = (data.titleEn || data.titleAr)
+  const normalizedTitle = (data.titleEn || data.titleAr)
     .toLowerCase()
     .replace(/[^a-z0-9_-]/g, '-')
-    .replace(/^-+|-+$/g, '') || `item-${Date.now().toString(36)}`;
+    .replace(/^-+|-+$/g, '');
+  const cleanSlug = siteSlug === 'wholesale'
+    ? (normalizedTitle.length >= 3 ? normalizedTitle.slice(0, 80).replace(/-+$/g, '') : `item-${Date.now().toString(36)}`)
+    : normalizedTitle || `item-${Date.now().toString(36)}`;
   const itemId = `${siteSlug}-${cleanSlug}-${Date.now().toString(36).slice(-4)}`;
   const price = data.priceCents || 0;
 
@@ -987,8 +993,8 @@ export function createDomainItem(siteSlug: string, data: {
     };
     execute(
       `INSERT INTO portfolio_services (id, vertical_slug, slug, category, content_json, active)
-       VALUES (?, ?, ?, ?, ?, 1)`,
-      [serviceId, siteSlug, cleanSlug, data.category || 'general', JSON.stringify(content)]
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [serviceId, siteSlug, cleanSlug, data.category || 'general', JSON.stringify(content), data.available === 0 ? 0 : 1]
     );
     return { id: serviceId, slug: cleanSlug };
   }

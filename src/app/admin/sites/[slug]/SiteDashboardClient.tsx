@@ -262,6 +262,7 @@ export function SiteDashboardClient({
   // -------------------------------------------------------------
   // SECTOR INVENTORY CRUD STATE
   // -------------------------------------------------------------
+  const isWholesale = site.slug === 'wholesale';
   const [items, setItems] = useState<any[]>(initialSectorItems);
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [isNewItem, setIsNewItem] = useState(false);
@@ -413,6 +414,7 @@ export function SiteDashboardClient({
       name_en: '',
       summary: '',
       summary_en: '',
+      available: 1,
       category: 'general',
       price_cents: 10000,
       image_url: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=800&q=80',
@@ -426,7 +428,7 @@ export function SiteDashboardClient({
       ...item,
       title: item.title || item.name || item.name_ar || '',
       name_en: item.name_en || item.slug || '',
-      summary: item.summary || item.description || '',
+      summary: item.summary_ar ?? (item.summary || item.description || ''),
       summary_en: item.summary_en || '',
       category: item.category || item.unit_type || item.project_type || 'general',
       price_cents: item.price_cents || item.example_price_cents || item.base_price_cents || 0,
@@ -448,9 +450,10 @@ export function SiteDashboardClient({
             titleAr: editingItem.title,
             titleEn: editingItem.name_en || editingItem.title,
             summaryAr: editingItem.summary,
-            summaryEn: editingItem.summary_en || editingItem.summary,
+            summaryEn: isWholesale ? editingItem.summary_en : (editingItem.summary_en || editingItem.summary),
             category: editingItem.category,
-            priceCents: Number(editingItem.price_cents),
+            priceCents: isWholesale ? undefined : Number(editingItem.price_cents),
+            available: isWholesale ? editingItem.available : undefined,
             status: editingItem.status || 'published'
           }
         })
@@ -1270,9 +1273,11 @@ export function SiteDashboardClient({
                 {isAr ? 'كتالوج ومحتوى المنصة الفعلي' : 'Sector Inventory & Catalog Items'}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                {isAr
-                  ? `تحكم كامل بعناصر (${siteNameAr}): يمكنك إضافة عناصر جديدة، تعديل الأسعار، أو حذف العناصر فورياً.`
-                  : `Manage all domain records for ${siteNameEn}: add items, edit prices, or remove records.`}
+                {isWholesale
+                  ? (isAr ? 'تظهر الأصناف المرئية في الكتالوج العام ونموذج طلب العرض.' : 'Visible items appear in the public catalogue and RFQ form.')
+                  : (isAr
+                    ? `أضف عناصر أو عدّل بيانات الكتالوج لموقع ${siteNameAr}.`
+                    : `Add and update catalogue records for ${siteNameEn}.`)}
               </p>
             </div>
 
@@ -1298,6 +1303,7 @@ export function SiteDashboardClient({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {items.map((item, idx) => (
                 <div
+                  data-owner-catalogue-item={item.slug}
                   key={item.id || item.slug || idx}
                   className="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition-all flex flex-col justify-between space-y-3"
                 >
@@ -1326,7 +1332,11 @@ export function SiteDashboardClient({
 
                   {/* Attributes & Edit Actions */}
                   <div className="pt-3 border-t border-slate-900 flex items-center justify-between text-xs">
-                    {(item.price_cents || item.example_price_cents) ? (
+                    {isWholesale ? (
+                      <span className={item.available === 0 ? 'text-slate-400' : 'text-emerald-400'}>
+                        {item.available === 0 ? (isAr ? 'مخفي' : 'Hidden') : (isAr ? 'ظاهر' : 'Visible')}
+                      </span>
+                    ) : (item.price_cents || item.example_price_cents) ? (
                       <span className="font-bold text-emerald-400">
                         {((item.price_cents || item.example_price_cents) / 100).toLocaleString()} EGP
                       </span>
@@ -2582,11 +2592,11 @@ export function SiteDashboardClient({
       ------------------------------------------------------------- */}
       {editingItem && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="owner-item-dialog-title">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <Database className="w-5 h-5 text-cyan-400" />
-                <h3 className="text-base font-bold text-white">
+                <h3 id="owner-item-dialog-title" className="text-base font-bold text-white">
                   {isNewItem ? (isAr ? 'إضافة عنصر جديد' : 'Add New Item') : (isAr ? 'تعديل بيانات العنصر' : 'Edit Item')}
                 </h3>
               </div>
@@ -2601,10 +2611,10 @@ export function SiteDashboardClient({
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">
+                  <label htmlFor="owner-item-title-ar" className="block text-slate-300 font-bold mb-1">
                     {isAr ? 'الاسم / العنوان (عربي)' : 'Title (Arabic)'}
                   </label>
-                  <input
+                  <input id="owner-item-title-ar"
                     type="text"
                     required
                     value={editingItem.title || ''}
@@ -2613,10 +2623,10 @@ export function SiteDashboardClient({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">
+                  <label htmlFor="owner-item-title-en" className="block text-slate-300 font-bold mb-1">
                     {isAr ? 'الاسم / العنوان (English)' : 'Title (English)'}
                   </label>
-                  <input
+                  <input id="owner-item-title-en"
                     type="text"
                     required
                     value={editingItem.name_en || ''}
@@ -2628,40 +2638,61 @@ export function SiteDashboardClient({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">
+                  <label htmlFor="owner-item-category" className="block text-slate-300 font-bold mb-1">
                     {isAr ? 'التصنيف / القسم' : 'Category'}
                   </label>
-                  <input
+                  <input id="owner-item-category"
                     type="text"
                     value={editingItem.category || ''}
                     onChange={e => setEditingItem({ ...editingItem, category: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-cyan-500"
                   />
                 </div>
-                <div>
-                  <label className="block text-slate-300 font-bold mb-1">
+                {isWholesale ? (
+                  <label className="flex items-center gap-2 text-slate-300 font-bold">
+                    <input
+                      type="checkbox"
+                      checked={editingItem.available !== 0}
+                      onChange={e => setEditingItem({ ...editingItem, available: e.target.checked ? 1 : 0 })}
+                      className="size-4 accent-cyan-500"
+                    />
+                    {isAr ? 'إظهار في الكتالوج وطلبات العروض' : 'Show in catalogue and RFQs'}
+                  </label>
+                ) : <div>
+                  <label htmlFor="owner-item-price" className="block text-slate-300 font-bold mb-1">
                     {isAr ? 'السعر (بالجنيه EGP)' : 'Price (EGP)'}
                   </label>
-                  <input
+                  <input id="owner-item-price"
                     type="number"
                     value={(editingItem.price_cents || 0) / 100}
                     onChange={e => setEditingItem({ ...editingItem, price_cents: Math.round(Number(e.target.value) * 100) })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-cyan-500"
                   />
-                </div>
+                </div>}
               </div>
 
               <div>
-                <label className="block text-slate-300 font-bold mb-1">
+                <label htmlFor="owner-item-summary-ar" className="block text-slate-300 font-bold mb-1">
                   {isAr ? 'الوصف والتفاصيل (عربي)' : 'Summary (Arabic)'}
                 </label>
-                <textarea
+                <textarea id="owner-item-summary-ar"
                   rows={2}
                   value={editingItem.summary || ''}
                   onChange={e => setEditingItem({ ...editingItem, summary: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-cyan-500 resize-none"
                 />
               </div>
+              {isWholesale && (
+                <label className="block text-slate-300 font-bold">
+                  {isAr ? 'الوصف بالإنجليزية' : 'Summary (English)'}
+                  <textarea
+                    rows={2}
+                    value={editingItem.summary_en}
+                    onChange={e => setEditingItem({ ...editingItem, summary_en: e.target.value })}
+                    className="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-cyan-500 resize-none"
+                  />
+                </label>
+              )}
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
@@ -2679,7 +2710,7 @@ export function SiteDashboardClient({
                 disabled={savingItem || !editingItem.title}
                 className="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-black disabled:opacity-50"
               >
-                {savingItem ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ العنصر في SQLite' : 'Save To SQLite')}
+                {savingItem ? (isAr ? 'جاري الحفظ...' : 'Saving...') : (isAr ? 'حفظ العنصر' : 'Save item')}
               </button>
             </div>
           </div>

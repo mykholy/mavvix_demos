@@ -303,6 +303,10 @@ try {
   tag('Owner changes reach warmed public routes in Arabic and English across both data models and the ecommerce header');
 
   const inventory = '/api/admin/sites/wholesale/items';
+  const tradeCatalogue = '/en/preview/wholesale/catalogue';
+  const warmItem = '/ar/preview/wholesale/catalogue/kraft-paper-bags';
+  assert.equal((await second.request.get(warmItem)).status(), 200);
+  assert.equal((await second.request.get(tradeCatalogue)).status(), 200);
   const newItem = await request(first, inventory, { method: 'POST', data: {
     action: 'create', itemData: { titleAr: 'عنصر اختبار', titleEn: 'QA inventory item ' + randomUUID(), summaryAr: '', summaryEn: '', category: 'general' },
   }});
@@ -317,8 +321,54 @@ try {
   } finally {
     itemDb.close();
   }
+  const itemPath = tradeCatalogue + '/' + savedInventoryItem.slug;
+  const quotePath = '/en/preview/wholesale/rfq?item=' + savedInventoryItem.slug;
+  assert.match(await (await second.request.get(tradeCatalogue)).text(), /Updated via saved ID/);
+  assert.match(await (await second.request.get(itemPath)).text(), /Updated via saved ID/);
+  const arabicItem = await second.request.get('/ar' + itemPath.slice(3));
+  assert.equal(arabicItem.status(), 200);
+  assert.match(await arabicItem.text(), /عنصر اختبار/);
+  const tradePage = await second.newPage();
+  await tradePage.goto(quotePath);
+  await tradePage.getByRole('combobox', { name: 'Select item 1', exact: true }).waitFor();
+  assert.equal(await tradePage.getByRole('combobox', { name: 'Select item 1', exact: true }).inputValue(), savedInventoryItem.slug);
+  assert.match(await tradePage.locator('[data-total-units]').textContent(), /To be confirmed/);
+  const quote = () => second.request.post('/api/portfolio/wholesale', { data: {
+    flowType: 'wholesale_rfq', clientRequestId: randomUUID(), organization: 'QA office', guestName: 'Test Buyer',
+    guestPhone: '+201000000001', country: 'egypt', consent: true, buyerType: 'retailer',
+    deliveryPreference: 'undecided', lines: [{ serviceSlug: savedInventoryItem.slug, cartons: 3 }],
+  }});
+  const submitted = await quote();
+  assert.equal(submitted.status(), 201, await submitted.text());
+  const cabinet = await first.newPage();
+  const catalogItem = cabinet.locator('[data-owner-catalogue-item="' + savedInventoryItem.slug + '"]');
+  await cabinet.goto('/admin/sites/wholesale');
+  await cabinet.getByRole('button', { name: /الكتالوج والمنتجات/ }).click();
+  await catalogItem.getByRole('button', { name: 'تعديل', exact: true }).click();
+  const form = cabinet.getByRole('dialog');
+  await form.getByLabel('الوصف بالإنجليزية').fill('English description from the dashboard');
+  await form.getByLabel('إظهار في الكتالوج وطلبات العروض').uncheck();
+  const hiddenResponse = cabinet.waitForResponse(res => new URL(res.url()).pathname === inventory && res.request().method() === 'POST');
+  await form.getByRole('button', { name: 'حفظ العنصر', exact: true }).click();
+  assert.equal((await hiddenResponse).status(), 200);
+  await catalogItem.getByText('مخفي', { exact: true }).waitFor();
+  assert.equal((await second.request.get(itemPath)).status(), 404);
+  assert.doesNotMatch(await (await second.request.get(tradeCatalogue)).text(), /Updated via saved ID/);
+  const rejected = await quote();
+  assert.equal(rejected.status(), 400);
+  assert.equal((await rejected.json()).code, 'UNKNOWN_ITEM');
+  await catalogItem.getByRole('button', { name: 'تعديل', exact: true }).click();
+  assert.equal(await form.getByLabel('الوصف بالإنجليزية').inputValue(), 'English description from the dashboard');
+  await form.getByLabel('إظهار في الكتالوج وطلبات العروض').check();
+  const publicResponse = cabinet.waitForResponse(res => new URL(res.url()).pathname === inventory && res.request().method() === 'POST');
+  await form.getByRole('button', { name: 'حفظ العنصر', exact: true }).click();
+  assert.equal((await publicResponse).status(), 200);
+  assert.match(await (await second.request.get(itemPath)).text(), /English description from the dashboard/);
+  await tradePage.close();
+  await cabinet.close();
   assert.equal((await request(first, inventory, { method: 'POST', data: { action: 'delete', itemId: savedInventoryItem.id } })).status(), 200);
-  tag('Owner inventory uses stored IDs and rejects writes through another sector');
+  assert.equal((await second.request.get(itemPath)).status(), 404);
+  tag('Wholesale inventory changes reach both languages, item details and RFQ eligibility');
 
   for (const sector of ['construction', 'wholesale']) {
     const homeEndpoint = '/api/admin/sites/' + sector + '/pages';

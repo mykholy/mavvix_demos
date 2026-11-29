@@ -5,7 +5,7 @@ import type { FormEvent } from 'react';
 import type { Locale } from '@/lib/i18n/config';
 import Link from 'next/link';
 import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
-import { TRADEBRIDGE, tradePath } from '@/lib/verticals/wholesale/data';
+import { tradePath, type TradeQuoteItem } from '@/lib/verticals/wholesale/data';
 
 type Line = { serviceSlug: string; cartons: string };
 
@@ -51,15 +51,20 @@ const choices = {
 export function WholesaleForm({
   locale,
   mode,
-  initialItem
+  initialItem,
+  items = [],
 }: {
   locale: Locale;
   mode: 'buyer' | 'supplier';
-  initialItem: string;
+  initialItem?: string;
+  items?: TradeQuoteItem[];
 }) {
   const ar = locale === 'ar';
   const buyer = mode === 'buyer';
-  const [lines, setLines] = useState<Line[]>([{ serviceSlug: initialItem, cartons: '2' }]);
+  const [lines, setLines] = useState<Line[]>(() => {
+    const first = items.find(item => item.slug === initialItem) ?? items[0];
+    return first ? [{ serviceSlug: first.slug, cartons: String(first.minCartons) }] : [];
+  });
   const [organization, setOrg] = useState('');
   const [country, setCountry] = useState('egypt');
   const [buyerType, setBuyer] = useState('retailer');
@@ -103,7 +108,7 @@ export function WholesaleForm({
   );
 
   const evaluated = lines.map(l => ({
-    item: TRADEBRIDGE.services.find(s => s.slug === l.serviceSlug),
+    item: items.find(s => s.slug === l.serviceSlug),
     cartons: Number(l.cartons),
     raw: l.cartons
   }));
@@ -115,10 +120,11 @@ export function WholesaleForm({
 
   const totalUnits = evaluated.reduce(
     (sum, l) =>
-      sum + (l.item && Number.isFinite(l.cartons) ? l.cartons * l.item.unitsPerCarton : 0),
+      sum + (l.item && Number.isFinite(l.cartons) ? l.cartons * (l.item.unitsPerCarton ?? 0) : 0),
     0
   );
 
+  const unitsKnown = evaluated.every(l => l.item?.unitsPerCarton != null);
   const valid =
     lines.length >= 1 &&
     lines.length <= 8 &&
@@ -138,7 +144,7 @@ export function WholesaleForm({
   }
 
   function add() {
-    const next = TRADEBRIDGE.services.find(s => !lines.some(l => l.serviceSlug === s.slug));
+    const next = items.find(s => !lines.some(l => l.serviceSlug === s.slug));
     if (next) setLines(old => [...old, { serviceSlug: next.slug, cartons: String(next.minCartons) }]);
   }
 
@@ -265,8 +271,8 @@ export function WholesaleForm({
                   {choose(
                     (ar ? 'اختر الصنف ' : 'Select item ') + (i + 1),
                     l.serviceSlug,
-                    v => update(i, { serviceSlug: v, cartons: '2' }),
-                    TRADEBRIDGE.services
+                    v => update(i, { serviceSlug: v, cartons: String(items.find(item => item.slug === v)?.minCartons ?? 2) }),
+                    items
                       .filter(s => s.slug === l.serviceSlug || !lines.some(x => x.serviceSlug === s.slug))
                       .map(s => [s.slug, s.title.ar, s.title.en])
                   )}
@@ -287,7 +293,7 @@ export function WholesaleForm({
                   </label>
                   <p className="mt-3 text-xs leading-7 text-[#4A5568]">
                     {ar ? 'وحدات الكرتونة التوضيحية:' : 'Illustrative units/carton:'}{' '}
-                    <strong>{evaluated[i].item?.unitsPerCarton || 0}</strong>
+                    <strong>{evaluated[i].item?.unitsPerCarton ?? (ar ? 'تحدد لاحقًا' : 'To be confirmed')}</strong>
                   </p>
                 </div>
               ))}
@@ -296,7 +302,7 @@ export function WholesaleForm({
             <button
               type="button"
               data-add-rfq-line
-              disabled={lines.length >= 8}
+              disabled={lines.length >= Math.min(items.length, 8)}
               onClick={add}
               aria-label={ar ? 'أضف صنفاً جديداً لطلب العرض' : 'Add another item line to RFQ'}
               className="inline-flex gap-2 items-center border border-[#B9442E] text-[#B9442E] hover:bg-[#FBEBE8] px-4 py-3 text-sm font-bold rounded-sm disabled:opacity-40 transition-colors"
@@ -310,9 +316,10 @@ export function WholesaleForm({
                 {ar ? 'إجمالي الكراتين:' : 'Total cartons:'} {totalCartons}
               </p>
               <p data-total-units className="font-bold">
-                {ar ? 'إجمالي الوحدات التوضيحي:' : 'Illustrative units:'} {totalUnits}
+                {ar ? 'إجمالي الوحدات التوضيحي:' : 'Illustrative units:'} {unitsKnown && items.length > 0 ? totalUnits : (ar ? 'تحدد لاحقًا' : 'To be confirmed')}
               </p>
-              {!valid && (
+              {items.length === 0 && <p>{ar ? 'لا توجد أصناف متاحة حاليًا.' : 'No items are currently available.'}</p>}
+              {!valid && items.length > 0 && (
                 <p className="text-red-800 font-bold mt-2">
                   {ar
                     ? 'راجع نطاق الكميات وعدم التكرار والحد الإجمالي 2000 كرتونة.'
