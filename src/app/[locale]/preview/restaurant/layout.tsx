@@ -1,3 +1,6 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { readOwnerPresentation } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import { SectorUtilityBar } from '@/components/shared/SectorUtilityBar';
 import { ContactDock } from '@/components/shared/ContactDock';
@@ -29,7 +32,7 @@ export default async function RestaurantLayout(
       <div className="min-h-screen flex flex-col bg-[#FAF3E6] text-[#321F18] font-sans selection:bg-[#984321] selection:text-white">
         <SectorUtilityBar sector="restaurant" locale={locale} />
       {/* Header */}
-        <RestaurantHeader locale={locale} />
+        <OwnerAnnouncement sector="restaurant" locale={locale} /><RestaurantHeader locale={locale} ownerBrand={readOwnerPresentation("restaurant") ? <OwnerBrand sector="restaurant" locale={locale} /> : undefined} />
 
         {/* Main Content */}
         <main className="flex-1">
@@ -171,7 +174,7 @@ export default async function RestaurantLayout(
               </div>
             </div>
           </div>
-        </footer>
+        <OwnerContact sector="restaurant" locale={locale} /></footer>
       <div className="h-20 md:hidden" aria-hidden="true" />
       <ContactDock locale={locale} sector="restaurant" />
       </div>
@@ -179,3 +182,8 @@ export default async function RestaurantLayout(
   );
 }
 
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("restaurant", locale === "ar" ? "ar" : "en", {});
+}

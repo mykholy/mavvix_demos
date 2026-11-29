@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Wrench, ArrowUpRight, Gauge, MapPin, ArrowLeft, ArrowRight } from 'lucide-react';
@@ -29,14 +31,14 @@ export default async function AutoServiceLayout(props:{children:React.ReactNode;
   <div className="bg-[#FB6935] text-[#161A20] text-[11px] sm:text-xs text-center px-4 py-2 font-bold">
    {ar?'تجربة تصميم موقع صيانة احترافي من مافكس — لطلب موقع مشابه استخدم زر التواصل':'A Mavvix automotive website design experience — request a similar website using the contact dock'}
   </div>
-  <header className="sticky top-0 z-40 bg-[#161A20]/95 backdrop-blur-xl border-b border-white/10 text-white">
+  <header className="sticky top-0 z-40 bg-[#161A20]/95 backdrop-blur-xl border-b border-white/10 text-white"><OwnerAnnouncement sector="auto-service" locale={locale} />
    <div className="max-w-7xl mx-auto px-4 sm:px-7 h-[76px] flex items-center justify-between gap-3">
-    <Link href={autoPath(locale)} aria-label={ar?'الرئيسية':'Homepage'} className="flex items-center gap-3 shrink-0 group">
+    <Link href={autoPath(locale)} aria-label={ar?'الرئيسية':'Homepage'} className="flex items-center gap-3 shrink-0 group"><OwnerBrand sector="auto-service" locale={locale}>
      <span className="w-9 h-9 sm:w-11 sm:h-11 bg-[#FB6935] text-black rounded-lg grid place-items-center transform -skew-x-6"><Wrench size={22}/></span>
      <span><b className="text-sm sm:text-xl leading-none block tracking-[.04em] sm:tracking-[.12em] font-black italic">TORQUE<span className="text-[#FB6935]">/</span>GARAGE</b>
        <small className="hidden sm:block text-[10px] uppercase tracking-[.18em] text-white/50">{ar?'تجربة رقمية لقطاع صيانة السيارات':'AUTOMOTIVE SERVICE EXPERIENCE'}</small>
      </span>
-    </Link>
+    </OwnerBrand></Link>
     <nav aria-label={ar?'تصفح الموقع':'Main navigation'} className="hidden xl:flex items-center gap-5 text-xs font-bold text-white/70">
      {nav.map(x=><Link key={x.href} href={x.href} className="hover:text-[#FB6935] transition-colors">{x.label}</Link>)}
     </nav>
@@ -65,7 +67,12 @@ export default async function AutoServiceLayout(props:{children:React.ReactNode;
     </div>
     <div className="mt-8 flex flex-wrap justify-between gap-4 text-xs"><span>© Mavvix Software — Torque Garage concept</span><Link href={'/'+locale+'/showcase'} className="text-[#FB6935] hover:underline">{ar?'شوف باقي المواقع':'More industry experiences'}</Link></div>
    </div>
-  </footer>
+  <OwnerContact sector="auto-service" locale={locale} /></footer>
   <ContactDock sector="auto-service" locale={locale}/>
  </div>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("auto-service", locale === "ar" ? "ar" : "en", {});
 }

@@ -1,3 +1,6 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { readOwnerPresentation } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import { SectorUtilityBar } from '@/components/shared/SectorUtilityBar';
 import { ContactDock } from '@/components/shared/ContactDock';
@@ -31,7 +34,7 @@ export default async function EcommerceLayout(
       <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1A1715] font-sans antialiased selection:bg-[#1A1715] selection:text-[#FAF8F5]">
         <SectorUtilityBar sector="ecommerce" locale={locale} />
       {/* Dynamic Header */}
-        <EcommerceHeader locale={locale} />
+        <OwnerAnnouncement sector="ecommerce" locale={locale} /><EcommerceHeader locale={locale} ownerBrand={readOwnerPresentation("ecommerce") ? <OwnerBrand sector="ecommerce" locale={locale} /> : undefined} />
 
         {/* Main Body */}
         <main className="flex-1">
@@ -126,7 +129,7 @@ export default async function EcommerceLayout(
               </div>
             </div>
           </div>
-        </footer>
+        <OwnerContact sector="ecommerce" locale={locale} /></footer>
       <div className="h-20 md:hidden" aria-hidden="true" />
       <ContactDock locale={locale} sector="ecommerce" />
       </div>
@@ -134,3 +137,8 @@ export default async function EcommerceLayout(
   );
 }
 
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("ecommerce", locale === "ar" ? "ar" : "en", {});
+}

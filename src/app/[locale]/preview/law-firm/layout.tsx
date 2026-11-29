@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -16,7 +18,7 @@ export async function generateMetadata(props:{params: Promise<{ locale: string }
  const ar=locale==='ar';
  const title=ar?'Lexora Counsel | تجربة موقع مكتب محاماة احترافي — مافكس':'Lexora Counsel — Bilingual Law Firm Website Experience by Mavvix';
  const description=ar?'تصور واجهة مكتب محاماة بمحتوى متخصص للخدمات القانونية ونموذج استفسار يحترم السرية، من تصميم مافكس. ليس مكتبًا مرخصًا ولا استشارة قانونية.':'An editorial bilingual law firm website concept by Mavvix: practice-area dossiers, privacy-first contact intake and original business-oriented legal education. No legal engagement.';
- return {title,description,robots:{index:false,follow:false},openGraph:{title,description,type:'website'}};
+ return withOwnerMetadata("law-firm", locale === "ar" ? "ar" : "en", {title,description,robots:{index:false,follow:false},openGraph:{title,description,type:'website'}});
 }
 export default async function LexoraLayout(props:{children:React.ReactNode;params: Promise<{ locale: string }>}) {
  const params = await props.params;
@@ -41,14 +43,14 @@ export default async function LexoraLayout(props:{children:React.ReactNode;param
   <div className="bg-[#251D34] text-[#F8E6BE] text-[11px] text-center leading-6 py-2 px-4">
     {ar?'تصور تقني من مافكس لموقع محاماة — لا تمثيل قانوني أو مكتب مرخص أو موعد استشارة مؤكد':'Mavvix law-firm website concept — no licensed legal practice, attorney-client relationship or confirmed consultation'}
   </div>
-  <header className="sticky top-0 z-40 bg-[#FAF7F1]/95 backdrop-blur-xl border-b border-[#E1D9CE]">
+  <header className="sticky top-0 z-40 bg-[#FAF7F1]/95 backdrop-blur-xl border-b border-[#E1D9CE]"><OwnerAnnouncement sector="law-firm" locale={locale} />
    <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-[82px] flex items-center justify-between gap-2">
-    <Link href={lexoraPath(locale)} aria-label={ar?'الرئيسية':'Home'} className="flex items-center gap-2 sm:gap-4 min-w-0 shrink-0">
+    <Link href={lexoraPath(locale)} aria-label={ar?'الرئيسية':'Home'} className="flex items-center gap-2 sm:gap-4 min-w-0 shrink-0"><OwnerBrand sector="law-firm" locale={locale}>
      <span className="w-9 h-9 sm:w-12 sm:h-12 border border-[#B79B6A] grid place-items-center text-[#735B2D]"><Scale size={23} strokeWidth={1.3}/></span>
      <span className="block"><b className="lexora-display text-xl sm:text-3xl block font-bold tracking-[.035em] leading-none">LEXORA<span className="text-[#84632A]">.</span></b>
        <small className="uppercase tracking-[.17em] text-[8px] sm:text-[10px] text-[#625467] mt-1 block">{ar?'تصور قانوني رقمي':'COUNSEL · CONSIDERED'}</small>
      </span>
-    </Link>
+    </OwnerBrand></Link>
     <nav className="hidden xl:flex items-center gap-5 text-xs font-bold text-[#4E405A]" aria-label={ar?'التنقل الرئيسي':'Main navigation'}>{nav.map(n=><Link className="hover:text-[#835F26]" key={n.href} href={n.href}>{n.label}</Link>)}</nav>
     <div className="flex items-center gap-2">
       <Link href={lexoraPath(locale,'consultation')} aria-label={ar?'طلب استفسار قانوني عام':'Request introductory legal enquiry'} className="flex gap-2 items-center rounded-sm bg-[#251D34] text-white h-11 px-3 sm:px-6 text-xs font-bold">
@@ -70,7 +72,7 @@ export default async function LexoraLayout(props:{children:React.ReactNode;param
     </div>
    </div>
    <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-8 text-xs text-[#BAABB9] flex flex-wrap items-center justify-between gap-4"><span>© Mavvix Software — Lexora Counsel concept</span><Link href={'/'+locale+'/showcase'}>{ar?'كل المواقع':'All sectors'}</Link></div>
-  </footer>
+  <OwnerContact sector="law-firm" locale={locale} /></footer>
   <ContactDock sector="law-firm" locale={locale}/>
  </div>;
 }

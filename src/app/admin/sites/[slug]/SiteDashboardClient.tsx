@@ -218,11 +218,11 @@ export function SiteDashboardClient({
   const [metaTitleEn, setMetaTitleEn] = useState(rawTheme.metaTitleEn || `${site.name_en} • Enterprise Platform`);
   const [metaDescAr, setMetaDescAr] = useState(rawTheme.metaDescAr || rawTheme.hero || 'تصفح أحدث المشروعات والعروض مع تفاصيل المواصفات الفنية والتنفيذية.');
   const [metaDescEn, setMetaDescEn] = useState(rawTheme.metaDescEn || 'Discover verified specifications, pricing models, and commercial deliverables.');
-  const [contactPhone, setContactPhone] = useState(rawTheme.contactPhone || '+20 101 779 9042');
-  const [contactWhatsapp, setContactWhatsapp] = useState(rawTheme.contactWhatsapp || '201017799042');
-  const [contactEmail, setContactEmail] = useState(rawTheme.contactEmail || `info@${site.slug}.mavvix.demo`);
-  const [contactAddressAr, setContactAddressAr] = useState(rawTheme.contactAddressAr || 'القاهرة الجديدة، مصر • الرياض، المملكة العربية السعودية');
-  const [contactAddressEn, setContactAddressEn] = useState(rawTheme.contactAddressEn || 'New Cairo, Egypt • Riyadh, Saudi Arabia');
+  const [contactPhone, setContactPhone] = useState(rawTheme.contactPhone || '');
+  const [contactWhatsapp, setContactWhatsapp] = useState(rawTheme.contactWhatsapp || '');
+  const [contactEmail, setContactEmail] = useState(rawTheme.contactEmail || '');
+  const [contactAddressAr, setContactAddressAr] = useState(rawTheme.contactAddressAr || '');
+  const [contactAddressEn, setContactAddressEn] = useState(rawTheme.contactAddressEn || '');
 
   // Branding: Logo & Favicon
   const [logoMode, setLogoMode] = useState<'text' | 'image'>(rawTheme.logoMode || 'text');
@@ -266,6 +266,7 @@ export function SiteDashboardClient({
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [isNewItem, setIsNewItem] = useState(false);
   const [savingItem, setSavingItem] = useState(false);
+  const [itemSaveError, setItemSaveError] = useState(false);
 
   // -------------------------------------------------------------
   // PAGES & BUILDER STATE
@@ -434,6 +435,7 @@ export function SiteDashboardClient({
 
   async function handleSaveItem() {
     if (!editingItem) return;
+    setItemSaveError(false);
     setSavingItem(true);
     try {
       const res = await fetch(`/api/admin/sites/${site.slug}/items`, {
@@ -456,10 +458,12 @@ export function SiteDashboardClient({
 
       if (res.ok) {
         if (isNewItem) {
+          const { item } = await res.json();
           setItems(prev => [
             {
               ...editingItem,
-              id: `item-${Date.now()}`,
+              id: item.id,
+              slug: item.slug,
               price_cents: Number(editingItem.price_cents)
             },
             ...prev
@@ -470,9 +474,11 @@ export function SiteDashboardClient({
           );
         }
         setEditingItem(null);
+      } else {
+        setItemSaveError(true);
       }
-    } catch (err) {
-      console.error('Error saving item:', err);
+    } catch {
+      setItemSaveError(true);
     } finally {
       setSavingItem(false);
     }
@@ -1492,8 +1498,8 @@ export function SiteDashboardClient({
               </h2>
               <p className="text-xs text-slate-400 mt-1">
                 {isAr
-                  ? 'احفظ إعدادات الهوية لاستخدامها في الصفحات المرتبطة باستوديو المحتوى.'
-                  : 'Save identity settings for pages connected to the content studio.'}
+                  ? 'حدّث الهوية والإعلان وبيانات التواصل على الموقع. إعدادات البحث هنا تخص الصفحة الرئيسية، وللصفحات المخصصة إعداداتها الخاصة.'
+                  : 'Update the public brand, announcement and contact details. Homepage SEO is set here, while custom pages retain their own SEO.'}
               </p>
             </div>
 
@@ -2662,6 +2668,9 @@ export function SiteDashboardClient({
               >
                 {isAr ? 'إلغاء' : 'Cancel'}
               </button>
+              <div>
+                {itemSaveError && <p role="alert" className="text-xs text-red-300">{isAr ? 'تعذّر حفظ العنصر. راجع البيانات وحاول مرة أخرى.' : 'Could not save the item. Check its details and try again.'}</p>}
+              </div>
               <button
                 onClick={handleSaveItem}
                 disabled={savingItem || !editingItem.title}

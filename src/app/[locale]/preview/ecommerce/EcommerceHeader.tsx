@@ -8,9 +8,10 @@ import { ShoppingBag, Heart, Search, Menu, X, ArrowRight, ArrowLeft } from 'luci
 
 interface Props {
   locale: Locale;
+  ownerBrand?: React.ReactNode;
 }
 
-export default function EcommerceHeader({ locale }: Props) {
+export default function EcommerceHeader({ locale, ownerBrand }: Props) {
   const isAr = locale === 'ar';
   const { itemCount, wishlist } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -28,14 +29,14 @@ export default function EcommerceHeader({ locale }: Props) {
         </button>
 
         {/* Brand Logo */}
-        <Link href={`/${locale}/preview/ecommerce`} className="flex items-center gap-3">
+        <Link href={`/${locale}/preview/ecommerce`} className="flex items-center gap-3">{ownerBrand ?? <>
           <div className="font-serif text-2xl sm:text-3xl font-bold tracking-wider text-[#1A1715]">
             {isAr ? 'نوريا أتيليه' : 'NORIA ATELIER'}
           </div>
           <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#EFE9E2] text-[#695E57] border border-[#DDD4CB]">
             V2 Studio
           </span>
-        </Link>
+        </>}</Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-7 text-xs font-semibold tracking-wider uppercase text-[#524842]">

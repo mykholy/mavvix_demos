@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
@@ -28,12 +30,12 @@ export default async function OaklineLayout(props:{children:React.ReactNode;para
   <div className="bg-[#60452F] text-[#FAF0E2] px-4 py-2 text-xs text-center font-semibold">
    {ar?'تصميم موقع أثاث حسب الطلب من مافكس — القطع والصور توضيحية ولا يوجد تصنيع أو شراء مؤكد':'A Mavvix custom-furniture website concept — illustrative pieces, no confirmed products or orders'}
   </div>
-  <header className="sticky z-40 top-0 bg-[#F9F5ED]/95 backdrop-blur-lg border-b border-[#D8CCBD]">
+  <header className="sticky z-40 top-0 bg-[#F9F5ED]/95 backdrop-blur-lg border-b border-[#D8CCBD]"><OwnerAnnouncement sector="furniture" locale={locale} />
    <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-[88px] flex items-center justify-between gap-3">
-    <Link href={oakPath(locale)} className="min-w-0 flex gap-3 items-center" aria-label={ar?'الرئيسية':'Oakline home'}>
+    <Link href={oakPath(locale)} className="min-w-0 flex gap-3 items-center" aria-label={ar?'الرئيسية':'Oakline home'}><OwnerBrand sector="furniture" locale={locale}>
      <span className="min-w-11 min-h-11 w-11 h-11 rounded-full border-2 border-[#685139] grid place-items-center"><Armchair size={25} strokeWidth={1.3}/></span>
      <span className="flex flex-col min-w-0"><strong className="oakline-display text-[25px] sm:text-[32px] leading-none tracking-tight font-medium whitespace-nowrap">OAKLINE<span className="text-[#AD8352]">.</span></strong><span className="text-[9px] sm:text-[10px] tracking-[.16em] sm:tracking-[.28em] text-[#6B5947] font-semibold mt-1">LIVING / BY DESIGN</span></span>
-    </Link>
+    </OwnerBrand></Link>
     <nav aria-label={ar?'القائمة الرئيسية':'Main navigation'} className="hidden xl:flex items-center gap-6 text-xs font-bold text-[#584737]">{nav.map(n=><Link key={n.href} href={n.href} className="hover:text-[#7E5322]">{n.label}</Link>)}</nav>
     <div className="flex shrink-0 gap-2 items-center"><Link aria-label={ar?'طلب تسعير أثاث':'Furniture quote basket'} href={oakPath(locale,'quote')} className="min-w-11 min-h-11 px-3 sm:px-6 py-3 bg-[#392C24] text-[#F8F2E9] rounded-full inline-flex items-center justify-center gap-2 text-xs font-extrabold">
       <Leaf size={18}/><span className="hidden sm:inline">{ar?'ابدأ طلب تسعير':'PREPARE A QUOTE'}</span>
@@ -48,7 +50,12 @@ export default async function OaklineLayout(props:{children:React.ReactNode;para
     <div><h2 className="text-[#E7C299] font-black text-xs tracking-widest">{ar?'موقع لمعرضك الحقيقي':'YOUR REAL FURNITURE BRAND'}</h2><p className="text-sm mt-7 leading-9 text-[#E5D6C6]">{ar?'مافكس تقدر تنفذ موقع بخاماتك الحقيقية وأبعادك المعتمدة وسلة عروض أسعار متصلة بلوحة إدارة.':'Mavvix can adapt this site with your real materials, verified dimensions, customer consent and quote-workflow administration.'}</p><a href={ar?'https://mavvix.com/ar/contact':'https://mavvix.com/en/contact'} rel="noopener noreferrer" target="_blank" className="mt-6 inline-flex gap-3 text-[#F3CFA1] text-sm font-bold">{ar?'اطلب تنفيذ الموقع':'Discuss your furniture website'}<ArrowUpRight size={18}/></a></div>
    </div>
    <div className="max-w-7xl mx-auto px-5 sm:px-8 mt-14 border-t border-[#6B5641] pt-7 text-xs text-[#E4D6C5] flex flex-wrap justify-between gap-4"><span>© Mavvix Software — Oakline Living concept</span><Link href={'/'+locale+'/showcase'}>{ar?'كل القطاعات':'Industry showcase'}</Link></div>
-  </footer>
+  <OwnerContact sector="furniture" locale={locale} /></footer>
   <ContactDock sector="furniture" locale={locale}/>
  </div>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("furniture", locale === "ar" ? "ar" : "en", {});
 }

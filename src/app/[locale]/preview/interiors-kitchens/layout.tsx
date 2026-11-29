@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
@@ -29,12 +31,12 @@ export default async function FormaLayout(props:{children:React.ReactNode;params
   <div className="bg-[#292722] text-[#FCF5EE] text-xs text-center py-2 px-5">
    {ar?'معرض تصاميم مافكس · نموذج موقع مطابخ مستقل':'Mavvix showcase · Independent kitchen website concept'}
   </div>
-  <header className="sticky top-0 z-40 bg-[#F5F0E8]/95 backdrop-blur-xl border-b border-[#C9BEB0]">
+  <header className="sticky top-0 z-40 bg-[#F5F0E8]/95 backdrop-blur-xl border-b border-[#C9BEB0]"><OwnerAnnouncement sector="interiors-kitchens" locale={locale} />
    <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-16 flex items-center justify-between gap-3">
-    <Link href={formaPath(locale)} aria-label={ar?'الرئيسية':'Homepage'} className="flex gap-2 sm:gap-3 items-center shrink-0">
+    <Link href={formaPath(locale)} aria-label={ar?'الرئيسية':'Homepage'} className="flex gap-2 sm:gap-3 items-center shrink-0"><OwnerBrand sector="interiors-kitchens" locale={locale}>
      <span className="h-9 w-9 sm:h-11 sm:w-11 border-2 border-[#292722] grid place-items-center"><Ruler size={22}/></span>
      <span className="flex flex-col"><strong className="forma-display text-xl sm:text-3xl leading-none tracking-tight">FORMA<span className="text-[#843F2B]">/</span></strong><small className="text-[9px] tracking-[.14em] uppercase font-bold text-[#292722]">INTERIOR ATELIER</small></span>
-    </Link>
+    </OwnerBrand></Link>
     <nav className="hidden xl:flex items-center gap-6 text-xs text-[#5B4843] font-bold" aria-label={ar?'التنقل':'Main menu'}>
      {menu.map(m=><Link href={m.href} key={m.href} className="hover:text-[#843F2B] focus-visible:underline">{m.label}</Link>)}
     </nav>
@@ -56,7 +58,12 @@ export default async function FormaLayout(props:{children:React.ReactNode;params
     </div>
     <div className="flex flex-wrap gap-5 justify-between mt-7 text-xs text-[#CBBCAE]"><span>© Mavvix Software · Forma Atelier design concept</span><Link href={'/'+locale+'/showcase'}>{ar?'عرض جميع المجالات':'View all industries'}</Link></div>
    </div>
-  </footer>
+  <OwnerContact sector="interiors-kitchens" locale={locale} /></footer>
   <ContactDock sector="interiors-kitchens" locale={locale}/>
  </div>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("interiors-kitchens", locale === "ar" ? "ar" : "en", {});
 }

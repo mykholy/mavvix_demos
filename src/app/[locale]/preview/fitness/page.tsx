@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/i18n/config';
@@ -39,12 +40,12 @@ export async function generateMetadata(props: {
   const description = ar
     ? 'تجربة رقمية لجيم احترافي بعروض حصص قوة ولياقة ومرونة، دليل أول زيارة وطلب حصة تجريبية محفوظ برقم مرجعي غير مؤكد.'
     : 'A distinctive gym website concept with nine meaningful class profiles, bilingual schedules, a trial preference journey and honest pending-only receipt.';
-  return {
+  return withOwnerMetadata("fitness", locale === "ar" ? "ar" : "en", {
     title,
     description,
     openGraph: { title, description, type: 'website' },
     robots: { index: false, follow: false }
-  };
+  });
 }
 
 export default async function FitnessHome(props: { params: Promise<{ locale: Locale }> }) {

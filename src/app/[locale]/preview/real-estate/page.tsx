@@ -1,3 +1,4 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
 import { SectorPhoto } from '@/components/shared/SectorPhoto';
@@ -34,7 +35,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const ar = params.locale === 'ar';
   const title = ar ? "موقع عقارات احترافي | وحدات ومقارنات ومعاينات | مافكس" : "Real Estate Website | Property Listings & Viewings | Mavvix";
   const description = ar ? "استكشف تجربة موقع عقارات بها مجمعات سكنية وفلاتر وحدات ومقارنة مواصفات ونموذج طلب معاينة." : "Explore property listings, development dossiers, unit comparison, buyer FAQs and structured viewing enquiries.";
-  return { title, description, openGraph: {title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website'}, twitter: {card:'summary_large_image',title,description} };
+  return withOwnerMetadata("real-estate", params.locale === "ar" ? "ar" : "en", { title, description, openGraph: {title, description, locale: ar ? 'ar_EG' : 'en_US', type: 'website'}, twitter: {card:'summary_large_image',title,description} });
 }
 
 export default async function RealEstateHomePage(props: Props) {

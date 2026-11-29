@@ -1,3 +1,5 @@
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { notFound } from 'next/navigation';
 import { SectorUtilityBar } from '@/components/shared/SectorUtilityBar';
 import { MobileSectorNav } from '@/components/shared/MobileSectorNav';
@@ -28,10 +30,10 @@ export default async function DentalLayout(
     <div className="min-h-screen flex flex-col bg-[#F7FAF9] text-[#193A39] font-sans antialiased selection:bg-[#193A39] selection:text-white">
       <SectorUtilityBar sector="dental" locale={locale} />
       {/* Main Clinic Header */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/90 backdrop-blur-md border-b border-[#E0EBE7] shadow-sm">
+      <header className="sticky top-0 z-40 bg-[#FFFFFF]/90 backdrop-blur-md border-b border-[#E0EBE7] shadow-sm"><OwnerAnnouncement sector="dental" locale={locale} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-20 flex items-center justify-between gap-2">
           {/* Logo & Brand */}
-          <Link href={`/${locale}/preview/dental`} className="flex items-center gap-2 sm:gap-3 group min-w-0">
+          <Link href={`/${locale}/preview/dental`} className="flex items-center gap-2 sm:gap-3 group min-w-0"><OwnerBrand sector="dental" locale={locale}>
             <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-[#193A39] text-[#EDF5F2] flex items-center justify-center font-serif text-2xl font-bold tracking-tight shadow-sm group-hover:bg-[#2C5251] transition-colors">
               L
             </div>
@@ -46,7 +48,7 @@ export default async function DentalLayout(
                 {isAr ? 'رعاية سنية متقدمة بأسلوب هادئ ومطمئن' : 'Calm, patient-first specialized care'}
               </p>
             </div>
-          </Link>
+          </OwnerBrand></Link>
 
           {/* Navigation Links */}
           <nav className="hidden xl:flex items-center gap-6 text-sm font-medium text-[#2C5251]">
@@ -185,10 +187,15 @@ export default async function DentalLayout(
             </div>
           </div>
         </div>
-      </footer>
+      <OwnerContact sector="dental" locale={locale} /></footer>
       <div className="h-20 md:hidden" aria-hidden="true" />
       <ContactDock locale={locale} sector="dental" />
     </div>
   );
 }
 
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("dental", locale === "ar" ? "ar" : "en", {});
+}

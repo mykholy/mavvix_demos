@@ -1,3 +1,7 @@
+import { notFound } from 'next/navigation';
+import { withOwnerMetadata } from '@/lib/db/owner-presentation';
+import { readOwnerPresentation } from '@/lib/db/owner-presentation';
+import { OwnerBrand, OwnerAnnouncement, OwnerContact } from '@/components/shared/OwnerPresentation';
 import { SectorUtilityBar } from '@/components/shared/SectorUtilityBar';
 import { ContactDock } from '@/components/shared/ContactDock';
 import React from 'react';
@@ -12,13 +16,14 @@ export default async function AcademyLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  if (locale !== 'ar' && locale !== 'en') notFound();
   const isAr = locale === 'ar';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F7FF] text-[#192A48] font-sans antialiased selection:bg-[#B74132] selection:text-white">
       <SectorUtilityBar sector="academy" locale={locale as 'ar' | 'en'} />
       {/* Main Header */}
-      <AcademyHeader locale={locale as 'ar' | 'en'} />
+      <OwnerAnnouncement sector="academy" locale={locale} /><AcademyHeader locale={locale as 'ar' | 'en'} ownerBrand={readOwnerPresentation("academy") ? <OwnerBrand sector="academy" locale={locale} /> : undefined} />
 
       {/* Main Content Area */}
       <main className="flex-1">{children}</main>
@@ -155,10 +160,15 @@ export default async function AcademyLayout({
             </div>
           </div>
         </div>
-      </footer>
+      <OwnerContact sector="academy" locale={locale} /></footer>
       <div className="h-20 md:hidden" aria-hidden="true" />
       <ContactDock locale={locale as 'ar' | 'en'} sector="academy" />
     </div>
   );
 }
 
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return withOwnerMetadata("academy", locale === "ar" ? "ar" : "en", {});
+}
