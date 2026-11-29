@@ -1,0 +1,66 @@
+name: Black Friday 2026 isolated marketing capture
+on:
+  push:
+    branches: ['marketing/black-friday-2026-capture']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/black-friday-capture.yml', 'marketing/black-friday-capture.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: black-friday-capture-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    if: github.event_name != 'pull_request' || github.head_ref == 'marketing/black-friday-2026-capture'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SQLITE_DB_PATH: ./data/marketing-local.sqlite
+      MAVVIX_SANDBOX_DB_PATH: ./data/marketing-sandbox.sqlite
+      MAVVIX_SANDBOX_ORIGIN: http://127.0.0.1:31467
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:31467
+      DEMO_MODE: 'true'
+      DEMO_PERSISTENCE_ENABLED: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked app and isolated capture tooling
+        run: |
+          npm ci
+          npm install --prefix /tmp/mavvix-marketing --no-save --no-package-lock playwright@1.58.2
+          /tmp/mavvix-marketing/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+      - name: Seed local SQLite and build
+        run: |
+          export ADMIN_BOOTSTRAP_EMAIL="capture-operator@mavvix.invalid"
+          export ADMIN_BOOTSTRAP_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$ADMIN_BOOTSTRAP_PASSWORD"
+          npm run db:migrate
+          npm run db:seed
+          npm run build
+      - name: Run actual Chromium captures
+        run: |
+          npm run start -- -p 31467 -H 127.0.0.1 >/tmp/mavvix-marketing-app.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:31467/en/preview/construction >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:31467/en/preview/construction >/dev/null
+          node marketing/black-friday-capture.cjs
+      - name: Upload real capture package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mavvix-black-friday-2026-capture
+          path: marketing/black-friday-2026/
+          if-no-files-found: warn
+          retention-days: 14
