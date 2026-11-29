@@ -37,7 +37,59 @@ async function feature(p,sector,locale,home,listing){
 async function smooth(p,d=550,ms=2300){await p.evaluate(([d,ms])=>new Promise(resolve=>{const s=scrollY,t=performance.now();function f(n){const x=Math.min(1,(n-t)/ms);scrollTo(0,s+d*x*x*(3-2*x));if(x<1)requestAnimationFrame(f);else resolve();}requestAnimationFrame(f);}),[d,ms]);}
 async function cmsOpen(p,locale){await go(p,'/'+locale+'/studio/interiors-kitchens');const opening=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/sandbox/interiors-kitchens'&&r.request().method()==='POST');await p.getByRole('button',{name:locale==='ar'?'فتح مساحة العمل':'Open workspace',exact:true}).click();const opened=await opening;if(!opened.ok())throw Error('CMS open HTTP '+opened.status());const mark=p.locator('section').filter({has:p.getByRole('heading',{name:locale==='ar'?'محتوى الصفحة':'Page content',exact:true})}).locator('input[lang='+locale+']').first();await mark.waitFor({state:'visible'});return mark;}
 async function cmsSave(p,mark,locale){await mark.fill(locale==='ar'?'تصميم مطبخ حسب احتياجاتك — عرض تجريبي':'Made-to-measure kitchen design — demo');const saving=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/sandbox/interiors-kitchens'&&r.request().method()==='POST');await p.getByRole('button',{name:locale==='ar'?'حفظ التعديلات':'Save changes',exact:true}).first().click();const saved=await saving;if(!saved.ok())throw Error('CMS save HTTP '+saved.status());await p.getByRole('status').filter({hasText:locale==='ar'?'تم حفظ التعديلات.':'Your changes were saved.'}).waitFor({timeout:10000});}
-async function clip(browser,sector,locale,device,route,prepare,action,tag){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mavvix-video-'));const c=await context(browser,device,tmp),p=await c.newPage();try{await go(p,route);const prepared=prepare?await prepare(p):null;await settle(p);const issues=await qa(p,locale),start=Date.now();await p.waitForTimeout(1300);await action(p,prepared);issues.push(...await qa(p,locale));await p.waitForTimeout(Math.max(900,4600-(Date.now()-start)));const elapsed=(Date.now()-start)/1000;if(elapsed>5.0)issues.push('Interaction exceeded clean clip window');const v=p.video();await c.close();const native=await v.path(),file=path.join(out,'recordings',device,tag+'-'+locale+'-'+device+'.mp4');const dur=Number(cp.execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',native],{encoding:'utf8'}));cp.execFileSync('ffmpeg',['-v','error','-y','-ss',String(Math.max(0,dur-Math.min(elapsed,4.9))),'-i',native,'-t','4.9','-vf','fps=30','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',file]);const info=JSON.parse(cp.execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_streams','-show_format','-of','json',file]));const s=info.streams[0],duration=Number(info.format.duration);if(duration<3||duration>5.05)issues.push('Duration outside target');add(file,sector,locale,route,[s.width,s.height],issues,'recording',{duration_seconds:duration,encoded_fps:s.r_frame_rate,note:'Playwright native capture converted to 30 fps; native fps not guaranteed. Target 1.3s pre-action and at least 0.9s post-action; individual motion review required.'});}finally{await c.close().catch(()=>{});fs.rmSync(tmp,{recursive:true,force:true});}}
+async function clip(browser,sector,locale,device,route,prepare,action,tag){
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mavvix-video-'));
+ const c=await context(browser,device),p=await c.newPage();
+ let session,recording=false,firstTimer;
+ try{
+  await go(p,route);const prepared=prepare?await prepare(p):null;await settle(p);
+  const issues=await qa(p,locale),{width,height}=devices[device];
+  const frames=[];let started=null,resolveFirst;
+  const first=new Promise(resolve=>{resolveFirst=resolve;});
+  session=await c.newCDPSession(p);await session.send('Page.enable');
+  session.on('Page.screencastFrame',event=>{
+   const now=performance.now();
+   if(started===null){started=now;resolveFirst();}
+   frames.push({ms:now-started,data:Buffer.from(event.data,'base64')});
+   session.send('Page.screencastFrameAck',{sessionId:event.sessionId}).catch(()=>{});
+  });
+  await session.send('Page.startScreencast',{format:'jpeg',quality:92,maxWidth:width,maxHeight:height,everyNthFrame:1});recording=true;
+  await Promise.race([first,new Promise((_,reject)=>{firstTimer=setTimeout(()=>reject(Error('No initial Chromium screencast frame')),5000);})]);clearTimeout(firstTimer);
+  await p.waitForTimeout(1250);
+  const actionStart=performance.now()-started;
+  await action(p,prepared);
+  const actionEnd=performance.now()-started;
+  issues.push(...await qa(p,locale));
+  const durationTarget=4700;
+  if(actionEnd>durationTarget-900)issues.push('Interaction exceeded visible post-action window');
+  await p.waitForTimeout(Math.max(0,durationTarget-(performance.now()-started)));
+  await session.send('Page.stopScreencast');recording=false;
+  const usable=frames.filter(frame=>frame.ms<=durationTarget);
+  if(!usable.length)throw Error('No live Chromium frames');
+  const before=usable.filter(frame=>frame.ms<actionStart).at(-1)||usable[0];
+  const after=usable.filter(frame=>frame.ms>=actionStart).at(-1);
+  if(!after||before.data.equals(after.data))issues.push('No distinct recorded post-action frame');
+  const fps=30,total=Math.round(durationTarget/1000*fps);
+  let index=0,lastIndex=-1,source='';
+  for(let i=0;i<total;i++){
+   const ms=i*1000/fps;while(index+1<usable.length&&usable[index+1].ms<=ms)index++;
+   if(index!==lastIndex){source=path.join(tmp,'source-'+index+'.jpg');fs.writeFileSync(source,usable[index].data);lastIndex=index;}
+   fs.linkSync(source,path.join(tmp,'frame-'+String(i).padStart(4,'0')+'.jpg'));
+  }
+  const file=path.join(out,'recordings',device,tag+'-'+locale+'-'+device+'.mp4');
+  cp.execFileSync('ffmpeg',['-v','error','-y','-framerate',String(fps),'-start_number','0','-i',path.join(tmp,'frame-%04d.jpg'),'-vf','scale='+width+':'+height+':flags=lanczos,setsar=1','-frames:v',String(total),'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',file]);
+  const info=JSON.parse(cp.execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_streams','-show_format','-of','json',file]));
+  const s=info.streams[0],duration=Number(info.format.duration);
+  if(duration<3||duration>5)issues.push('Duration outside target');
+  if(s.width!==width||s.height!==height)issues.push('Incorrect recording viewport dimensions');
+  add(file,sector,locale,route,[s.width,s.height],issues,'recording',{duration_seconds:duration,encoded_fps:s.r_frame_rate,capture_method:'Timestamped live Chromium CDP screencast frames; resampled to 30 fps without tail trimming',captured_frame_count:usable.length,pre_action_seconds:Math.round(actionStart)/1000,post_action_seconds:Math.max(0,Math.round(durationTarget-actionEnd)/1000),note:'Frame sampling rate varies with actual browser repaint; not a native 30 fps guarantee. Individual motion review required.'});
+ }finally{
+  clearTimeout(firstTimer);
+  if(recording&&session)await session.send('Page.stopScreencast').catch(()=>{});
+  if(session)await session.detach().catch(()=>{});
+  await c.close().catch(()=>{});fs.rmSync(tmp,{recursive:true,force:true});
+ }
+}
 async function prepareInteraction(p,sector,locale){
  let target;
  if(sector==='interiors-kitchens')target=p.locator('#layout-studio').getByRole('button',{name:locale==='ar'?'حرف U':'U-shaped',exact:true});
