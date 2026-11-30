@@ -4,14 +4,14 @@ Arabic entry point is `/ar/preview/brand-corner`. An English version is availabl
 
 The route is unlisted and uses noindex. The browser stores the simulated cart, coupon, catalogue edits and receipts locally. Checkout details are transient. The demo performs zero payment, shipping and messaging requests.
 
-The profile logo is copied unchanged from the official Facebook page's public Open Graph image. The source identified Fashion Brand Corner and its original gold and navy identity. Product posts could not be verified through the public source. Sample items, prices, coupon and shipping fees are illustrative throughout the demo. [Official Fashion Brand Corner page](https://www.facebook.com/people/Fashion-Brand-Corner/61571109695087/)
+The profile logo is copied unchanged from the official Facebook page's public Open Graph image. The source identified Fashion Brand Corner and its original gold and navy identity. The featured white winter cape is based on a published Brand Corner reel. The other three items are illustrative. All prices, variants, coupon and shipping fees are examples. [Official winter cape reel](https://www.facebook.com/reel/1932225421090297/)  [Official Fashion Brand Corner page](https://www.facebook.com/people/Fashion-Brand-Corner/61571109695087/)
 
 ## Image assets
 
 OpenAI ImageGen generated five original photographs. Their compressed WebP copies are in `public/assets/client-previews/brand-corner`.
 
-- `hero.webp` — Photoreal horizontal editorial still life of a mini bag, analog watch, lipstick and ivory blouse under warm daylight on travertine. Leave room around the products for mobile cropping. No branding or overlays.
-- `blouse.webp` — Ivory cotton button-front blouse on an antique gold hanger.
+- `winter-hero.webp` — Photoreal fashion editorial of an original model wearing the cape shown in the brand reel. Preserve the long white drape, plush collar and ivory front ribbon in warm limestone studio light. Use an original model, pose and set.
+- `winter-cape.webp` — Full-length studio product photo of the referenced cape on a headless linen dress form. Preserve the open front, plush collar, ribbon and long white drape.
 - `bag.webp` — Structured dark navy mini shoulder bag with gold hardware.
 - `watch.webp` — Rectangular ivory-dial watch with a slim gold-tone bracelet.
 - `lip.webp` — Rosewood lipstick in plain satin gold packaging with navy cap.

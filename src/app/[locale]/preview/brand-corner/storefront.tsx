@@ -93,6 +93,9 @@ function ProductDetail({ product, locale, link, add }: { product: Product; local
         <h1>{product.name[locale]}</h1>
         <p className="bc-price">{money(product.price, locale)}</p>
         <p className="bc-prose">{product.description[locale]}</p>
+        {product.source && <a className="bc-text-link" href={product.source} target="_blank" rel="noreferrer">
+          {ar ? 'شاهدي القطعة على صفحة البراند' : 'See the item on the official page'}
+        </a>}
         <fieldset className="bc-choices">
           <legend>{product.category === 'clothing' ? (ar ? 'اختاري المقاس' : 'Select a size') : (ar ? 'الاختيار' : 'Option')}</legend>
           {product.choices.map(option => <button className="bc-chip" type="button" key={option.id} aria-pressed={option.id === choice}
@@ -201,7 +204,7 @@ export function BrandCorner({ locale, screen, id, category, query }: {
           </div>
         </div>
         <div className="bc-hero-media">
-          <Image src={assets + '/hero.webp'} alt={ar ? 'حقيبة وساعة وقميص عاجي وروج على رخام فاتح' : 'Bag, watch, ivory shirt and lipstick on pale stone'} fill sizes="(max-width: 760px) 100vw, 54vw" priority />
+          <Image src={assets + '/winter-hero.webp'} alt={ar ? 'إطلالة بكاب شتوي أبيض في استوديو بإضاءة دافئة' : 'A white winter cape styled in a warmly lit studio'} fill sizes="(max-width: 760px) 100vw, 54vw" priority />
         </div>
       </section>
       <section className="bc-shell bc-space" id="collections">

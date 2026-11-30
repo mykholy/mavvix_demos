@@ -32,12 +32,12 @@ try {
   await page.locator('.bc-filters').getByRole('link', { name: 'الملابس', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'الملابس', exact: true }).waitFor();
   assert.equal(await page.locator('.bc-product').count(), 1);
-  await page.getByRole('textbox', { name: 'ابحثي عن منتج' }).fill('عاجي');
+  await page.getByRole('textbox', { name: 'ابحثي عن منتج' }).fill('كاب');
   await page.getByRole('button', { name: 'بحث', exact: true }).click();
   await page.waitForURL(/q=/);
   assert.equal(await page.locator('.bc-product').count(), 1);
   await page.locator('.bc-product h3 a').click();
-  await page.getByRole('heading', { level: 1, name: 'قميص عاجي' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'كاب فرو شتوي أبيض' }).waitFor();
   const add = page.getByRole('button', { name: 'إضافة للسلة' });
   assert.equal(await add.isDisabled(), true);
   await page.getByRole('button', { name: 'M', exact: true }).click();
@@ -77,10 +77,10 @@ try {
   await page.getByRole('link', { name: 'جرّب لوحة المتجر' }).click();
   await page.getByRole('heading', { name: 'تجربة إدارة المتجر' }).waitFor();
   await page.getByText(receipt).waitFor();
-  const row = page.locator('.bc-owner-row').filter({ hasText: 'قميص عاجي' });
+  const row = page.locator('.bc-owner-row').filter({ hasText: 'كاب فرو شتوي أبيض' });
   await row.getByLabel('السعر').fill('777');
   await row.getByRole('button', { name: 'حفظ' }).click();
-  await page.goto(root + '/product/ivory-blouse');
+  await page.goto(root + '/product/white-winter-cape');
   assert.match(await page.locator('.bc-detail .bc-price').textContent(), /٧٧٧/);
   await page.goto(root + '/owner');
   await row.getByLabel('ظاهر').uncheck();

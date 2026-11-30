@@ -10,6 +10,7 @@ export type Product = {
   image: string;
   price: number;
   choices: Choice[];
+  source?: string;
 };
 
 export const assets = '/assets/client-previews/brand-corner';
@@ -23,9 +24,10 @@ export const categories = [
 
 export const products: Product[] = [
   {
-    id: 'ivory-blouse', category: 'clothing', image: 'blouse.webp', price: 895,
-    name: { ar: 'قميص عاجي', en: 'Ivory button-up' },
-    description: { ar: 'قميص بقصّة مريحة وأزرار أمامية، سهل التنسيق مع البنطلون أو التنورة.', en: 'A relaxed button-front shirt that pairs with tailored trousers or an everyday skirt.' },
+    id: 'white-winter-cape', category: 'clothing', image: 'winter-cape.webp', price: 895,
+    name: { ar: 'كاب فرو شتوي أبيض', en: 'White winter cape' },
+    description: { ar: 'كاب أبيض طويل بياقة فرو وربطة أمامية، مستوحى من التشكيلة الشتوية المعروضة على صفحة البراند.', en: 'A floor-length white cape with a plush collar and front ribbon, inspired by the winter item shown on the brand’s page.' },
+    source: 'https://www.facebook.com/reel/1932225421090297/',
     choices: ['S', 'M', 'L', 'XL'].map(size => ({ id: size, name: { ar: size, en: size } })),
   },
   {
