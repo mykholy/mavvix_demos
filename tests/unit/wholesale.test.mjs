@@ -32,7 +32,7 @@ test('TradeBridge catalogue, carton units and strict dual-flow contracts', () =>
   assert.match(api, /discriminatedUnion/);
   assert.match(api, /DUPLICATE_LINES/);
   assert.match(api, /TOTAL_CARTONS_EXCEEDED/);
-  assert.match(api, /line\.cartons\*item\.unitsPerCarton/);
+  assert.match(api, /readTradeCatalogue/);
   assert.match(api, /REQUEST_TYPE_CONFLICT/);
   assert.match(api, /pending_operator_confirmation/);
   assert.match(api, /Cache-Control/);

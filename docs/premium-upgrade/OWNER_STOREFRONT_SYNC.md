@@ -5,3 +5,7 @@ The native layout for each of the 30 industries reads saved owner overrides for 
 Owner saves invalidate both language layouts across the selected site's routes. The same invalidation applies after successful catalog item writes. The public contact area uses configured contact details and the existing Mavvix sales dock remains a separate channel.
 
 Custom pages retain their publication workflow and page-specific SEO. Native homepage sections and industry catalogs that currently read authored files still need individual data adapters. Role permissions, lead data and operational settings are administrative data.
+
+## Wholesale catalogue
+
+The wholesale catalogue, category counts, item details and RFQ choices read active records from the same SQLite catalogue as the owner dashboard. Saving the two descriptions and visibility takes effect on both language sites. Hidden items cannot be added to a new quote request. The RFQ keeps carton totals when an item has no package size and reports its unit count as pending supplier confirmation.
