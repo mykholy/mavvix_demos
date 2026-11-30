@@ -11,8 +11,14 @@ export function getDb(): DatabaseSync {
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
     }
-    dbInstance = new DatabaseSync(dbPath);
-    dbInstance.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+    const connection = new DatabaseSync(dbPath);
+    try {
+      connection.exec('PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
+      dbInstance = connection;
+    } catch (error) {
+      connection.close();
+      throw error;
+    }
   }
   return dbInstance;
 }

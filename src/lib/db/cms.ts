@@ -975,7 +975,7 @@ export function createDomainItem(siteSlug: string, data: {
     .toLowerCase()
     .replace(/[^a-z0-9_-]/g, '-')
     .replace(/^-+|-+$/g, '');
-  const cleanSlug = siteSlug === 'wholesale'
+  const cleanSlug = (siteSlug === 'wholesale' || siteSlug === 'auto-service')
     ? (normalizedTitle.length >= 3 ? normalizedTitle.slice(0, 80).replace(/-+$/g, '') : `item-${Date.now().toString(36)}`)
     : normalizedTitle || `item-${Date.now().toString(36)}`;
   const itemId = `${siteSlug}-${cleanSlug}-${Date.now().toString(36).slice(-4)}`;

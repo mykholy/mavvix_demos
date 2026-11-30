@@ -7,14 +7,16 @@ import { CheckCircle2, ArrowUpRight, AlertTriangle } from 'lucide-react';
 
 export function AutoBookingForm({
   locale,
-  initialService = ''
+  initialService,
+  services
 }: {
   locale: Locale;
   initialService?: string;
+  services: { slug: string; title: Record<Locale, string> }[];
 }) {
   const ar = locale === 'ar';
   const [serviceSlug, setServiceSlug] = useState(
-    initialService || AUTO_SERVICE.services[0].slug
+    initialService ?? services[0]?.slug ?? ''
   );
   const [make, setMake] = useState('Toyota');
   const [model, setModel] = useState('');
@@ -173,7 +175,7 @@ export function AutoBookingForm({
             value={serviceSlug}
             onChange={(e) => setServiceSlug(e.target.value)}
           >
-            {AUTO_SERVICE.services.map((s) => (
+            {services.map((s) => (
               <option value={s.slug} key={s.slug}>
                 {s.title[locale]}
               </option>

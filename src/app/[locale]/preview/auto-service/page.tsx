@@ -26,6 +26,7 @@ import {
   Cpu
 } from 'lucide-react';
 import { AUTO_SERVICE, autoPath, localized, AUTO_HERO_LOCAL } from '@/lib/verticals/auto-service/data';
+import { readAutoServices } from '@/lib/verticals/auto-service/server-services';
 import type { Locale } from '@/lib/i18n/config';
 import { AutoServiceDiagnosticCalibrator } from './AutoServiceDiagnosticCalibrator';
 import { AutoServiceWorkshopStandards } from './AutoServiceWorkshopStandards';
@@ -58,7 +59,7 @@ export default async function AutoServiceHome(props: {
 
   const ar = locale === 'ar';
   const Arrow = ar ? ArrowLeft : ArrowRight;
-  const services = AUTO_SERVICE.services;
+  const services = readAutoServices();
   const faq = AUTO_SERVICE.faq;
   const articles = AUTO_SERVICE.articles;
 

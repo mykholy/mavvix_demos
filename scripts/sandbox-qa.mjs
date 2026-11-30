@@ -348,7 +348,7 @@ try {
   await catalogItem.getByRole('button', { name: 'تعديل', exact: true }).click();
   const form = cabinet.getByRole('dialog');
   await form.getByLabel('الوصف بالإنجليزية').fill('English description from the dashboard');
-  await form.getByLabel('إظهار في الكتالوج وطلبات العروض').uncheck();
+  await form.getByLabel('إظهار في الكتالوج ونموذج الطلب').uncheck();
   const hiddenResponse = cabinet.waitForResponse(res => new URL(res.url()).pathname === inventory && res.request().method() === 'POST');
   await form.getByRole('button', { name: 'حفظ العنصر', exact: true }).click();
   assert.equal((await hiddenResponse).status(), 200);
@@ -360,7 +360,7 @@ try {
   assert.equal((await rejected.json()).code, 'UNKNOWN_ITEM');
   await catalogItem.getByRole('button', { name: 'تعديل', exact: true }).click();
   assert.equal(await form.getByLabel('الوصف بالإنجليزية').inputValue(), 'English description from the dashboard');
-  await form.getByLabel('إظهار في الكتالوج وطلبات العروض').check();
+  await form.getByLabel('إظهار في الكتالوج ونموذج الطلب').check();
   const publicResponse = cabinet.waitForResponse(res => new URL(res.url()).pathname === inventory && res.request().method() === 'POST');
   await form.getByRole('button', { name: 'حفظ العنصر', exact: true }).click();
   assert.equal((await publicResponse).status(), 200);
@@ -370,6 +370,48 @@ try {
   assert.equal((await request(first, inventory, { method: 'POST', data: { action: 'delete', itemId: savedInventoryItem.id } })).status(), 200);
   assert.equal((await second.request.get(itemPath)).status(), 404);
   tag('Wholesale inventory changes reach both languages, item details and RFQ eligibility');
+
+  const autoEndpoint = '/api/admin/sites/auto-service/items';
+  const autoPath = '/en/preview/auto-service';
+  assert.equal((await second.request.get(autoPath)).status(), 200);
+  const createdService = await request(first, autoEndpoint, { method: 'POST', data: {
+    action: 'create', itemData: { titleAr: 'فحص تجريبي', titleEn: 'QA workshop service ' + randomUUID(),
+      summaryAr: 'وصف فحص الورشة', summaryEn: 'Workshop service details', category: 'inspection', available: 1 },
+  }});
+  assert.equal(createdService.status(), 200, await createdService.text());
+  const { item: service } = await createdService.json();
+  const servicePath = autoPath + '/services/' + service.slug;
+  const autoEnglish = await second.request.get(servicePath);
+  assert.equal(autoEnglish.status(), 200);
+  assert.match(await autoEnglish.text(), /Workshop service details/);
+  assert.match(await (await second.request.get(autoPath)).text(), /QA workshop service/);
+  const autoArabic = await second.request.get('/ar' + servicePath.slice(3));
+  assert.equal(autoArabic.status(), 200);
+  assert.match(await autoArabic.text(), /وصف فحص الورشة/);
+  const servicePage = await second.newPage();
+  await servicePage.goto(autoPath + '/booking?service=' + service.slug);
+  assert.equal(await servicePage.getByRole('combobox', { name: 'Requested Service', exact: true }).inputValue(), service.slug);
+  const inspection = () => second.request.post('/api/portfolio/auto-service', { data: {
+    flowType: 'auto_service_request', clientRequestId: randomUUID(), guestName: 'Test Driver', guestPhone: '+201000000001',
+    make: 'Toyota', model: 'Corolla', year: 2022, serviceSlug: service.slug, category: 'inspection',
+    preferredWindow: 'flexible', region: 'Cairo', consent: true,
+  }});
+  const inspectionSaved = await inspection();
+  assert.equal(inspectionSaved.status(), 201, await inspectionSaved.text());
+  const hideService = await request(first, autoEndpoint, { method: 'POST', data: {
+    action: 'update', itemId: service.id, itemData: { available: 0 },
+  }});
+  assert.equal(hideService.status(), 200, await hideService.text());
+  assert.equal((await second.request.get(servicePath)).status(), 404);
+  assert.doesNotMatch(await (await second.request.get(autoPath + '/services')).text(), /QA workshop service/);
+  await servicePage.reload();
+  assert.equal(await servicePage.locator('option[value="' + service.slug + '"]').count(), 0);
+  const rejectedInspection = await inspection();
+  assert.equal(rejectedInspection.status(), 422);
+  assert.equal((await rejectedInspection.json()).code, 'UNKNOWN_SERVICE');
+  assert.equal((await request(first, autoEndpoint, { method: 'POST', data: { action: 'delete', itemId: service.id } })).status(), 200);
+  await servicePage.close();
+  tag('Owner workshop services propagate to listings, bilingual detail pages and booking eligibility');
 
   for (const sector of ['construction', 'wholesale']) {
     const homeEndpoint = '/api/admin/sites/' + sector + '/pages';
