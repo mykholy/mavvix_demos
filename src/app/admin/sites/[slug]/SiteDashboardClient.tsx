@@ -1,5 +1,6 @@
 'use client';
 
+import { summarizeOwnerRequests } from '@/lib/content/owner-request-summary.mjs';
 import { CmsPublishingControls } from './CmsPublishingControls';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -7,7 +8,6 @@ import {
   Layers,
   Inbox,
   Database,
-  ShieldCheck,
   Building2,
   Factory,
   Home,
@@ -301,21 +301,14 @@ export function SiteDashboardClient({
   const Icon = SECTOR_ICONS[site.slug] || Layers;
   const brandColor = SECTOR_COLORS[site.slug] || '#1667F5';
 
-  // Submissions calculation
-  const totalSubmissions = submissions.length;
-  const pendingSubmissions = submissions.filter(s => s.status === 'pending').length;
-  const reviewedSubmissions = submissions.filter(s => s.status === 'reviewed' || s.status === 'approved').length;
-  const reviewedRate = totalSubmissions > 0 ? Math.round((reviewedSubmissions / totalSubmissions) * 100) : 100;
-
-  // Approximate pipeline value (EGP)
-  let estimatedValue = 0;
-  submissions.forEach(s => {
-    const p = s.payload || {};
-    if (p.total_egp) estimatedValue += Number(p.total_egp);
-    else if (p.estimated_budget_egp) estimatedValue += Number(p.estimated_budget_egp);
-    else if (p.grand_total_cents) estimatedValue += Number(p.grand_total_cents) / 100;
-    else estimatedValue += 3500;
+  const requests = summarizeOwnerRequests(submissions);
+  const moneyFormat = new Intl.NumberFormat(isAr ? 'ar-EG' : 'en-EG', {
+    style: 'currency',
+    currency: 'EGP',
+    maximumFractionDigits: 2,
   });
+  const lowValue = moneyFormat.format(requests.lowCents / 100);
+  const highValue = moneyFormat.format(requests.highCents / 100);
 
   const filteredSubmissions = statusFilter === 'all'
     ? submissions
@@ -828,23 +821,27 @@ export function SiteDashboardClient({
                 <span>{isAr ? 'إجمالي الطلبات والاستمارات' : 'Total Submissions'}</span>
                 <Inbox className="w-4 h-4 text-cyan-400" />
               </div>
-              <p className="mt-3 text-3xl font-extrabold text-white">{totalSubmissions}</p>
+              <p className="mt-3 text-3xl font-extrabold text-white">{requests.total}</p>
               <p className="mt-1 text-[11px] text-cyan-400 font-medium">
-                {isAr ? `${pendingSubmissions} بانتظار المراجعة` : `${pendingSubmissions} awaiting review`}
+                {isAr ? `${requests.pending} بانتظار المراجعة` : `${requests.pending} awaiting review`}
               </p>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-                <span>{isAr ? 'القيمة التقديرية للطلبات' : 'Pipeline Estimated Value'}</span>
+                <span>{isAr ? 'القيم المسجلة للطلبات' : 'Recorded Request Estimates'}</span>
                 <DollarSign className="w-4 h-4 text-emerald-400" />
               </div>
-              <p className="mt-3 text-3xl font-extrabold text-white">
-                {estimatedValue.toLocaleString()} <span className="text-xs text-slate-400 font-normal">EGP</span>
+              <p className="mt-3 break-words text-xl font-extrabold text-white" data-owner-request-value>
+                {requests.priced === 0
+                  ? (isAr ? 'لا توجد قيم مسجلة' : 'No recorded estimates')
+                  : requests.lowCents === requests.highCents
+                    ? lowValue
+                    : (isAr ? `من ${lowValue} إلى ${highValue}` : `${lowValue} to ${highValue}`)}
               </p>
-              <p className="mt-1 text-[11px] text-emerald-400 font-medium">
-                {isAr ? 'محسوبة بناءً على عروض الأسعار المسجلة' : 'Calculated from simulated quotes'}
-              </p>
+              {requests.priced > 0 && <p className="mt-1 text-[11px] font-medium text-emerald-400">
+                {isAr ? `تقديرات توضيحية من ${requests.priced} طلب` : `Illustrative amounts from ${requests.priced} requests`}
+              </p>}
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden">
@@ -860,7 +857,7 @@ export function SiteDashboardClient({
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-                <span>{isAr ? 'الصفحات والسكاشن النشطة' : 'Active Pages & Sections'}</span>
+                <span>{isAr ? 'الصفحات وأقسام الرئيسية' : 'Pages and Homepage Sections'}</span>
                 <Layout className="w-4 h-4 text-indigo-400" />
               </div>
               <p className="mt-3 text-3xl font-extrabold text-white">
@@ -875,17 +872,13 @@ export function SiteDashboardClient({
           {/* Quick Overview Summary Banner */}
           <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-300 text-xs font-semibold border border-blue-500/20">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                <span>{isAr ? 'منشئ السكاشن والمحتوى مفعل' : 'Visual Page Builder Ready'}</span>
-              </div>
               <h2 className="text-xl font-bold text-white">
-                {isAr ? 'تحكم كامل بالمحتوى، السكاشن، والصفحات المخصصة' : 'Complete Content & Layout Customization'}
+                {isAr ? 'تحرير محتوى الموقع' : 'Edit Site Content'}
               </h2>
               <p className="text-slate-400 text-xs max-w-2xl leading-relaxed">
                 {isAr
-                  ? 'يمكنك الآن إعادة ترتيب السكاشن، إضافة سكشن جديد من مكتبة النماذج الجاهزة، إنشاء صفحات إضافية باللغتين العربية والإنجليزية، وتعديل أسعار وبيانات المنتجات فورياً مع حفظها محلياً في SQLite.'
-                  : 'Reorder sections, add presets from the component library, build custom bilingual landing pages, and edit inventory with instant SQLite persistence.'}
+                  ? 'عدّل أقسام الرئيسية والصفحات المخصصة بالعربية والإنجليزية. عاين التغييرات قبل نشرها.'
+                  : 'Edit homepage sections and custom pages in Arabic and English. Preview changes before you publish.'}
               </p>
             </div>
 

@@ -343,6 +343,7 @@ try {
   const cabinet = await first.newPage();
   const catalogItem = cabinet.locator('[data-owner-catalogue-item="' + savedInventoryItem.slug + '"]');
   await cabinet.goto('/admin/sites/wholesale');
+  assert.equal(await cabinet.locator('[data-owner-request-value]').textContent(), 'لا توجد قيم مسجلة');
   await cabinet.getByRole('button', { name: /الكتالوج والمنتجات/ }).click();
   await catalogItem.getByRole('button', { name: 'تعديل', exact: true }).click();
   const form = cabinet.getByRole('dialog');
