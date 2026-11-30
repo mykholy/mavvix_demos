@@ -1,0 +1,38 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import type { Locale } from '@/lib/i18n/config';
+import { BrandCorner } from '../storefront';
+import { assets, products } from '../catalogue';
+import '../storefront.css';
+
+const pages = new Set(['shop', 'cart', 'checkout', 'order', 'about', 'help', 'owner']);
+
+type Input = {
+  params: Promise<{ locale: string; step?: string[] }>;
+  searchParams: Promise<{ category?: string; q?: string }>;
+};
+
+export async function generateMetadata({ params }: Input): Promise<Metadata> {
+  const { step, locale } = await params;
+  const ar = locale === 'ar';
+  const product = step?.[0] === 'product' && products.find(item => item.id === step[1]);
+  const title = (product ? product.name[ar ? 'ar' : 'en'] + ' | ' : '') + 'Fashion Brand Corner';
+  return {
+    title,
+    description: ar ? 'معاينة متجر Fashion Brand Corner من Mavvix.' : 'A Fashion Brand Corner store preview by Mavvix.',
+    robots: { index: false, follow: false },
+    icons: { icon: assets + '/logo.jpg' },
+  };
+}
+
+export default async function Preview({ params, searchParams }: Input) {
+  const { locale, step = [] } = await params;
+  if (locale !== 'ar' && locale !== 'en') notFound();
+  const [screen = 'home', id] = step;
+  if (screen === 'product' ? step.length !== 2 || !products.some(item => item.id === id)
+    : screen === 'order' ? step.length !== 2 || !/^BC-[A-Z0-9]{8}$/.test(id)
+    : screen === 'home' ? step.length > 0 : step.length !== 1 || !pages.has(screen)) notFound();
+
+  const query = screen === 'shop' ? await searchParams : {};
+  return <BrandCorner locale={locale as Locale} screen={screen} id={id} category={query.category} query={query.q} />;
+}
