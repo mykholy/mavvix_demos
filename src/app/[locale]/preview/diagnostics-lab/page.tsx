@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -41,8 +42,7 @@ export default async function ClearHome({
     { Icon: FileLock2, a: 'خصوصية التقارير', e: 'Report access', to: 'results' }
   ];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: Hero Section */}
       <section
         data-sector-specific="diagnostic-access-hero"
@@ -409,5 +409,6 @@ export default async function ClearHome({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="diagnostics-lab" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

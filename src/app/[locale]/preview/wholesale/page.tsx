@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -34,8 +35,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     'inline-flex gap-3 items-center bg-[#B9442E] hover:bg-[#9B3320] text-white px-6 py-4 text-sm font-bold rounded-sm transition-colors';
   const m = d.media[0];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: Hero section with verified high-res editorial distribution center */}
       <section data-sector-specific="wholesale-hero" className="bg-[#213044] text-white">
         <div className={wrap + ' grid gap-9 lg:grid-cols-[.85fr_1.15fr] py-14 lg:py-24 items-center'}>
@@ -410,5 +410,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="wholesale" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

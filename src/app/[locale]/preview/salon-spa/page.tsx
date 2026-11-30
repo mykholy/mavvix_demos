@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -82,8 +83,7 @@ export default async function VeloraHome(props: { params: Promise<{ locale: Loca
     }
   ];
 
-  return (
-    <div className="bg-[#FCF9F6] text-[#4B2834]">
+  return (<><div className="bg-[#FCF9F6] text-[#4B2834]">
       {/* 01. Asymmetric editorial art direction: independent from other Mavvix sectors. */}
       <section data-sector-specific="velora-editorial-hero" className="bg-[#FBF8F4] relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-12 sm:pt-20 pb-20 lg:pb-28 grid lg:grid-cols-[1.07fr_.93fr] gap-12 lg:gap-16 items-center">
@@ -630,5 +630,6 @@ export default async function VeloraHome(props: { params: Promise<{ locale: Loca
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="salon-spa" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

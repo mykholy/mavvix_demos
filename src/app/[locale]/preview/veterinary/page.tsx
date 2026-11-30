@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
 import { PAWWELL, PAW_HERO_IMAGE, PAW_HERO_IMAGE_SOURCE, pawPath, pawText } from '@/lib/verticals/veterinary/data';
@@ -19,8 +20,7 @@ export default async function PawWellHome(props: { params: Promise<{ locale: Loc
     [ar ? 'تفضيل الموعد' : 'Your preference', ar ? 'يتم حفظ الاستفسار فقط، والتأكيد مسؤولية عيادة حقيقية.' : 'Only a request preference is saved; a genuine clinic must confirm a slot.'],
   ];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: Asymmetrical soft-corner hero and editorial real dog image */}
       <section data-sector-specific="pet-first-hero" className="bg-[#F9F6EE] relative overflow-hidden">
         <div className="pointer-events-none absolute -end-16 top-[-140px] w-[500px] h-[500px] rounded-full bg-[#E9EEE3]" aria-hidden="true" />
@@ -341,5 +341,6 @@ export default async function PawWellHome(props: { params: Promise<{ locale: Loc
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="veterinary" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

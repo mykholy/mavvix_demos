@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -104,8 +105,7 @@ export default async function ArenaHome(props: {
     }
   ];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: Night floodlights hero / editorial scoreboard */}
       <section
         data-sector-specific="floodlit-stadium-hero"
@@ -623,5 +623,6 @@ export default async function ArenaHome(props: {
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="sports-venues" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

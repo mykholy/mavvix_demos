@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -36,8 +37,7 @@ export default async function NomadHome({
   const heading = 'mt-5 font-serif text-4xl font-medium leading-tight sm:text-6xl text-[#18352E]';
   const wrap = 'mx-auto max-w-7xl px-5 sm:px-8';
 
-  return (
-    <div>
+  return (<><div>
       {/* 01. Destination Editorial Hero */}
       <section data-sector-specific="destination-editorial-hero" className="relative overflow-hidden bg-[#F4EBDD]">
         <div className={wrap + ' grid gap-10 py-14 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:py-24'}>
@@ -345,5 +345,6 @@ export default async function NomadHome({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="travel-agency" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

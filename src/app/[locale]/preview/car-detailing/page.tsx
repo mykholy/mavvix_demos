@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
 import { GLOSSBAY,GLOSS_IMAGES,glossPath,glossText } from '@/lib/verticals/car-detailing/data';
@@ -28,7 +29,7 @@ export default async function GlossBayHome(props:{params: Promise<{locale:Locale
   [ar?'تحديد طريقة العمل':'Select the method',ar?'خطوات مناسبة للخامة وتعليمات المنتج الحقيقي.':'Technique and products should match the material.'],
   [ar?'تسليم موثق':'Document the finish',ar?'اعرف تفاصيل العناية اللاحقة والقيود الواقعية.':'Record actual work and aftercare limitations.'],
  ];
- return <div>
+ return (<><div>
   {/* 01: Chrome editorial hero, visually distinct from orange mechanic site */}
   <section data-sector-specific="gloss-hero" className="relative min-h-[670px] lg:min-h-[740px] overflow-hidden bg-[#08111F] text-white">
    <div className="absolute top-0 bottom-0 end-0 w-full lg:w-[66%]"><img src={hero} alt={ar?'صورة حقيقية مرخصة لسيارة خلال تفاصيل العناية الخارجية، ليست مشروع GlossBay':'Real licensed car detailing image, unrelated to actual GlossBay customer work'} className="h-full w-full object-cover object-center opacity-55 lg:opacity-75" loading="eager"/></div>
@@ -74,5 +75,7 @@ export default async function GlossBayHome(props:{params: Promise<{locale:Locale
   <section data-sector-specific="car-care-faq" className="bg-[#E0EDF4] py-20"><div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[.75fr_1.25fr] gap-12"><div><p className="font-mono text-[#09627E] text-xs font-black">10 / ANSWERS THAT MATTER</p><h2 className="gloss-display text-4xl sm:text-5xl font-black mt-5">{ar?'الأسئلة اللي تحمي قرارك':'Clarity at every step'}</h2></div><div className="space-y-3">{GLOSSBAY.faq.map((f,i)=><details key={i} className="border border-[#BFD7E1] bg-white px-6 py-5"><summary className="font-bold text-base cursor-pointer">{glossText(f.q,locale)}</summary><p className="text-sm text-[#314A5C] leading-8 mt-4">{glossText(f.a,locale)}</p></details>)}</div></div></section>
   {/* 12: Mavvix conversion */}
   <section data-sector-specific="mavvix-car-care-offer" className="bg-[#0D1626] text-white py-20"><div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1fr_auto] items-center gap-9"><div><p className="font-mono text-xs text-[#86E6FF] tracking-widest">MAVVIX / BUILD YOUR DETAILING SITE</p><h2 className="gloss-display text-4xl sm:text-5xl font-black mt-5 max-w-3xl">{ar?'مركزك يستحق موقع يعرض الفرق في خدماته':'Show why your real detailing business is different'}</h2><p className="text-[#BFD6E2] text-sm leading-9 mt-6 max-w-2xl">{ar?'فريق مافكس يقدر يبني لك موقعًا بمنتجاتك وخدماتك وأسعارك المعتمدة وصور شغلك الحقيقية وربط مواعيدك ونظام العملاء.':'Mavvix can build your real treatment catalogue, approved photos and pricing, operational calendars and lead management.'}</p></div><a href={ar?'https://mavvix.com/ar/contact':'https://mavvix.com/en/contact'} target="_blank" rel="noopener noreferrer" className="bg-[#4CCBF4] text-[#0D1626] px-8 py-5 rounded-full inline-flex gap-2 font-black text-sm items-center">{ar?'اطلب موقع لمركزك':'Commission your website'}<ArrowUpRight size={18}/></a></div></section>
- </div>;
+ </div>
+      <PublishedNativeHome sector="car-detailing" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

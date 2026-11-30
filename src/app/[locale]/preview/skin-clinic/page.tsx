@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -33,8 +34,7 @@ export default async function ElyraHome({
   const cta =
     'inline-flex items-center gap-3 bg-[#352B39] text-white px-6 py-4 text-sm font-bold hover:bg-[#754458] transition-colors';
 
-  return (
-    <div className="bg-[#F7F3EF] text-[#352B39] selection:bg-[#EEE3E7] selection:text-[#352B39]">
+  return (<><div className="bg-[#F7F3EF] text-[#352B39] selection:bg-[#EEE3E7] selection:text-[#352B39]">
       {/* 01. Editorial Hero */}
       <section data-sector-specific="clinical-editorial-hero" className="bg-[#F7F3EF]">
         <div className={wrap + ' grid gap-10 py-12 lg:py-20 lg:grid-cols-[.9fr_1.1fr] lg:items-center'}>
@@ -425,5 +425,6 @@ export default async function ElyraHome({
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="skin-clinic" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

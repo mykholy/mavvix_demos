@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-export function CmsPublishingControls({ endpoint, pageId, previewUrl, ar, busy, onStatus }: {
+export function CmsPublishingControls({ endpoint, pageId, previewUrl, ar, busy, onStatus, nativeHome }: {
   endpoint: string;
   pageId: string;
   previewUrl: string;
   ar: boolean;
   busy: boolean;
+  nativeHome?: boolean;
   onStatus: (status: 'published' | 'draft') => void;
 }) {
   const [pending, setPending] = useState(false);
@@ -26,10 +27,11 @@ export function CmsPublishingControls({ endpoint, pageId, previewUrl, ar, busy, 
         const result = await fetch(endpoint, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pageId, ...update }),
+          body: JSON.stringify({ pageId, ...(nativeHome && 'status' in update
+            ? { homePublication: update.status === 'published' ? 'publish' : 'unpublish' } : update) }),
         });
         if (!result.ok) throw new Error('Publication update failed');
-        onStatus('status' in update ? update.status : 'published');
+        if (!nativeHome) onStatus('status' in update ? update.status : 'published');
         setMessage(ar ? 'تم تحديث النشر.' : 'Publication updated.');
         if (!history) return;
       }
@@ -48,10 +50,10 @@ export function CmsPublishingControls({ endpoint, pageId, previewUrl, ar, busy, 
     <section className="space-y-3 border-t border-slate-700 pt-4 text-sm">
       <p className="text-slate-300">{ar ? 'احفظ تعديلات الأقسام قبل معاينة المسودة أو نشرها.' : 'Save section changes before previewing or publishing the draft.'}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Link href={previewUrl + '?preview=draft'} target="_blank" prefetch={false} className={button}>{ar ? 'معاينة المسودة' : 'Preview draft'}</Link>
+        <Link href={nativeHome ? previewUrl : previewUrl + '?preview=draft'} target="_blank" prefetch={false} className={button}>{ar ? 'معاينة المسودة' : 'Preview draft'}</Link>
         <button type="button" className={button} disabled={busy || pending} onClick={() => void run({ status: 'published' })}>{ar ? 'نشر المسودة المحفوظة' : 'Publish saved draft'}</button>
         <button type="button" className={button} disabled={busy || pending} onClick={() => void run({ status: 'draft' })}>{ar ? 'إلغاء النشر' : 'Unpublish'}</button>
-        <button type="button" className={button} disabled={busy || pending} onClick={() => void run()}>{ar ? 'سجل النشر' : 'Publication history'}</button>
+        {!nativeHome && <button type="button" className={button} disabled={busy || pending} onClick={() => void run()}>{ar ? 'سجل النشر' : 'Publication history'}</button>}
       </div>
       {history && (history.length ? (
         <ul className="space-y-1">

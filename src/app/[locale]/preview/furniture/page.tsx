@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -93,8 +94,7 @@ export default async function OaklineHome(props: { params: Promise<{ locale: Loc
     }
   ];
 
-  return (
-    <div className="space-y-20 sm:space-y-28">
+  return (<><div className="space-y-20 sm:space-y-28">
       {/* 01 Warm Interior Magazine Hero */}
       <section data-sector-specific="editorial-room-hero" className="bg-[#EDE5D7] border-b border-[#D8CCBD]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-20 grid lg:grid-cols-[.95fr_1.05fr] gap-10 lg:gap-16 items-center">
@@ -459,5 +459,6 @@ export default async function OaklineHome(props: { params: Promise<{ locale: Loc
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="furniture" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
@@ -57,8 +58,7 @@ export default async function IndustrialHomePage(props: Props) {
     count: `${catalog.filter(product => product.item_type === category.id).length} SKUs`,
   }));
 
-  return (
-    <div className="space-y-16 pb-20">
+  return (<><div className="space-y-16 pb-20">
       {/* Hero Section */}
       <section className="bg-[#12243C] text-white pt-16 pb-20 border-b border-slate-800" style={getSectorHeroStyle('industrial')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -408,6 +408,7 @@ export default async function IndustrialHomePage(props: Props) {
       </section>
       <SectorDepth sector="industrial" locale={locale} />
     </div>
-  );
+      <PublishedNativeHome sector="industrial" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }
 

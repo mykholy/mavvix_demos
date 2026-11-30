@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import type { Metadata } from 'next';
 import { SectorDepth } from '@/components/shared/SectorDepth';
@@ -44,8 +45,7 @@ export default async function RestaurantHomePage(
     { slug: 'drinks', name: isAr ? 'مشروبات وعصائر' : 'Infusions & Drinks', count: dishes.filter(d => d.category === 'drinks').length, icon: '☕' },
   ];
 
-  return (
-    <div className="space-y-24">
+  return (<><div className="space-y-24">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF3E6] via-[#F4EADB] to-[#FAF3E6] py-16 md:py-24 border-b border-[#321F18]/10" style={getSectorHeroStyle('restaurant')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -485,6 +485,7 @@ export default async function RestaurantHomePage(
       </section>
       <SectorDepth sector="restaurant" locale={locale} />
     </div>
-  );
+      <PublishedNativeHome sector="restaurant" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }
 

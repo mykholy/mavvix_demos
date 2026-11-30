@@ -1109,12 +1109,15 @@ export function SiteDashboardClient({
             </div>
           )}
 
-          {selectedPage?.id.startsWith('custom-page-') && selectedPage.route_key.startsWith('/p/') && (
+          {selectedPage && (selectedPage.route_key === '/' || (selectedPage.id.startsWith('custom-page-') && selectedPage.route_key.startsWith('/p/'))) && (
             <CmsPublishingControls
               key={selectedPage.id}
               endpoint={'/api/admin/sites/' + site.slug + '/pages'}
               pageId={selectedPage.id}
-              previewUrl={'/' + lang + '/preview/' + site.slug + selectedPage.route_key}
+              nativeHome={selectedPage.route_key === '/'}
+              previewUrl={selectedPage.route_key === '/'
+                ? '/admin/sites/' + site.slug + '/home-preview?locale=' + lang
+                : '/' + lang + '/preview/' + site.slug + selectedPage.route_key}
               ar={isAr}
               busy={savingSections}
               onStatus={status => setPages(current => current.map(page => page.id === selectedPage.id ? { ...page, status } : page))}

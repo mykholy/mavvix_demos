@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -96,8 +97,7 @@ export default async function HomeCarePage(props: {
     }
   ];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: Distinct Home Service Editorial Hero */}
       <section
         data-sector-specific="home-hero"
@@ -653,5 +653,6 @@ export default async function HomeCarePage(props: {
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="home-maintenance" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

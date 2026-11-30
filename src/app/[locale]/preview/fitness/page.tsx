@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import { withOwnerMetadata } from '@/lib/db/owner-presentation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -87,8 +88,7 @@ export default async function FitnessHome(props: { params: Promise<{ locale: Loc
     ['SAT', ar ? 'الجمعة' : 'SAT', 'core-control']
   ];
 
-  return (
-    <div className="bg-[#141421] text-white">
+  return (<><div className="bg-[#141421] text-white">
       {/* 01 — typographic hero with architectural photo, not templated service cards */}
       <section data-sector-specific="pulse-kinetic-hero" className="bg-[#141421] text-[#F7F6FA] relative overflow-hidden">
         <div className="absolute lg:start-[43%] inset-0 opacity-40 lg:opacity-75">
@@ -595,5 +595,6 @@ export default async function FitnessHome(props: { params: Promise<{ locale: Loc
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="fitness" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

@@ -1,3 +1,4 @@
+import { PublishedNativeHome } from '@/components/cms/PublishedNativeHome';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
 import {
@@ -76,8 +77,7 @@ export default async function LexoraHome(props: { params: Promise<{ locale: Loca
       ['04', 'Seek confirmation', 'Only qualified counsel can confirm representation, scope or fees.']
     ];
 
-  return (
-    <div>
+  return (<><div>
       {/* 01: editorial hero with evidence-backed public domain books as unrelated illustration */}
       <section
         data-sector-specific="legal-editorial-opening"
@@ -492,5 +492,6 @@ export default async function LexoraHome(props: { params: Promise<{ locale: Loca
         </div>
       </section>
     </div>
-  );
+      <PublishedNativeHome sector="law-firm" locale={locale === "ar" ? "ar" : "en"} />
+    </>);
 }

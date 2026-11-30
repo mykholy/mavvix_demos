@@ -1,8 +1,9 @@
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken } from '@/lib/security/auth';
 import { getSiteBySlug } from '@/lib/db/repositories';
-import { getSitePages, createCustomPage, updateCustomPage, deleteCustomPage, siteOwnsCmsPage, getCmsPublicationHistory, restoreCmsPublication } from '@/lib/db/cms';
+import { getSitePages, createCustomPage, updateCustomPage, deleteCustomPage, siteOwnsCmsPage, getCmsPublicationHistory, restoreCmsPublication, writeNativeHomePublication } from '@/lib/db/cms';
 
 export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
   const token = req.cookies.get('mavvix_admin_session')?.value;
@@ -78,12 +79,24 @@ export async function PUT(
       return NextResponse.json({ error: 'Expected JSON' }, { status: 415 });
     }
     const body = await req.json();
-    const { pageId, restoreRevision, ...updates } = body;
+    const { pageId, restoreRevision, homePublication, ...updates } = body;
     if (!pageId) {
       return NextResponse.json({ error: 'Missing pageId' }, { status: 400 });
     }
     if (typeof pageId !== 'string' || !siteOwnsCmsPage((await params).slug, pageId)) {
       return NextResponse.json({ error: 'Page not found' }, { status: 404 });
+    }
+
+    if (homePublication !== undefined) {
+      if (homePublication !== 'publish' && homePublication !== 'unpublish') {
+        return NextResponse.json({ error: 'Invalid publication action' }, { status: 400 });
+      }
+      const { slug } = await params;
+      if (!writeNativeHomePublication(slug, pageId, homePublication === 'publish')) {
+        return NextResponse.json({ error: 'Homepage not found' }, { status: 404 });
+      }
+      for (const locale of ['ar', 'en']) revalidatePath('/' + locale + '/preview/' + slug);
+      return NextResponse.json({ success: true });
     }
 
     if (restoreRevision !== undefined) {
