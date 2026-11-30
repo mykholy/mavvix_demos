@@ -38,6 +38,7 @@ try {
   assert.equal(await page.locator('.bc-product').count(), 1);
   await page.locator('.bc-product h3 a').click();
   await page.getByRole('heading', { level: 1, name: 'كاب فرو شتوي أبيض' }).waitFor();
+  assert.equal(await page.getByRole('link', { name: 'شاهدي القطعة على صفحة البراند' }).getAttribute('href'), 'https://www.facebook.com/reel/1932225421090297/');
   const add = page.getByRole('button', { name: 'إضافة للسلة' });
   assert.equal(await add.isDisabled(), true);
   await page.getByRole('button', { name: 'M', exact: true }).click();
@@ -48,7 +49,8 @@ try {
   const coupon = page.getByLabel('كود خصم تجريبي');
   await coupon.fill('WRONG');
   await page.getByRole('button', { name: 'تطبيق' }).click();
-  await page.getByRole('alert').getByText(/DEMO10/).waitFor();
+  await page.locator('.bc-coupon [role=alert]').waitFor();
+  assert.match(await page.locator('.bc-coupon [role=alert]').textContent(), /DEMO10/);
   await coupon.fill('demo10');
   await page.getByRole('button', { name: 'تطبيق' }).click();
   await page.getByText('تم تطبيق خصم المعاينة.').waitFor();
@@ -81,7 +83,7 @@ try {
   await row.getByLabel('السعر').fill('777');
   await row.getByRole('button', { name: 'حفظ' }).click();
   await page.goto(root + '/product/white-winter-cape');
-  assert.match(await page.locator('.bc-detail .bc-price').textContent(), /٧٧٧/);
+  await page.locator('.bc-detail .bc-price').filter({ hasText: /٧٧٧/ }).waitFor();
   await page.goto(root + '/owner');
   await row.getByLabel('ظاهر').uncheck();
   await row.getByRole('button', { name: 'حفظ' }).click();
