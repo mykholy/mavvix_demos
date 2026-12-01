@@ -32,7 +32,7 @@ try {
   await page.getByRole('button', { name: 'التشكيلة 1', exact: true }).click();
   await page.getByRole('heading', { name: /كل تفصيلة/ }).waitFor();
   await page.locator('.bc-discovery-tabs').getByRole('button', { name: 'الساعات', exact: true }).click();
-  assert.equal(await page.locator('.bc-discovery .bc-product').count(), 7);
+  assert.equal(await page.locator('.bc-discovery .bc-product').count(), 2);
   await page.locator('.bc-budget-card').first().click();
   await page.waitForURL(/budget=under500/);
   assert.equal(await page.getByLabel('نطاق السعر').inputValue(), 'under500');
@@ -44,6 +44,11 @@ try {
   await page.getByRole('heading', { name: 'تسوّقي التشكيلة', exact: true }).waitFor();
   assert.equal(await page.locator('.bc-product').count(), 50);
   assert.equal(await page.locator('.bc-product[data-concept="true"]').count(), 34);
+  assert.equal(await page.locator('.bc-product[data-source="true"]').count(), 35);
+  await page.goto(root + '/product/avant-night-cream');
+  assert.match(await page.locator('.bc-source-note').textContent(), /2026-11-29/);
+  assert.equal(await page.locator('.bc-detail a[href^="https://wa.me/201505620304"]').count(), 1);
+  await page.goto(root + '/shop');
   await page.getByLabel('نوع العرض').selectOption('concept');
   assert.equal(await page.locator('.bc-product').count(), 34);
   await page.getByLabel('نوع العرض').selectOption('photo');
@@ -60,7 +65,7 @@ try {
   await page.goto(root + '/shop');
   await page.locator('.bc-filters').getByRole('link', { name: 'الملابس', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'الملابس', exact: true }).waitFor();
-  assert.equal(await page.locator('.bc-product').count(), 18);
+  assert.equal(await page.locator('.bc-product').count(), 20);
   await page.getByRole('textbox', { name: 'ابحثي عن منتج' }).fill('كاب');
   await page.getByRole('button', { name: 'بحث', exact: true }).click();
   await page.waitForURL(/q=/);
