@@ -67,7 +67,7 @@ try {
   await page.locator('.bc-detail-image img').evaluate(img=>img.decode());
   await page.screenshot({path:join(out,'product-ar-mobile.png'),fullPage:true});
   await page.goto(root + '/product/avant-night-cream');
-  assert.match(await page.locator('.bc-source-note').textContent(), /2026-11-29/);
+  assert.match(await page.locator('[data-publication-date]').textContent(), /2026-11-29/);
   assert.equal(await page.locator('.bc-detail a[href^="https://wa.me/201505620304"]').count(), 1);
   await page.goto(root + '/shop');
   await page.getByLabel('البراند', {exact:true}).selectOption('SHEIN');
