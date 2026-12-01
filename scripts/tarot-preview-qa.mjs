@@ -92,11 +92,14 @@ try{
  const saved=await post(context,'/api/tarot-preview',{action:'settings',revision:state.revision,settings:{...state.settings,announcement:{ar:'معاينة اختبار الصور',en:'Tarot media QA'}}});
  assert.equal(saved.status(),200,await saved.text());
  const current=(await saved.json()).state;
- const hidden=await post(context,'/api/tarot-preview',{action:'settings',revision:current.revision,settings:{...current.settings,homeBlocks:['featured','finder','social']}});
+ const hidden=await post(context,'/api/tarot-preview',{action:'settings',revision:current.revision,settings:{...current.settings,homeBlocks:['featured','finder','social'],featuredSkus:['TE-005','TE-016'],featuredTitle:{ar:'مختارات الاختبار',en:'Curated QA picks'},mobileDock:false}});
  assert.equal(hidden.status(),200);
  await page.goto(preview);assert.equal(await page.locator('#gift-edit').count(),0);
+ assert.equal(await page.locator('#featured-edit a[href*="/products/"]').count(),2);
+ await page.getByRole('heading',{name:'Curated QA picks'}).waitFor();
+ assert.equal(await page.locator('nav[aria-label="Mobile quick navigation"]').count(),0);
  const h=(await hidden.json()).state;
- assert.equal((await post(context,'/api/tarot-preview',{action:'settings',revision:h.revision,settings:{...h.settings,homeBlocks:['featured','finder','gifts','social']}})).status(),200);
+ assert.equal((await post(context,'/api/tarot-preview',{action:'settings',revision:h.revision,settings:{...h.settings,homeBlocks:['featured','finder','gifts','social'],featuredSkus:['TE-001','TE-002','TE-011','TE-021'],featuredTitle:{ar:'مختارات تستحق الاكتشاف',en:'Pieces worth discovering'},mobileDock:true}})).status(),200);
  pass('Atomic booking collision, idempotency, editable brand settings and homepage section visibility');
  assert.equal((await page.goto(studio)).status(),200);
  await page.getByRole('button',{name:'Media library',exact:true}).click();
@@ -133,7 +136,12 @@ try{
      const name=locale+'-'+route+'-'+width+'.png';
      await page.screenshot({path:join(output,name),animations:'disabled',fullPage:route==='studio'});
      screenshots.push(name);
-     if(route==='preview'){const full=locale+'-homepage-full-'+width+'.png';await page.screenshot({path:join(output,full),fullPage:true,animations:'disabled'});screenshots.push(full);}
+     if(route==='preview'){
+      await page.evaluate(async()=>{const images=Array.from(document.images);for(const img of images)img.loading='eager';await Promise.all(images.map(img=>img.decode()));await document.fonts.ready;});
+      assert.equal(await page.locator('img').evaluateAll(images=>images.filter(img=>!img.complete||img.naturalWidth===0).length),0);
+      if(width===390)assert.ok(await page.locator('nav[aria-label]').filter({has:page.getByRole('button',{name:locale==='ar'?'فتح حقيبة التسوق':'Open shopping bag'})}).isVisible());
+      const full=locale+'-homepage-full-'+width+'.png';await page.screenshot({path:join(output,full),fullPage:true,animations:'disabled'});screenshots.push(full);
+     }
     }
    }
   }
