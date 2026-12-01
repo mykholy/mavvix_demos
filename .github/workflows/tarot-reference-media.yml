@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   reference-media:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +33,7 @@ jobs:
 
   preview-acceptance:
     needs: reference-media
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       SQLITE_DB_PATH: ./data/tarot-qa-live.sqlite
