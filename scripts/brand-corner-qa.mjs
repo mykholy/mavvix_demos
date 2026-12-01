@@ -34,8 +34,15 @@ try {
   await page.screenshot({ path: join(out, 'home-ar-mobile.png'), fullPage: true });
   await page.getByRole('button', { name: 'التالي', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'لمسات صغيرة. حضور مختلف.' }).waitFor();
+  assert.match(await page.locator('.bc-hero-media img').getAttribute('src'),/hero-gifts.webp/);
+  await page.locator('.bc-hero-media img').evaluate(img=>img.decode());
+  await page.getByRole('button',{name:'التشكيلة 3',exact:true}).click();
+  assert.match(await page.locator('.bc-hero-media img').getAttribute('src'),/hero-accessories.webp/);
+  await page.locator('.bc-hero-media img').evaluate(img=>img.decode());
   await page.getByRole('button', { name: 'التشكيلة 4', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'لون يعبّر عنك.' }).waitFor();
+  assert.match(await page.locator('.bc-hero-media img').getAttribute('src'),/hero-beauty.webp/);
+  await page.locator('.bc-hero-media img').evaluate(img=>img.decode());
   await page.getByRole('button', { name: 'التشكيلة 1', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: /كل تفصيلة/ }).waitFor();
   await page.locator('.bc-discovery-tabs').getByRole('button', { name: 'الساعات', exact: true }).click();
@@ -126,7 +133,7 @@ try {
   assert.equal(saved.cart[0].quantity,2);
   await page.screenshot({path:join(out,'checkout-ar-mobile.png'),fullPage:true});
   await page.goto(root+'/owner');
-  await page.getByRole('heading',{name:'تجربة إدارة المتجر'}).waitFor();
+  await page.getByRole('heading',{name:'إدارة الكتالوج المحلية'}).waitFor();
   const row = page.locator('.bc-owner-row').filter({ hasText: 'كاب فرو شتوي أبيض' });
   await row.getByLabel('السعر').fill('777');
   await row.getByRole('button', { name: 'حفظ' }).click();
