@@ -3,10 +3,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, Globe2, Heart, MessageCircle, Minus, Pause, Play, Plus, Search, ShoppingBag, X } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
-import { assets, categories, checkoutTotals, facebook, imagePath, money, products, whatsapp, type Product } from './catalogue';
+import { assets, categories, facebook, imagePath, money, products, whatsapp, type Product } from './catalogue';
 import sourceMedia from './source-media.json';
 
 type PostMedia = { source: string; kind: string; shared: boolean; images: string[] };
@@ -174,7 +174,7 @@ function ProductCard({ product, locale, link, saved = false, toggle }: { product
       <div>
         <p className="bc-meta">{categories.find(category => category.id === product.category)?.[locale]}{product.brand ? ' · ' + product.brand : ''}</p>
         <h3><Link href={link('product/' + product.id)}>{product.name[locale]}</Link></h3>
-        <p className="bc-price">{money(product.price, locale)}</p>
+        <p className="bc-price">{money(product.price, locale)} <small className="bc-price-hint">{locale === 'ar' ? 'سعر استرشادي' : 'Estimated'}</small></p>
       </div>
       <Link className="bc-icon" href={link('product/' + product.id)}
         aria-label={(locale === 'ar' ? 'اعرض ' : 'View ') + product.name[locale]}><ShoppingBag size={17} /></Link>
@@ -197,7 +197,7 @@ function ProductDetail({ product, locale, link, add }: { product: Product; local
       <div className="bc-detail-copy">
         <p className="bc-overline">{categories.find(category => category.id === product.category)?.[locale]}</p>
         <h1>{product.name[locale]}</h1>
-        <p className="bc-price">{money(product.price, locale)}</p>
+        <p className="bc-price">{money(product.price, locale)} <small className="bc-price-hint">{locale === 'ar' ? 'سعر استرشادي' : 'Estimated'}</small></p>
         <p className="bc-prose">{product.description[locale]}</p>{product.sku && <p className="bc-meta" dir="ltr">SKU: {product.sku}</p>}{product.brand && <p className="bc-meta" dir="auto">{product.brand}</p>}{product.sourceDate && <p className="bc-source-note" data-publication-date={product.sourceDate}>{ar ? 'التوافر حسب المخزون' : 'Availability subject to confirmation'}</p>}
         {product.source && <a className="bc-text-link" href={product.source} target="_blank" rel="noreferrer">
           {ar ? 'شاهدي القطعة على صفحة البراند' : 'See the item on the official page'}
@@ -232,9 +232,6 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
   const router = useRouter();
   const store = useSyncExternalStore(subscribe, snapshot, () => initialSnapshot);
   const state = useMemo(() => parseState(store), [store]);
-  const [couponText, setCouponText] = useState('');
-  const [couponError, setCouponError] = useState(false);
-  const [zone, setZone] = useState('cairo');
   const [sort, setSort] = useState('featured');
   const [budget, setBudget] = useState(['under500', 'under1000', 'under2000', 'over1000'].includes(initialBudget ?? '') ? initialBudget! : 'all');
   const [brandFilter, setBrandFilter] = useState(typeof initialBrand === 'string' && products.some(item => item.brand === initialBrand) ? initialBrand : 'all');
@@ -260,7 +257,8 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
   });
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = cart.reduce((sum, line) => sum + line.quantity * line.item.price, 0);
-  const amounts = checkoutTotals(subtotal, state.coupon, screen === 'checkout' && count ? (zone === 'cairo' ? 60 : 95) : 0);
+  const orderMessage = [ar ? 'أهلاً Fashion Brand Corner، أود الاستفسار عن الطلب التالي:' : 'Hello Fashion Brand Corner, I would like to request the following items:', ...cart.map(line => `${line.item.name[locale]} — ${line.option.name[locale]} × ${line.quantity}`), ar ? 'برجاء تأكيد الأسعار والتوافر والتوصيل.' : 'Please confirm current prices, availability and delivery.'].join('\n');
+  const orderUrl = whatsapp + '?text=' + encodeURIComponent(orderMessage);
   const activeCategory = categories.find(entry => entry.id === category);
   const search = typeof query === 'string' ? query.trim().slice(0, 80) : '';
   const shown = visible.filter(item => (!activeCategory || item.category === activeCategory.id)
@@ -287,21 +285,6 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
   function add(line: Line) {
     const existing = cart.find(entry => entry.product === line.product && entry.choice === line.choice);
     setQuantity(line, (existing?.quantity ?? 0) + 1);
-  }
-
-  function applyCoupon(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const valid = couponText.trim().toUpperCase() === 'DEMO10';
-    setCouponError(!valid);
-    if (valid) saveState(current => ({ ...current, coupon: true }));
-  }
-
-  function completeOrder(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!count || !parseState(snapshot()).cart.length) return;
-    const receipt = { id: 'BC-' + crypto.randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase(), total: amounts.total, quantity: count };
-    saveState(current => ({ ...current, cart: [], coupon: false, orders: [receipt, ...current.orders].slice(0, 20) }));
-    router.push(link('order/' + receipt.id));
   }
 
   function updateItem(id: string, price: number, visible: boolean) {
@@ -360,7 +343,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
       </section>
       <section className="bc-shell bc-space">{sectionTitle('عناية بالبشرة والجمال', 'Skin & beauty edit')}<div className="bc-four">{cards(visible.filter(product => product.category === 'beauty' && product.source).slice(0, 8))}</div><Link className="bc-button bc-outline bc-centered" href={link('shop?category=beauty')}>{ar ? 'تسوّقي قسم العناية' : 'Shop beauty & care'}{arrow}</Link></section>
       <section className="bc-shell bc-space">{sectionTitle('اختيارات بأسعار متنوعة', 'Discover by price')}
-        <div className="bc-budget-grid">{[{max:500,ar:'أقل من 500 جنيه',en:'Under EGP 500'},{max:1000,ar:'أقل من 1,000 جنيه',en:'Under EGP 1,000'},{max:2000,ar:'أقل من 2,000 جنيه',en:'Under EGP 2,000'}].map((tier,i) => {const item = sourceFirst.find(product => !needsIllustration(product) && product.price < tier.max && (i === 0 || product.price >= (i === 1 ? 500 : 1000)));return <Link className="bc-budget-card" key={tier.max} href={link('shop?budget=under' + tier.max)}><span>0{i+1} / PRICE EDIT</span><h3>{ar ? tier.ar : tier.en}</h3><p>{visible.filter(product => product.price < tier.max).length} {ar ? 'اختياراً مقترحاً' : 'sample choices'}</p>{item && <div className="bc-budget-media"><ProductMedia product={item} locale={locale} sizes="(max-width: 760px) 90vw, 30vw" /></div>}<span>{ar ? 'استكشفي المنتجات' : 'Explore products'}{arrow}</span></Link>;})}</div>
+        <div className="bc-budget-grid">{[{max:500,ar:'أقل من 500 جنيه',en:'Under EGP 500'},{max:1000,ar:'أقل من 1,000 جنيه',en:'Under EGP 1,000'},{max:2000,ar:'أقل من 2,000 جنيه',en:'Under EGP 2,000'}].map((tier,i) => {const item = sourceFirst.find(product => !needsIllustration(product) && product.price < tier.max && (i === 0 || product.price >= (i === 1 ? 500 : 1000)));return <Link className="bc-budget-card" key={tier.max} href={link('shop?budget=under' + tier.max)}><span>0{i+1} / PRICE EDIT</span><h3>{ar ? tier.ar : tier.en}</h3><p>{visible.filter(product => product.price < tier.max).length} {ar ? 'اختياراً' : 'choices'}</p>{item && <div className="bc-budget-media"><ProductMedia product={item} locale={locale} sizes="(max-width: 760px) 90vw, 30vw" /></div>}<span>{ar ? 'استكشفي المنتجات' : 'Explore products'}{arrow}</span></Link>;})}</div>
       </section>
       <section className="bc-shell bc-space">{sectionTitle('تفاصيل تكمل إطلالتك', 'Finishing touches')}
         <div className="bc-four">{cards(visible.filter(product => ['watches', 'beauty'].includes(product.category)).slice(0, 8))}</div>
@@ -368,7 +351,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
       <section className="bc-shell bc-social"><div><p className="bc-overline">BRAND CORNER / SOCIAL</p><h2>{ar ? 'تابعي التشكيلات على فيسبوك' : 'Stay connected on Facebook'}</h2><p>{ar ? 'تواصلي مع الصفحة الرسمية للتأكد من المنتجات المتوفرة والمقاسات والأسعار الفعلية.' : 'Contact the official page to confirm availability, sizes and current prices.'}</p><a className="bc-button" href={facebook} target="_blank" rel="noreferrer">{ar ? 'زيارة صفحة البراند' : 'Visit the brand page'}{arrow}</a><a className="bc-button bc-outline" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={18}/>{ar ? 'واتساب البراند' : 'Brand WhatsApp'}</a></div><div className="bc-social-mark"><Image src={assets + '/logo.jpg'} width={160} height={160} alt="Fashion Brand Corner" /></div></section>
       <section className="bc-shell bc-faq"><div><p className="bc-overline">SHOPPING GUIDE</p><h2>{ar ? 'تسوّقي بسهولة' : 'Shopping made simple'}</h2><p>{ar ? 'اختاري القسم والمقاس المناسب واحفظي المفضلة أو أضيفي للسلة.' : 'Choose a category and size, save favorites or add to your bag.'}</p><Link className="bc-text-link" href={link('help')}>{ar ? 'دليل الطلبات والتوصيل' : 'Orders & delivery guide'}{arrow}</Link></div><div>
         <details><summary>{ar ? 'كيف أختار المقاس؟' : 'How do I select a size?'}</summary><p>{ar ? 'اختاري المقاس من صفحة القطعة. القياسات الفعلية تُؤكد مع البراند قبل الشراء.' : 'Choose a size on the product page. Confirm actual measurements with the brand before purchase.'}</p></details>
-        <details><summary>{ar ? 'كيف أعرف سعر التوصيل؟' : 'How is delivery calculated?'}</summary><p>{ar ? 'يظهر تقدير توضيحي أثناء إتمام الطلب حسب المنطقة.' : 'An illustrative estimate appears at checkout based on area.'}</p></details>
+        <details><summary>{ar ? 'كيف أعرف سعر التوصيل؟' : 'How is delivery calculated?'}</summary><p>{ar ? 'تحدد خدمة العملاء تكلفة التوصيل حسب المنطقة عند تأكيد الطلب.' : 'Customer care confirms delivery charges based on your location.'}</p></details>
         <details><summary>{ar ? 'كيف أتواصل مع البراند؟' : 'How can I contact the brand?'}</summary><p><a className="bc-text-link" href={facebook} target="_blank" rel="noreferrer">{ar ? 'راسلينا على الصفحة الرسمية بفيسبوك' : 'Message the official Facebook page'}</a></p></details>
       </div></section>
       <section className="bc-shell bc-launch"><div><p className="bc-overline">FASHION BRAND CORNER</p><h2>{ar ? 'خلّي كل تفصيلة تعبّر عنك' : 'Let every detail express you'}</h2><p>{ar ? 'اكتشفي المزيد من التشكيلات واحتفظي بالقطع اللي حبيتيها.' : 'Discover more collections and keep the pieces you love.'}</p></div><Link className="bc-button" href={link('shop')}>{ar ? 'ابدئي التسوّق' : 'Start shopping'}{arrow}</Link></section>
@@ -397,7 +380,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
     content = <section className="bc-shell bc-space"><Heading label={ar ? 'المفضلة' : 'Wishlist'} description={ar ? 'اختياراتك محفوظة على هذا المتصفح.' : 'Your saved picks are kept in this browser.'} />{saved.length ? <div className="bc-four">{cards(saved)}</div> : <div className="bc-panel bc-empty"><Heart size={36} /><p>{ar ? 'احفظي القطع اللي بتحبيها.' : 'Save the pieces you love.'}</p><Link className="bc-button" href={link('shop')}>{ar ? 'تصفّحي المنتجات' : 'Explore products'}{arrow}</Link></div>}</section>;
   } else if (screen === 'product') {
     content = detail ? <><ProductDetail key={detail.id} product={detail} locale={locale} link={link} add={add} /><section className="bc-shell bc-space">{sectionTitle('قد يعجبك أيضاً', 'You may also like')}<div className="bc-four">{cards([...visible.filter(product => product.id !== detail.id && product.category === detail.category), ...visible.filter(product => product.id !== detail.id && product.category !== detail.category)].slice(0, 4))}</div></section></> :
-      <section className="bc-shell bc-space"><Heading label={ar ? 'المنتج غير متاح في المعاينة' : 'Item unavailable in this preview'} />
+      <section className="bc-shell bc-space"><Heading label={ar ? 'المنتج غير متاح حالياً' : 'Item currently unavailable'} />
         <Link className="bc-button" href={link('shop')}>{ar ? 'عرض المنتجات' : 'View products'}</Link></section>;
   } else if (screen === 'cart' || screen === 'checkout') {
     const checkout = screen === 'checkout';
@@ -406,18 +389,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
       {!count ? <div className="bc-panel bc-empty"><ShoppingBag size={38} /><p>{ar ? 'السلة فاضية لسه.' : 'Your bag is empty.'}</p>
         <Link className="bc-button" href={link('shop')}>{ar ? 'تصفّحي المنتجات' : 'Explore products'}{arrow}</Link></div> :
         <div className="bc-summary-grid">
-          {checkout ? <form id="bc-checkout" className="bc-panel bc-checkout" onSubmit={completeOrder}>
-            <h2>{ar ? 'بيانات التوصيل' : 'Delivery details'}</h2>
-            <p className="bc-prose">{ar ? 'استخدمي بيانات تجريبية لإكمال المعاينة. البيانات دي مش بتتسجل.' : 'Use sample details to complete the preview. These fields are not stored.'}</p>
-            <label>{ar ? 'الاسم' : 'Name'}<input required maxLength={80} placeholder={ar ? 'عميلة تجريبية' : 'Sample customer'} /></label>
-            <label>{ar ? 'رقم الهاتف' : 'Phone'}<input required type="tel" placeholder="01000000000" pattern="\+?[0-9 ]{8,20}" /></label>
-            <label>{ar ? 'منطقة التوصيل' : 'Delivery area'}<select value={zone} onChange={event => setZone(event.target.value)}>
-              <option value="cairo">{ar ? 'القاهرة والجيزة' : 'Cairo & Giza'}</option>
-              <option value="other">{ar ? 'محافظة أخرى' : 'Other governorate'}</option>
-            </select></label>
-            <label>{ar ? 'العنوان' : 'Address'}<textarea required rows={2} maxLength={180} /></label>
-            <div className="bc-notice"><Check size={17} />{ar ? 'الدفع عند الاستلام · محاكاة فقط' : 'Cash on delivery · simulation only'}</div>
-          </form> : <div className="bc-panel">
+          {checkout ? <div className="bc-panel bc-checkout"><h2>{ar ? 'راجعي اختياراتك' : 'Review your selections'}</h2><p className="bc-prose">{ar ? 'أرسلي طلبك إلى فريق خدمة العملاء عبر واتساب لتأكيد السعر النهائي والمقاسات والتوصيل. لن يتم خصم أي مبلغ.' : 'Send your request to customer care on WhatsApp to confirm final prices, sizes and delivery. No payment will be taken.'}</p>{cart.map(line=><div className="bc-cart-line" key={line.product+':'+line.choice}><div className="bc-cart-media"><ProductMedia product={line.item} locale={locale} sizes="72px"/></div><div className="bc-cart-name"><strong>{line.item.name[locale]}</strong><p>{line.option.name[locale]} · {line.quantity}</p></div></div>)}<Link className="bc-text-link" href={link('cart')}>{ar ? 'تعديل السلة' : 'Edit bag'}{arrow}</Link></div> : <div className="bc-panel">
             {cart.map(line => <div key={line.product + ':' + line.choice} className="bc-cart-line">
               <div className="bc-cart-media"><ProductMedia product={line.item} locale={locale} sizes="72px" /></div>
               <div className="bc-cart-name"><Link href={link('product/' + line.product)}>{line.item.name[locale]}</Link><p>{line.option.name[locale]}</p>
@@ -430,26 +402,12 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
               <strong>{money(line.quantity * line.item.price, locale)}</strong>
               <button className="bc-icon" onClick={() => setQuantity(line, 0)} aria-label={ar ? 'إزالة المنتج' : 'Remove item'}><X size={17} /></button>
             </div>)}
-            <form className="bc-coupon" onSubmit={applyCoupon}>
-              <label htmlFor="bc-coupon">{ar ? 'كود خصم تجريبي' : 'Sample coupon'}</label>
-              <div><input id="bc-coupon" value={couponText} onChange={event => { setCouponText(event.target.value); setCouponError(false); }} placeholder="DEMO10" />
-                <button className="bc-button bc-outline">{ar ? 'تطبيق' : 'Apply'}</button></div>
-              {couponError && <p role="alert">{ar ? 'استخدمي الكود DEMO10 في المعاينة.' : 'Use DEMO10 in this preview.'}</p>}
-              {state.coupon && <p role="status">{ar ? 'تم تطبيق خصم المعاينة.' : 'The sample discount is applied.'}
-                <button type="button" className="bc-text-link" onClick={() => saveState(current => ({ ...current, coupon: false }))}>{ar ? 'إلغاء' : 'Remove'}</button>
-              </p>}
-            </form>
           </div>}
           <aside className="bc-panel bc-summary">
             <h2>{ar ? 'ملخص الطلب' : 'Order summary'}</h2>
-            <dl>
-              <div><dt>{ar ? 'المنتجات' : 'Items'}</dt><dd>{money(amounts.subtotal, locale)}</dd></div>
-              {state.coupon && <div><dt>{ar ? 'خصم تجريبي' : 'Sample discount'}</dt><dd>−{money(amounts.discount, locale)}</dd></div>}
-              <div><dt>{ar ? 'التوصيل' : 'Delivery'}</dt><dd>{checkout ? money(amounts.shipping, locale) : (ar ? 'عند إتمام الطلب' : 'At checkout')}</dd></div>
-              <div><dt>{ar ? 'الإجمالي' : 'Total'}</dt><dd>{money(amounts.total, locale)}</dd></div>
-            </dl>
-            {checkout ? <button className="bc-button" form="bc-checkout">{ar ? 'تأكيد طلب تجريبي' : 'Place sample order'}{arrow}</button>
-              : <Link className="bc-button" href={link('checkout')}>{ar ? 'إتمام الطلب' : 'Continue to checkout'}{arrow}</Link>}
+            <dl><div><dt>{ar ? 'عدد القطع' : 'Items'}</dt><dd>{count}</dd></div><div><dt>{ar ? 'المجموع الاسترشادي' : 'Estimated subtotal'}</dt><dd>{money(subtotal,locale)}</dd></div><div><dt>{ar ? 'التوصيل' : 'Delivery'}</dt><dd>{ar ? 'يتم التأكيد مع خدمة العملاء' : 'Confirmed by customer care'}</dd></div></dl>
+            <p className="bc-prose">{ar ? 'السعر النهائي والتوافر يخضعان للتأكيد قبل الشراء.' : 'Final prices and availability are subject to confirmation.'}</p>
+            {checkout ? <a className="bc-button" href={orderUrl} target="_blank" rel="noreferrer"><MessageCircle size={19}/>{ar ? 'إرسال طلب عبر واتساب' : 'Send request on WhatsApp'}{arrow}</a> : <Link className="bc-button" href={link('checkout')}>{ar ? 'إتمام الطلب' : 'Continue to checkout'}{arrow}</Link>}
           </aside>
         </div>}
     </section>;
@@ -458,7 +416,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
       <div className="bc-panel bc-empty"><Check size={40} />
         <Heading label={receipt ? (ar ? 'اكتملت تجربة الطلب' : 'Checkout preview completed') : (ar ? 'الإيصال غير موجود على المتصفح ده' : 'Receipt unavailable in this browser')} />
         {receipt && <><strong dir="ltr">{receipt.id}</strong><p>{receipt.quantity} {ar ? 'منتج' : 'items'} · {money(receipt.total, locale)}</p></>}
-        <p className="bc-prose">{ar ? 'دي معاينة للرحلة كاملة. مفيش دفع أو طلب حقيقي.' : 'This is a preview of the customer journey. No payment or real order was made.'}</p>
+        <p className="bc-prose">{ar ? 'هذا سجل محلي قديم وليس تأكيداً لطلب شراء. لإرسال طلب، تواصلي معنا عبر واتساب.' : 'This is a legacy local record, not an order confirmation. Contact us on WhatsApp to request a purchase.'}</p>
         <Link className="bc-button" href={link('shop')}>{ar ? 'رجوع للتسوّق' : 'Continue shopping'}{arrow}</Link>
       </div>
     </section>;
@@ -500,10 +458,10 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
       <Heading label={help ? (ar ? 'الطلبات والتوصيل' : 'Orders & delivery') : (ar ? 'عن Fashion Brand Corner' : 'About Fashion Brand Corner')} />
       <div className="bc-panel bc-copy-panel">
         {help ? <>
-          <h2>{ar ? 'إزاي أجرب الطلب؟' : 'How can I try checkout?'}</h2>
-          <p>{ar ? 'ضيفي منتج للسلة، جرّبي كود DEMO10، وكمّلي بالبيانات التجريبية.' : 'Add an item, try DEMO10, and complete the form with sample information.'}</p>
+          <h2>{ar ? 'كيف أطلب؟' : 'How do I order?'}</h2>
+          <p>{ar ? 'ضيفي القطع للسلة وراجعي اختياراتك ثم أرسلي طلبك عبر واتساب لتأكيد التفاصيل.' : 'Add items to your bag, review your selections and send a request through WhatsApp.'}</p>
           <h2>{ar ? 'الطلبات الفعلية' : 'Actual orders'}</h2>
-          <p>{ar ? 'الأسعار ورسوم التوصيل في المعاينة أمثلة. تواصلي مع الصفحة الرسمية لمعرفة تفاصيل المنتجات والتوافر.' : 'Preview prices and delivery rates are illustrative. Contact the official page for product details and availability.'}</p>
+          <p>{ar ? 'يتم تأكيد الأسعار والمخزون ورسوم التوصيل وطريقة الدفع مع خدمة العملاء قبل إتمام الشراء.' : 'Customer care confirms current prices, stock, shipping charges and payment method before purchase.'}</p>
         </> : <p>{ar ? 'Fashion Brand Corner يجمع الملابس والإكسسوارات والساعات ومنتجات العناية في وجهة واحدة. اكتشفي تشكيلات متنوعة واختاري ما يناسب إطلالتك.' : 'Fashion Brand Corner brings together clothing, accessories, watches and beauty in one curated destination.'}</p>}
         <a className="bc-text-link" href={facebook} target="_blank" rel="noreferrer">{ar ? 'الصفحة الرسمية على فيسبوك' : 'Official Facebook page'}<ChevronRight size={17} /></a>
       </div>
