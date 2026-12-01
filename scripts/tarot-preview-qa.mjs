@@ -48,6 +48,9 @@ try{
  const post=(ctx,endpoint,data)=>request(ctx,endpoint,{method:'POST',headers:{Origin:base},data});
  assert.equal((await page.goto(preview)).status(),200);
  assert.equal(await page.locator('#shop article').count(),48);
+ for(const id of ['home','collections','editorial-story','featured-edit','gift-edit','gem-finder','sessions','gem-guide','social-edit'])assert.equal(await page.locator('#'+id).count(),1,id);
+ assert.equal(await page.locator('#featured-edit a[href*="/products/"]').count(),4);
+ assert.equal(await page.locator('#collections a[href*="/collections/"]').count(),7);
  assert.equal(await page.locator('#gem-guide figure').count(),8);
  assert.equal(await page.locator('#home img[src*="/assets/tarot-egypt/reference/"]').count(),3);
  for(const image of await page.locator('#gem-guide img').all()){
@@ -85,7 +88,13 @@ try{
  assert.equal((await post(context,'/api/tarot-preview',booking)).status(),200);
  const saved=await post(context,'/api/tarot-preview',{action:'settings',revision:state.revision,settings:{...state.settings,announcement:{ar:'معاينة اختبار الصور',en:'Tarot media QA'}}});
  assert.equal(saved.status(),200,await saved.text());
- pass('Atomic booking collision, idempotency and editable brand settings');
+ const current=(await saved.json()).state;
+ const hidden=await post(context,'/api/tarot-preview',{action:'settings',revision:current.revision,settings:{...current.settings,homeBlocks:['featured','finder','social']}});
+ assert.equal(hidden.status(),200);
+ await page.goto(preview);assert.equal(await page.locator('#gift-edit').count(),0);
+ const h=(await hidden.json()).state;
+ assert.equal((await post(context,'/api/tarot-preview',{action:'settings',revision:h.revision,settings:{...h.settings,homeBlocks:['featured','finder','gifts','social']}})).status(),200);
+ pass('Atomic booking collision, idempotency, editable brand settings and homepage section visibility');
  assert.equal((await page.goto(studio)).status(),200);
  await page.getByRole('button',{name:'Media library',exact:true}).click();
  await page.getByLabel('I have permission to use this photograph in the preview.').check();
@@ -121,6 +130,7 @@ try{
      const name=locale+'-'+route+'-'+width+'.png';
      await page.screenshot({path:join(output,name),animations:'disabled',fullPage:route==='studio'});
      screenshots.push(name);
+     if(route==='preview'){const full=locale+'-homepage-full-'+width+'.png';await page.screenshot({path:join(output,full),fullPage:true,animations:'disabled'});screenshots.push(full);}
     }
    }
   }
