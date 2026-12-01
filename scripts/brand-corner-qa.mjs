@@ -10,9 +10,11 @@ const out = process.env.BRAND_CORNER_QA_OUTPUT ?? 'test-results/brand-corner';
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
+let failedPage;
 try {
   const mobile = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const page = await mobile.newPage();
+  failedPage = page;
   const root = '/ar/preview/brand-corner';
   const checkLayout = async currentPage => {
     assert.equal(await currentPage.getByRole('heading', { level: 1 }).count(), 1);
@@ -20,7 +22,7 @@ try {
   };
 
   assert.equal((await page.goto(root)).status(), 200);
-  await page.getByRole('heading', { name: /كل تفصيلة/ }).waitFor();
+  await page.getByRole('heading', { level: 1, name: /كل تفصيلة/ }).waitFor();
   await page.locator('.bc-hero-media img').evaluate(img => img.decode());
   await checkLayout(page);
   assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
@@ -30,7 +32,7 @@ try {
   await page.getByRole('button', { name: 'التشكيلة 4', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'لون يعبّر عنك.' }).waitFor();
   await page.getByRole('button', { name: 'التشكيلة 1', exact: true }).click();
-  await page.getByRole('heading', { name: /كل تفصيلة/ }).waitFor();
+  await page.getByRole('heading', { level: 1, name: /كل تفصيلة/ }).waitFor();
   await page.locator('.bc-discovery-tabs').getByRole('button', { name: 'الساعات', exact: true }).click();
   assert.equal(await page.locator('.bc-discovery .bc-product').count(), 2);
   await page.locator('.bc-budget-card').first().click();
@@ -146,8 +148,9 @@ try {
 
   const desktop = await browser.newContext({ baseURL, viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const wide = await desktop.newPage();
+  failedPage = wide;
   await wide.goto('/en/preview/brand-corner');
-  await wide.getByRole('heading', { name: /Every detail/ }).waitFor();
+  await wide.getByRole('heading', { level: 1, name: /Every detail/ }).waitFor();
   await wide.locator('.bc-hero-media img').evaluate(img => img.decode());
   await checkLayout(wide);
   await wide.screenshot({ path: join(out, 'home-en-desktop.png'), fullPage: true });
@@ -158,6 +161,9 @@ try {
   await wide.getByRole('heading', { name: 'Receipt unavailable in this browser' }).waitFor();
   assert.equal((await wide.goto('/en/preview/brand-corner/product/nonexistent')).status(), 404);
   console.log('PASS Brand Corner AR mobile and EN desktop, product filters/search, sizes, cart, coupon, checkout and browser-isolated management.');
+} catch (error) {
+  if (failedPage) await failedPage.screenshot({path: join(out, 'failure.png'), fullPage: true}).catch(() => {});
+  throw error;
 } finally {
   await browser.close();
 }
