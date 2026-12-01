@@ -43,16 +43,22 @@ try {
   await page.getByRole('link', { name: 'تسوّقي التشكيلة', exact: true }).click();
   await page.getByRole('heading', { name: 'تسوّقي التشكيلة', exact: true }).waitFor();
   assert.equal(await page.locator('.bc-product').count(), 50);
-  assert.equal(await page.locator('.bc-product[data-concept="true"]').count(), 34);
+  const illustrationCount = await page.locator('.bc-product[data-concept="true"]').count();
+  const sourcePhotoCount = await page.locator('.bc-product[data-original-photo="true"]').count();
+  assert.equal(illustrationCount + sourcePhotoCount, 34);
+  for (const photo of await page.locator('.bc-product[data-original-photo="true"] .bc-post-photo img').all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await photo.evaluate(img => img.decode());
+  }
   assert.equal(await page.locator('.bc-product[data-source="true"]').count(), 35);
   await page.goto(root + '/product/avant-night-cream');
   assert.match(await page.locator('.bc-source-note').textContent(), /2026-11-29/);
   assert.equal(await page.locator('.bc-detail a[href^="https://wa.me/201505620304"]').count(), 1);
   await page.goto(root + '/shop');
   await page.getByLabel('نوع العرض').selectOption('concept');
-  assert.equal(await page.locator('.bc-product').count(), 34);
+  assert.equal(await page.locator('.bc-product').count(), illustrationCount);
   await page.getByLabel('نوع العرض').selectOption('photo');
-  assert.equal(await page.locator('.bc-product').count(), 16);
+  assert.equal(await page.locator('.bc-product').count(), 50 - illustrationCount);
   await page.getByLabel('نوع العرض').selectOption('all');
   await page.getByLabel('ترتيب حسب').selectOption('price-asc');
   const ascending = await page.locator('.bc-product').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('data-price'))));
