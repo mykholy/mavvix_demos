@@ -13,7 +13,7 @@ type PostMedia = { source: string; kind: string; shared: boolean; images: string
 const postMedia: Record<string, PostMedia> = sourceMedia;
 const getPostMedia = (product: Product) => {
   const media = postMedia[product.id];
-  return media?.source === product.source && media.images.length ? media : undefined;
+  return media && media.source === product.source && media.images.length ? media : undefined;
 };
 const needsIllustration = (product: Product) => !!product.concept && !getPostMedia(product);
 
