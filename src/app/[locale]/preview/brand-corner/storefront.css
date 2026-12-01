@@ -326,3 +326,22 @@
 .bc-editorial-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#e8dfd4}
 .bc-editorial-split>a{position:relative;display:block;min-height:340px;overflow:hidden}
 @media(max-width:760px){.bc-brand-strip{grid-template-columns:1fr;gap:8px;padding-block:16px}.bc-editorial-split>a{min-height:230px}}
+
+/* Brand Corner editorial refresh */
+.bc-site{--bc-navy:#382a25;--bc-gold:#86613c;--bc-muted:#64564d;--bc-line:#e5d8ca;background:#fbf8f3;color:#332620}
+.bc-campaign .bc-hero[data-campaign-art=true]{background:#f1e5d7;min-height:clamp(420px,41vw,650px)}
+.bc-campaign .bc-hero[data-campaign-art=true] .bc-hero-media img{object-fit:cover;object-position:50% center}
+.bc-campaign .bc-hero-copy{padding:clamp(26px,4vw,72px)}
+.bc-campaign .bc-hero-copy h1{font-size:clamp(2.3rem,4.2vw,5rem);font-weight:750}
+.bc-editorial-collections{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-block:20px 36px}
+.bc-editorial-tile{position:relative;isolation:isolate;display:flex;align-items:flex-end;overflow:hidden;aspect-ratio:4/5;background:#b79b82;color:white}
+.bc-editorial-tile img{object-fit:cover;transition:transform .35s ease}
+.bc-editorial-tile:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(37,25,19,.88));z-index:0}
+.bc-editorial-tile>div{position:relative;z-index:1;padding:clamp(12px,2vw,26px);display:grid;gap:7px}
+.bc-editorial-tile h2{color:white;font-size:clamp(1.05rem,1.7vw,1.7rem);line-height:1.4}
+.bc-editorial-tile .bc-overline{color:#fff0d7;font-size:.65rem;letter-spacing:.08em}
+.bc-editorial-tile span{display:flex;align-items:center;gap:7px;color:white;font-size:.8rem}
+.bc-editorial-tile:hover img{transform:scale(1.04)}
+.bc-product,.bc-category{border-radius:3px;background:#fffdf9}.bc-product-image{aspect-ratio:4/5;background:#f5efe8}.bc-post-photo{background:#f5efe8}.bc-product-info{padding:14px}.bc-product h3{line-height:1.5}.bc-product .bc-meta{color:#64564d}
+@media(max-width:760px){.bc-editorial-collections{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bc-campaign .bc-hero[data-campaign-art=true]{min-height:0}.bc-campaign .bc-hero-copy{padding:24px 18px 28px}.bc-campaign .bc-hero-copy h1{font-size:clamp(2rem,8vw,3rem)}.bc-hero-media{aspect-ratio:16/9}.bc-product-info{padding:10px}.bc-editorial-tile .bc-overline{font-size:.58rem}}
+@media(prefers-reduced-motion:reduce){.bc-editorial-tile img{transition:none}}
