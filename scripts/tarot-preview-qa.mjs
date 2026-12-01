@@ -47,6 +47,19 @@ try{
  }
  assert.equal(await page.locator('#shop img[src*="/assets/tarot-egypt/reference/"]').count(),8);
  pass('48 sample listings, eight local licensed photos and explicit reference labels');
+ await page.goto(preview+'/products/TE-001');
+ await page.getByRole('heading',{name:'Amethyst cluster',level:1}).waitFor();
+ await page.getByRole('button',{name:'Add to bag',exact:true}).first().click();
+ await page.goto(preview+'/collections/stones');
+ await page.getByRole('heading',{name:'Gemstones & crystals',level:1}).waitFor();
+ assert.equal(await page.locator('#shop article').count(),10);
+ await page.getByRole('button',{name:'Bag',exact:true}).click();
+ await page.getByRole('button',{name:'Decrease',exact:true}).first().click();
+ await page.getByRole('button',{name:'Close',exact:true}).click();
+ for(const section of ['shop','sessions','guide','about'])assert.equal((await page.goto(preview+'/'+section)).status(),200);
+ assert.equal((await page.goto(preview+'/products/TE-999')).status(),404);
+ await page.goto(preview);
+ pass('Standalone routes, unknown SKU rejection and cart continuity between product and collection pages');
  await page.getByRole('textbox',{name:'Search products'}).fill('Amethyst cluster');
  assert.equal(await page.locator('#shop article').count(),1);
  await page.getByRole('button',{name:'Add to bag',exact:true}).click();
