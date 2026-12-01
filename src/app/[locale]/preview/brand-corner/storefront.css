@@ -347,3 +347,15 @@
 @media(prefers-reduced-motion:reduce){.bc-editorial-tile img{transition:none}}
 
 .bc-price-hint{display:block;color:#64564d;font-weight:500;font-size:.72rem;margin-block:3px}.bc-detail .bc-price-hint{font-size:.82rem}.bc-summary>.bc-prose{font-size:.82rem;line-height:1.6;margin-block:12px}.bc-cart-line>strong{font-size:.9rem}
+
+/* Wide campaign imagery is editorial atmosphere, not SKU photography. */
+@media(min-width:761px){
+.bc-campaign .bc-hero[data-campaign-art=true]{position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;min-height:clamp(460px,42vw,700px)}
+.bc-campaign .bc-hero[data-campaign-art=true] .bc-hero-media{position:absolute;inset:0;z-index:-2;min-height:0}
+.bc-campaign .bc-hero[data-campaign-art=true] .bc-hero-media img{object-fit:cover;object-position:center}
+.bc-campaign .bc-hero[data-campaign-art=true]:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 38%,rgba(248,239,224,.93) 78%,#f7ecdc 100%)}
+.bc-campaign .bc-hero[data-campaign-art=true] .bc-hero-copy{position:relative;width:46%;max-width:700px;margin:0 0 0 auto;padding:clamp(32px,4vw,75px);text-align:start}
+.bc-campaign .bc-hero[data-campaign="watches"]:after,.bc-campaign .bc-hero[data-campaign="beauty"]:after{background:linear-gradient(270deg,transparent 34%,rgba(248,239,224,.96) 78%,#f7ecdc 100%)}
+.bc-campaign .bc-hero[data-campaign="watches"] .bc-hero-copy,.bc-campaign .bc-hero[data-campaign="beauty"] .bc-hero-copy{margin:0 auto 0 0}
+}
+@media(max-width:760px){.bc-campaign .bc-hero[data-campaign-art=true] .bc-hero-media{min-height:0;aspect-ratio:16/9}.bc-campaign .bc-hero[data-campaign-art=true] .bc-hero-copy{order:1}}
