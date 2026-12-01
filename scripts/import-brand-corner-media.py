@@ -69,6 +69,7 @@ def main():
     assert len(groups) <= 60
     OUT.mkdir(parents=True, exist_ok=True)
     current = json.loads(INDEX.read_text()) if INDEX.exists() else {}
+    previous_report = json.loads(REPORT.read_text()).get("groups", []) if REPORT.exists() else []
     report = []
     tasks = [(i, j, url) for i, g in enumerate(groups) for j, url in enumerate(g["urls"][:5])]
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -84,10 +85,15 @@ def main():
         errors = [error for _, error in results if error]
         if media:
             for id in ids:
+                available = [m["path"] for m in media]
+                previous = current.get(id, {}).get("images", [])
+                order = [p for p in previous if p in available] + [p for p in available if p not in previous]
                 current[id] = {"source": group["source"], "kind": group.get("kind", "post-photo"),
-                               "shared": len(ids) > 1, "images": [m["path"] for m in media]}
+                               "shared": len(ids) > 1, "images": order}
         report.append({"source": group["source"], "ids": ids, "media": media,
                        "errors": errors, "requested": len(group["urls"])})
+    touched_sources = {g["source"] for g in report}
+    report = [g for g in previous_report if g["source"] not in touched_sources] + report
     INDEX.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n")
     REPORT.write_text(json.dumps({"groups": report, "mappedEntries": len(current),
                                  "uniqueFiles": len({p for v in current.values() for p in v["images"]})},
@@ -95,8 +101,8 @@ def main():
     print("Media results:", len(current), "catalogue entries mapped;",
           sum(len(r["media"]) for r in report), "per-post images downloaded;",
           sum(len(r["errors"]) for r in report), "download failures.")
-    if not current:
-        raise SystemExit("No usable photos imported; existing artwork remains in place.")
+    if not any(result for result, _ in fetched):
+        raise SystemExit("No new usable photos imported; existing media remains in place.")
 
 if __name__ == "__main__":
     main()
