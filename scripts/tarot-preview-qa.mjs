@@ -49,6 +49,7 @@ try{
  assert.equal((await page.goto(preview)).status(),200);
  assert.equal(await page.locator('#shop article').count(),48);
  assert.equal(await page.locator('#gem-guide figure').count(),8);
+ assert.equal(await page.locator('#home img[src*="/assets/tarot-egypt/reference/"]').count(),3);
  for(const image of await page.locator('#gem-guide img').all()){
   await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
   assert.ok(await image.evaluate(el=>el.naturalWidth>0));
