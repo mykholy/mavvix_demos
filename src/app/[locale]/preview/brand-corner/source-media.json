@@ -4,10 +4,10 @@
     "kind": "post-photo",
     "shared": true,
     "images": [
-      "/assets/client-previews/brand-corner/source/1db07a94023cc551460932c8.webp",
       "/assets/client-previews/brand-corner/source/bd54579123e8a6aeca47c7de.webp",
       "/assets/client-previews/brand-corner/source/6fca0d69ad4e911c17c56cbf.webp",
       "/assets/client-previews/brand-corner/source/6a469fec68c046a9434fa8d3.webp",
+      "/assets/client-previews/brand-corner/source/1db07a94023cc551460932c8.webp",
       "/assets/client-previews/brand-corner/source/ba2ba3c9b23121ac52f04d61.webp"
     ]
   },
@@ -16,8 +16,8 @@
     "kind": "post-photo",
     "shared": true,
     "images": [
-      "/assets/client-previews/brand-corner/source/6fca0d69ad4e911c17c56cbf.webp",
       "/assets/client-previews/brand-corner/source/bd54579123e8a6aeca47c7de.webp",
+      "/assets/client-previews/brand-corner/source/6fca0d69ad4e911c17c56cbf.webp",
       "/assets/client-previews/brand-corner/source/6a469fec68c046a9434fa8d3.webp",
       "/assets/client-previews/brand-corner/source/1db07a94023cc551460932c8.webp",
       "/assets/client-previews/brand-corner/source/ba2ba3c9b23121ac52f04d61.webp"
@@ -28,9 +28,9 @@
     "kind": "post-photo",
     "shared": true,
     "images": [
-      "/assets/client-previews/brand-corner/source/6a469fec68c046a9434fa8d3.webp",
       "/assets/client-previews/brand-corner/source/bd54579123e8a6aeca47c7de.webp",
       "/assets/client-previews/brand-corner/source/6fca0d69ad4e911c17c56cbf.webp",
+      "/assets/client-previews/brand-corner/source/6a469fec68c046a9434fa8d3.webp",
       "/assets/client-previews/brand-corner/source/1db07a94023cc551460932c8.webp",
       "/assets/client-previews/brand-corner/source/ba2ba3c9b23121ac52f04d61.webp"
     ]
@@ -56,10 +56,10 @@
     "kind": "post-photo",
     "shared": false,
     "images": [
-      "/assets/client-previews/brand-corner/source/32087a5878ba9809d132b44f.webp",
       "/assets/client-previews/brand-corner/source/e3f0be68b921a61d5e158d57.webp",
       "/assets/client-previews/brand-corner/source/3cd5931e7d697c1f7dc1c15b.webp",
       "/assets/client-previews/brand-corner/source/3942f064eaa87076414ca45f.webp",
+      "/assets/client-previews/brand-corner/source/32087a5878ba9809d132b44f.webp",
       "/assets/client-previews/brand-corner/source/d4ab99b065120d289f0cacae.webp"
     ]
   },
@@ -80,8 +80,8 @@
     "kind": "post-photo",
     "shared": false,
     "images": [
-      "/assets/client-previews/brand-corner/source/5f5bc4b2077a9f8953f33f32.webp",
       "/assets/client-previews/brand-corner/source/bbfbc962e43c19b325f7130f.webp",
+      "/assets/client-previews/brand-corner/source/5f5bc4b2077a9f8953f33f32.webp",
       "/assets/client-previews/brand-corner/source/7051e1d4249b1ce0ec8559c2.webp",
       "/assets/client-previews/brand-corner/source/b1d4f28dfba710db729c62a6.webp",
       "/assets/client-previews/brand-corner/source/a37d8221f2deae44694620ed.webp"
@@ -132,8 +132,8 @@
     "kind": "post-photo",
     "shared": false,
     "images": [
-      "/assets/client-previews/brand-corner/source/8ac079dfc66b818d6fdfebef.webp",
-      "/assets/client-previews/brand-corner/source/84d290730fc9c585f9e33112.webp"
+      "/assets/client-previews/brand-corner/source/84d290730fc9c585f9e33112.webp",
+      "/assets/client-previews/brand-corner/source/8ac079dfc66b818d6fdfebef.webp"
     ]
   },
   "shein-skirts-edit": {
