@@ -4,20 +4,21 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, Globe2, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, Globe2, Heart, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
-import { assets, categories, checkoutTotals, facebook, money, products, type Product } from './catalogue';
+import { assets, categories, checkoutTotals, facebook, imagePath, money, products, type Product } from './catalogue';
 
 type Line = { product: string; choice: string; quantity: number };
 type Receipt = { id: string; total: number; quantity: number };
 type LocalState = {
   cart: Line[];
   coupon: boolean;
+  favorites?: string[];
   orders: Receipt[];
   catalog: Record<string, { price: number; visible: boolean }>;
 };
 const storageKey = 'mavvix.brand-corner.preview.v1';
-const initialState: LocalState = { cart: [], coupon: false, orders: [], catalog: {} };
+const initialState: LocalState = { cart: [], coupon: false, favorites: [], orders: [], catalog: {} };
 const initialSnapshot = JSON.stringify(initialState);
 const subscribers = new Set<() => void>();
 let memory = initialSnapshot;
@@ -61,11 +62,19 @@ function CategoryLinks({ locale, link, active }: { locale: Locale; link: (path?:
   ));
 }
 
-function ProductCard({ product, locale, link }: { product: Product; locale: Locale; link: (path?: string) => string }) {
+function ProductMedia({ product, locale, sizes, priority = false }: { product: Product; locale: Locale; sizes: string; priority?: boolean }) {
+  const images = product.images?.length ? product.images : [product.image];
+  if (images.length === 1) return <Image src={imagePath(images[0])} alt={product.name[locale]} fill sizes={sizes} priority={priority} />;
+  return <div className={'bc-mosaic bc-mosaic-' + images.length}>{images.map((image, index) => <div key={image + index}><Image src={imagePath(image)} alt={index === 0 ? product.name[locale] : ''} fill sizes={sizes} priority={priority && index === 0} /></div>)}</div>;
+}
+
+function ProductCard({ product, locale, link, saved = false, toggle }: { product: Product; locale: Locale; link: (path?: string) => string; saved?: boolean; toggle?: () => void }) {
   return <article className="bc-product">
-    <Link href={link('product/' + product.id)} className="bc-product-image">
-      <Image src={assets + '/' + product.image} alt={product.name[locale]} fill sizes="(max-width: 620px) 48vw, (max-width: 980px) 33vw, 24vw" />
-    </Link>
+    <div className="bc-product-visual"><Link href={link('product/' + product.id)} className="bc-product-image">
+      <ProductMedia product={product} locale={locale} sizes="(max-width: 620px) 48vw, (max-width: 980px) 33vw, 24vw" />
+    </Link>{product.pieces && product.pieces > 1 ? <span className="bc-product-tag">{product.pieces} {locale === 'ar' ? 'قطع' : 'pieces'}</span> : null}
+      {toggle && <button type="button" className="bc-favorite" aria-label={(locale === 'ar' ? 'المفضلة: ' : 'Wishlist: ') + product.name[locale]} aria-pressed={saved} onClick={toggle}><Heart size={19} fill={saved ? 'currentColor' : 'none'} /></button>}
+    </div>
     <div className="bc-product-info">
       <div>
         <p className="bc-meta">{categories.find(category => category.id === product.category)?.[locale]}</p>
@@ -86,7 +95,7 @@ function ProductDetail({ product, locale, link, add }: { product: Product; local
     <Link className="bc-text-link" href={link('shop?category=' + product.category)}>{ar ? 'العودة للقسم' : 'Back to collection'}</Link>
     <div className="bc-detail">
       <div className="bc-detail-image">
-        <Image src={assets + '/' + product.image} alt={product.name[locale]} fill sizes="(max-width: 720px) 95vw, 50vw" priority />
+        <ProductMedia product={product} locale={locale} sizes="(max-width: 720px) 95vw, 50vw" priority />
       </div>
       <div className="bc-detail-copy">
         <p className="bc-overline">{categories.find(category => category.id === product.category)?.[locale]}</p>
@@ -96,14 +105,16 @@ function ProductDetail({ product, locale, link, add }: { product: Product; local
         {product.source && <a className="bc-text-link" href={product.source} target="_blank" rel="noreferrer">
           {ar ? 'شاهدي القطعة على صفحة البراند' : 'See the item on the official page'}
         </a>}
+        {product.reference && <a className="bc-text-link" href={product.reference} target="_blank" rel="noreferrer">{ar ? 'مرجع الصورة التوضيحية (متحف)' : 'Illustrative image reference (museum)'}</a>}
         <fieldset className="bc-choices">
-          <legend>{product.category === 'clothing' ? (ar ? 'اختاري المقاس' : 'Select a size') : (ar ? 'الاختيار' : 'Option')}</legend>
+          <legend>{(product.category === 'clothing' || product.choices.some(option => option.id === 'S')) ? (ar ? 'اختاري المقاس' : 'Select a size') : (ar ? 'الاختيار' : 'Option')}</legend>
           {product.choices.map(option => <button className="bc-chip" type="button" key={option.id} aria-pressed={option.id === choice}
             onClick={() => { choose(option.id); setAdded(false); }}>{option.name[locale]}</button>)}
         </fieldset>
         <button className="bc-button" disabled={!choice} onClick={() => { add({ product: product.id, choice, quantity: 1 }); setAdded(true); }}>
           <ShoppingBag size={18} />{ar ? 'إضافة للسلة' : 'Add to bag'}
         </button>
+        <div className="bc-detail-notes"><p>{ar ? 'الصور والأسعار للتوضيح؛ تأكدي من التوافر والمواصفات مع الصفحة الرسمية.' : 'Images and prices are illustrative; confirm availability and specifications with the official page.'}</p><Link className="bc-text-link" href={link('help')}>{ar ? 'تفاصيل الطلب والتوصيل' : 'Order & delivery details'}</Link></div>
         <div className="bc-status" role="status">
           {added && <Link href={link('cart')}><Check size={17} />{ar ? 'تمت الإضافة · عرض السلة' : 'Added · View bag'}</Link>}
         </div>
@@ -126,6 +137,11 @@ export function BrandCorner({ locale, screen, id, category, query }: {
   const [couponText, setCouponText] = useState('');
   const [couponError, setCouponError] = useState(false);
   const [zone, setZone] = useState('cairo');
+  const [sort, setSort] = useState('featured');
+  const favorites = Array.isArray(state.favorites) ? state.favorites : [];
+  function toggleFavorite(productId: string) {
+    saveState(current => { const ids = Array.isArray(current.favorites) ? current.favorites : []; return { ...current, favorites: ids.includes(productId) ? ids.filter(item => item !== productId) : [...ids, productId] }; });
+  }
 
   const link = (path = '') => '/' + locale + '/preview/brand-corner' + (path ? '/' + path : '');
   const otherLocale = ar ? 'en' : 'ar';
@@ -143,7 +159,8 @@ export function BrandCorner({ locale, screen, id, category, query }: {
   const activeCategory = categories.find(entry => entry.id === category);
   const search = typeof query === 'string' ? query.trim().slice(0, 80) : '';
   const shown = visible.filter(item => (!activeCategory || item.category === activeCategory.id)
-    && (!search || Object.values(item.name).some(name => name.toLowerCase().includes(search.toLowerCase()))));
+    && (!search || Object.values(item.name).some(name => name.toLowerCase().includes(search.toLowerCase())))).sort((a, b) => sort === 'price-asc' ? a.price - b.price : sort === 'price-desc' ? b.price - a.price : sort === 'name' ? a.name[locale].localeCompare(b.name[locale], locale) : 0);
+  const cards = (list: Product[]) => list.map(product => <ProductCard key={product.id} product={product} locale={locale} link={link} saved={favorites.includes(product.id)} toggle={() => toggleFavorite(product.id)} />);
   const otherPath = screen === 'home' ? '' : '/' + screen + (id ? '/' + id : '');
   const localeQuery = new URLSearchParams();
   if (screen === 'shop' && activeCategory) localeQuery.set('category', activeCategory.id);
@@ -207,28 +224,37 @@ export function BrandCorner({ locale, screen, id, category, query }: {
           <Image src={assets + '/winter-hero.webp'} alt={ar ? 'إطلالة بكاب شتوي أبيض في استوديو بإضاءة دافئة' : 'A white winter cape styled in a warmly lit studio'} fill sizes="(max-width: 760px) 100vw, 54vw" priority />
         </div>
       </section>
+      <div className="bc-shell bc-service-strip"><span><ShoppingBag size={20} />{ar ? 'تشكيلات متنوعة' : 'Curated collections'}</span><span><Heart size={20} />{ar ? 'احفظي اختياراتك' : 'Save your favorites'}</span><span><Check size={20} />{ar ? 'خطوات طلب بسيطة' : 'Easy checkout'}</span></div>
       <section className="bc-shell bc-space" id="collections">
         {sectionTitle('تسوّقي حسب القسم', 'Shop by category')}
-        <div className="bc-four">
-          {categories.map((entry, index) => <Link className="bc-category" key={entry.id} href={link('shop?category=' + entry.id)}>
-            <div className="bc-category-image"><Image src={assets + '/' + products[index].image} alt="" fill sizes="(max-width: 620px) 48vw, 25vw" /></div>
-            <span>{entry[locale]}{arrow}</span>
-          </Link>)}
+        <div className="bc-category-grid">
+          {categories.map(entry => { const cover = products.find(product => product.category === entry.id)!; return <Link className="bc-category" key={entry.id} href={link('shop?category=' + entry.id)}>
+            <div className="bc-category-image"><ProductMedia product={cover} locale={locale} sizes="(max-width: 620px) 48vw, 22vw" /></div>
+            <span>{entry[locale]}{arrow}</span><small>{visible.filter(product => product.category === entry.id).length} {ar ? 'اختيارات' : 'options'}</small>
+          </Link>; })}
         </div>
       </section>
       <section className="bc-shell bc-space bc-after">
         {sectionTitle('اختيارات من التشكيلة', 'From the collection')}
-        <div className="bc-four">{visible.map(product => <ProductCard key={product.id} product={product} locale={locale} link={link} />)}</div>
+        <div className="bc-four">{cards(visible.filter(product => product.category !== 'sets').slice(0, 8))}</div>
       </section>
-      <section className="bc-shell bc-launch">
-        <div>
-          <h2>{ar ? 'تخيّل Brand Corner بمتجره الخاص' : 'Picture Brand Corner with its own store'}</h2>
-          <p>{ar ? 'العميل يختار ويطلب في نفس المكان، وإنت تراجع المنتجات والطلبات من لوحة واحدة.' : 'Customers can browse and order in one place. You can manage products and orders from one dashboard.'}</p>
-        </div>
-        <a className="bc-button" href={'https://mavvix.com/' + locale + '/contact'}>
-          {ar ? 'اسأل Mavvix عن عرض Black Friday' : 'Ask Mavvix about Black Friday'}{arrow}
-        </a>
+      <section className="bc-shell bc-editorial">
+        <div className="bc-editorial-media"><Image src={assets + '/winter-hero.webp'} alt={ar ? 'إطلالة الشتاء' : 'Winter styling'} fill sizes="(max-width: 720px) 100vw, 50vw" /></div>
+        <div className="bc-editorial-copy"><p className="bc-overline">THE WINTER EDIT</p><h2>{ar ? 'اختاري تفاصيل إطلالتك' : 'Make the look your own'}</h2><p>{ar ? 'من الكاب الشتوي للحقيبة والساعة، نسّقي القطع المفضلة في إطلالة واحدة.' : 'From the winter cape to bags and watches, discover pieces that work beautifully together.'}</p><Link className="bc-button" href={link('shop?category=sets')}>{ar ? 'اكتشفي الأطقم' : 'Explore the sets'}{arrow}</Link></div>
       </section>
+      <section className="bc-shell bc-space">{sectionTitle('هدايا وأطقم مختارة', 'Gifts & coordinated sets')}
+        <div className="bc-four">{cards(visible.filter(product => product.category === 'sets').slice(0, 4))}</div>
+        <Link className="bc-button bc-outline bc-centered" href={link('shop?category=sets')}>{ar ? 'كل الهدايا والأطقم' : 'All gifts & sets'}{arrow}</Link>
+      </section>
+      <section className="bc-shell bc-space">{sectionTitle('تفاصيل تكمل إطلالتك', 'Finishing touches')}
+        <div className="bc-four">{cards(visible.filter(product => ['watches', 'beauty'].includes(product.category)))}</div>
+      </section>
+      <section className="bc-shell bc-faq"><div><p className="bc-overline">SHOPPING GUIDE</p><h2>{ar ? 'تسوّقي بسهولة' : 'Shopping made simple'}</h2><p>{ar ? 'اختاري القسم والمقاس المناسب واحفظي المفضلة أو أضيفي للسلة.' : 'Choose a category and size, save favorites or add to your bag.'}</p><Link className="bc-text-link" href={link('help')}>{ar ? 'دليل الطلبات والتوصيل' : 'Orders & delivery guide'}{arrow}</Link></div><div>
+        <details><summary>{ar ? 'كيف أختار المقاس؟' : 'How do I select a size?'}</summary><p>{ar ? 'اختاري المقاس من صفحة القطعة. القياسات الفعلية تُؤكد مع البراند قبل الشراء.' : 'Choose a size on the product page. Confirm actual measurements with the brand before purchase.'}</p></details>
+        <details><summary>{ar ? 'كيف أعرف سعر التوصيل؟' : 'How is delivery calculated?'}</summary><p>{ar ? 'يظهر تقدير توضيحي أثناء إتمام الطلب حسب المنطقة.' : 'An illustrative estimate appears at checkout based on area.'}</p></details>
+        <details><summary>{ar ? 'كيف أتواصل مع البراند؟' : 'How can I contact the brand?'}</summary><p><a className="bc-text-link" href={facebook} target="_blank" rel="noreferrer">{ar ? 'راسلينا على الصفحة الرسمية بفيسبوك' : 'Message the official Facebook page'}</a></p></details>
+      </div></section>
+      <section className="bc-shell bc-launch"><div><p className="bc-overline">FASHION BRAND CORNER</p><h2>{ar ? 'خلّي كل تفصيلة تعبّر عنك' : 'Let every detail express you'}</h2><p>{ar ? 'اكتشفي المزيد من التشكيلات واحتفظي بالقطع اللي حبيتيها.' : 'Discover more collections and keep the pieces you love.'}</p></div><Link className="bc-button" href={link('shop')}>{ar ? 'ابدئي التسوّق' : 'Start shopping'}{arrow}</Link></section>
     </>;
   } else if (screen === 'shop') {
     content = <section className="bc-shell bc-space">
@@ -244,11 +270,15 @@ export function BrandCorner({ locale, screen, id, category, query }: {
           <button className="bc-icon" aria-label={ar ? 'بحث' : 'Search'}><Search size={18} /></button>
         </form>
       </div>
-      {shown.length ? <div className="bc-four">{shown.map(product => <ProductCard key={product.id} product={product} locale={locale} link={link} />)}</div>
+      <div className="bc-results"><span role="status">{shown.length} {ar ? 'اختيارات' : 'results'}</span><label>{ar ? 'ترتيب حسب' : 'Sort by'} <select value={sort} onChange={event => setSort(event.target.value)}><option value="featured">{ar ? 'المختارة' : 'Featured'}</option><option value="price-asc">{ar ? 'السعر: الأقل أولاً' : 'Price: low to high'}</option><option value="price-desc">{ar ? 'السعر: الأعلى أولاً' : 'Price: high to low'}</option><option value="name">{ar ? 'الاسم' : 'Name'}</option></select></label></div>
+      {shown.length ? <div className="bc-four">{cards(shown)}</div>
         : <p className="bc-panel">{ar ? 'مفيش منتجات مطابقة للبحث.' : 'No products match your search.'}</p>}
     </section>;
+  } else if (screen === 'favorites') {
+    const saved = visible.filter(product => favorites.includes(product.id));
+    content = <section className="bc-shell bc-space"><Heading label={ar ? 'المفضلة' : 'Wishlist'} description={ar ? 'اختياراتك محفوظة على هذا المتصفح.' : 'Your saved picks are kept in this browser.'} />{saved.length ? <div className="bc-four">{cards(saved)}</div> : <div className="bc-panel bc-empty"><Heart size={36} /><p>{ar ? 'احفظي القطع اللي بتحبيها.' : 'Save the pieces you love.'}</p><Link className="bc-button" href={link('shop')}>{ar ? 'تصفّحي المنتجات' : 'Explore products'}{arrow}</Link></div>}</section>;
   } else if (screen === 'product') {
-    content = detail ? <ProductDetail key={detail.id} product={detail} locale={locale} link={link} add={add} /> :
+    content = detail ? <><ProductDetail key={detail.id} product={detail} locale={locale} link={link} add={add} /><section className="bc-shell bc-space">{sectionTitle('قد يعجبك أيضاً', 'You may also like')}<div className="bc-four">{cards([...visible.filter(product => product.id !== detail.id && product.category === detail.category), ...visible.filter(product => product.id !== detail.id && product.category !== detail.category)].slice(0, 4))}</div></section></> :
       <section className="bc-shell bc-space"><Heading label={ar ? 'المنتج غير متاح في المعاينة' : 'Item unavailable in this preview'} />
         <Link className="bc-button" href={link('shop')}>{ar ? 'عرض المنتجات' : 'View products'}</Link></section>;
   } else if (screen === 'cart' || screen === 'checkout') {
@@ -271,7 +301,7 @@ export function BrandCorner({ locale, screen, id, category, query }: {
             <div className="bc-notice"><Check size={17} />{ar ? 'الدفع عند الاستلام · محاكاة فقط' : 'Cash on delivery · simulation only'}</div>
           </form> : <div className="bc-panel">
             {cart.map(line => <div key={line.product + ':' + line.choice} className="bc-cart-line">
-              <Image src={assets + '/' + line.item.image} alt="" width={72} height={84} />
+              <Image src={imagePath(line.item.image)} alt="" width={72} height={84} />
               <div className="bc-cart-name"><Link href={link('product/' + line.product)}>{line.item.name[locale]}</Link><p>{line.option.name[locale]}</p>
                 <div className="bc-stepper">
                   <button type="button" onClick={() => setQuantity(line, line.quantity - 1)} aria-label={ar ? 'تقليل الكمية' : 'Decrease quantity'}><Minus size={15} /></button>
@@ -318,6 +348,7 @@ export function BrandCorner({ locale, screen, id, category, query }: {
     content = <section className="bc-shell bc-space">
       <Heading label={ar ? 'تجربة إدارة المتجر' : 'Store management preview'}
         description={ar ? 'تعديلات الكتالوج والطلبات التجريبية متاحة على المتصفح ده.' : 'Catalogue edits and sample orders are available in this browser.'} />
+      <div className="bc-owner-stats"><div><strong>{items.length}</strong><span>{ar ? 'منتجات وأطقم' : 'Products & sets'}</span></div><div><strong>{visible.length}</strong><span>{ar ? 'معروضة' : 'Visible'}</span></div><div><strong>{state.orders.length}</strong><span>{ar ? 'طلبات تجريبية' : 'Sample orders'}</span></div></div>
       <div className="bc-summary-grid">
         <div className="bc-panel bc-owner">
           <h2>{ar ? 'الكتالوج التجريبي' : 'Sample catalogue'}</h2>
@@ -375,6 +406,7 @@ export function BrandCorner({ locale, screen, id, category, query }: {
           <Link className="bc-icon bc-search-toggle" href={link('shop')} aria-label={ar ? 'بحث في المتجر' : 'Search store'}><Search size={20} /></Link>
           <Link className="bc-language" href={'/' + otherLocale + '/preview/brand-corner' + otherPath + localeSuffix}
             aria-label={ar ? 'English' : 'العربية'}><Globe2 size={17} /><span>{ar ? 'EN' : 'ع'}</span></Link>
+          <Link className="bc-icon" href={link('favorites')} aria-label={ar ? 'المفضلة' : 'Wishlist'}><Heart size={20} /></Link>
           <Link className="bc-bag" href={link('cart')} aria-label={(ar ? 'السلة' : 'Shopping bag') + ' (' + count + ')'}>
             <ShoppingBag size={20} /><span>{count}</span>
           </Link>
@@ -389,6 +421,7 @@ export function BrandCorner({ locale, screen, id, category, query }: {
         <nav aria-label={ar ? 'روابط إضافية' : 'More links'}>
           <Link href={link('about')}>{ar ? 'عن البراند' : 'About'}</Link>
           <Link href={link('help')}>{ar ? 'الطلبات والتوصيل' : 'Orders & delivery'}</Link>
+          <Link href={link('favorites')}>{ar ? 'المفضلة' : 'Wishlist'}</Link>
           <a href={facebook} target="_blank" rel="noreferrer">Facebook</a>
         </nav>
         <div className="bc-footer-preview">
