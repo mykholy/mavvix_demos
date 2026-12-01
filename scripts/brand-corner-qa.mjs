@@ -39,6 +39,11 @@ try {
   const budgetPrices = await page.locator('.bc-product').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('data-price'))));
   assert.ok(budgetPrices.length > 0 && budgetPrices.every(price => price < 500));
   await page.goto(root);
+  await page.locator('.bc-brand-rail').getByRole('link', {name:/Cetaphil/}).click();
+  await page.waitForURL(/brand=Cetaphil/);
+  assert.equal(await page.getByLabel('البراند', {exact:true}).inputValue(),'Cetaphil');
+  assert.equal(await page.locator('.bc-product').count(),4);
+  await page.goto(root);
 
   await page.getByRole('link', { name: 'تسوّقي التشكيلة', exact: true }).click();
   await page.getByRole('heading', { name: 'تسوّقي التشكيلة', exact: true }).waitFor();
