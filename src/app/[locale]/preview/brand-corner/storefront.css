@@ -291,3 +291,14 @@
 }
 @media(max-width:360px){.bc-cart-media{width:45px;height:62px}.bc-campaign-controls{padding-inline:8px}.bc-campaign-arrows button{width:32px}}
 @media(prefers-reduced-motion:reduce){.bc-campaign *, .bc-rail *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Seven category navigation and official contact */
+.bc-category-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.bc-category-grid .bc-category{min-width:0}
+.bc-category-grid .bc-category small{padding-inline:12px}
+.bc-source-note{font-size:.82rem;line-height:1.55;color:var(--bc-muted)}
+.bc-wa-float{position:fixed;bottom:22px;inset-inline-end:22px;z-index:40;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#176b48;color:#fff;box-shadow:0 8px 24px #17241b35;border:1px solid #fff}
+.bc-wa-float:hover{background:#115438;color:white}
+.bc-wa-float:focus-visible{outline:3px solid var(--bc-navy);outline-offset:4px}
+@media(max-width:1350px){.bc-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.bc-desktop-nav{display:none}.bc-mobile-nav{display:flex;justify-content:flex-start;gap:18px;overflow-x:auto;padding-inline:16px;border-top:1px solid var(--bc-line)}.bc-mobile-nav a{flex:0 0 auto}}
+@media(max-width:760px){.bc-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bc-wa-float{bottom:14px;inset-inline-end:14px;width:48px;height:48px}.bc-source-note{font-size:.76rem}}
