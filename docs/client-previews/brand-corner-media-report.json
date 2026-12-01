@@ -699,8 +699,42 @@
       ],
       "errors": [],
       "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/reel/1932225421090297/",
+      "ids": [
+        "white-winter-cape"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/889db34f7a7798dafe798c01.webp",
+          "width": 540,
+          "height": 960,
+          "sha256": "a4444597de0ec2c9d33d663588dd6acd0ddb0c05f73537f6477ec58569029e95",
+          "bytes": 62872
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid06KJmMDT2AmtY59min7SdYj99qZdYvSUkRuuP8BvrGmsc81gcxj55naT4CeDsxFtpl&id=61571109695087",
+      "ids": [
+        "shein-plus-winter-dress"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/8d5f04eaab2917c45e39ef87.webp",
+          "width": 928,
+          "height": 1138,
+          "sha256": "d0acda9ed720840e22c73d12f022b453ccee612c6a06475352f53df06e62b81e",
+          "bytes": 156590
+        }
+      ],
+      "errors": [],
+      "requested": 1
     }
   ],
-  "mappedEntries": 33,
-  "uniqueFiles": 58
+  "mappedEntries": 35,
+  "uniqueFiles": 60
 }
