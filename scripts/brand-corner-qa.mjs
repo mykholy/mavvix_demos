@@ -45,7 +45,8 @@ try {
   assert.equal(await page.locator('.bc-product').count(), 50);
   const illustrationCount = await page.locator('.bc-product[data-concept="true"]').count();
   const sourcePhotoCount = await page.locator('.bc-product[data-original-photo="true"]').count();
-  assert.equal(illustrationCount + sourcePhotoCount, 34);
+  assert.equal(sourcePhotoCount, 35);
+  assert.equal(illustrationCount, 0);
   for (const photo of await page.locator('.bc-product[data-original-photo="true"] .bc-post-photo img').all()) {
     await photo.scrollIntoViewIfNeeded();
     await photo.evaluate(img => img.decode());
