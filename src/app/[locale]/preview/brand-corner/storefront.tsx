@@ -143,7 +143,7 @@ function HeroSlider({ locale, link, campaignImages }: { locale: Locale; link: (p
         <div className="bc-hero-actions"><Link className="bc-button" href={link(slide.to)}>{ar ? slide.arCta : slide.enCta}{next}</Link>
           <a className="bc-text-link" href="#collections">{ar ? 'تصفّحي الأقسام' : 'Browse categories'}<ArrowDown size={16} /></a></div>
       </div>
-      <div className="bc-hero-media"><Image key={slide.key} src={heroPhoto} alt={ar ? slide.ar : slide.en} fill sizes="(max-width: 760px) 100vw, 54vw" priority={index === 0} /></div>
+      <div className="bc-hero-media"><Image key={slide.key} src={heroPhoto} alt={ar ? slide.ar : slide.en} fill sizes="100vw" priority={index === 0} /></div>
     </div>
     <div className="bc-campaign-controls"><span className="bc-campaign-index" aria-live={playing ? 'off' : 'polite'}>{String(index + 1).padStart(2,'0')} / 04</span>
       <div className="bc-campaign-dots">{campaigns.map((entry, i) => <button key={entry.key} type="button" aria-label={(ar ? 'التشكيلة ' : 'Collection ') + (i + 1)} aria-pressed={index === i} onClick={() => change(i)} />)}</div>
@@ -414,7 +414,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
   } else if (screen === 'order') {
     content = <section className="bc-shell bc-space">
       <div className="bc-panel bc-empty"><Check size={40} />
-        <Heading label={receipt ? (ar ? 'اكتملت تجربة الطلب' : 'Checkout preview completed') : (ar ? 'الإيصال غير موجود على المتصفح ده' : 'Receipt unavailable in this browser')} />
+        <Heading label={receipt ? (ar ? 'سجل الطلب المحلي' : 'Local order record') : (ar ? 'الإيصال غير موجود على المتصفح ده' : 'Receipt unavailable in this browser')} />
         {receipt && <><strong dir="ltr">{receipt.id}</strong><p>{receipt.quantity} {ar ? 'منتج' : 'items'} · {money(receipt.total, locale)}</p></>}
         <p className="bc-prose">{ar ? 'هذا سجل محلي قديم وليس تأكيداً لطلب شراء. لإرسال طلب، تواصلي معنا عبر واتساب.' : 'This is a legacy local record, not an order confirmation. Contact us on WhatsApp to request a purchase.'}</p>
         <Link className="bc-button" href={link('shop')}>{ar ? 'رجوع للتسوّق' : 'Continue shopping'}{arrow}</Link>
@@ -422,12 +422,12 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
     </section>;
   } else if (screen === 'owner') {
     content = <section className="bc-shell bc-space">
-      <Heading label={ar ? 'تجربة إدارة المتجر' : 'Store management preview'}
-        description={ar ? 'تعديلات الكتالوج والطلبات التجريبية متاحة على المتصفح ده.' : 'Catalogue edits and sample orders are available in this browser.'} />
-      <div className="bc-owner-stats"><div><strong>{items.length}</strong><span>{ar ? 'منتجات وأطقم' : 'Products & sets'}</span></div><div><strong>{visible.length}</strong><span>{ar ? 'معروضة' : 'Visible'}</span></div><div><strong>{state.orders.length}</strong><span>{ar ? 'طلبات تجريبية' : 'Sample orders'}</span></div></div>
+      <Heading label={ar ? 'إدارة الكتالوج المحلية' : 'Local catalogue management'}
+        description={ar ? 'تعديلات الكتالوج تُحفظ على هذا المتصفح فقط ولا تُنشر على باقي الأجهزة.' : 'Catalogue edits are saved in this browser only and are not published to other devices.'} />
+      <div className="bc-owner-stats"><div><strong>{items.length}</strong><span>{ar ? 'منتجات وأطقم' : 'Products & sets'}</span></div><div><strong>{visible.length}</strong><span>{ar ? 'معروضة' : 'Visible'}</span></div><div><strong>{state.orders.length}</strong><span>{ar ? 'سجلات محلية سابقة' : 'Legacy local records'}</span></div></div>
       <div className="bc-summary-grid">
         <div className="bc-panel bc-owner">
-          <h2>{ar ? 'الكتالوج التجريبي' : 'Sample catalogue'}</h2>
+          <h2>{ar ? 'إدارة المنتجات' : 'Manage products'}</h2>
           {items.map(item => <form key={item.id + ':' + item.price + ':' + item.visible} className="bc-owner-row" onSubmit={event => {
             event.preventDefault();
             const fields = new FormData(event.currentTarget);
@@ -442,13 +442,13 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
           <button className="bc-text-link" onClick={() => {
             saveState(() => initialState);
             router.push(link('shop'));
-          }}>{ar ? 'إعادة ضبط المعاينة' : 'Reset preview'}</button>
+          }}>{ar ? 'إعادة ضبط الإعدادات المحلية' : 'Reset local settings'}</button>
         </div>
         <div className="bc-panel">
-          <h2>{ar ? 'الطلبات التجريبية' : 'Sample orders'}</h2>
+          <h2>{ar ? 'سجلات الطلبات السابقة' : 'Legacy local records'}</h2>
           {state.orders.length ? <ul className="bc-orders">{state.orders.map(order => <li key={order.id}>
             <Link href={link('order/' + order.id)} dir="ltr">{order.id}</Link><strong>{money(order.total, locale)}</strong>
-          </li>)}</ul> : <p className="bc-prose">{ar ? 'كمّلي طلب من المتجر عشان يظهر هنا.' : 'Complete the sample checkout to see an order here.'}</p>}
+          </li>)}</ul> : <p className="bc-prose">{ar ? 'الطلبات الجديدة تُرسل إلى خدمة العملاء عبر واتساب ولا تُسجل هنا.' : 'New requests go to customer care on WhatsApp and are not stored here.'}</p>}
         </div>
       </div>
     </section>;
