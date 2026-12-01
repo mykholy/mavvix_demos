@@ -312,3 +312,8 @@
 .bc-gallery-thumbs button[aria-pressed=true]{outline:2px solid var(--bc-navy);outline-offset:2px}
 .bc-gallery-thumbs img{object-fit:contain}
 .bc-cart-media .bc-post-photo-label{display:none}
+
+/* Preserve the full content of source photographs; no cropped promotional text. */
+.bc-hero[data-post-hero=true] .bc-hero-media{background:linear-gradient(140deg,#e9dfd3,#f8f4ee)}
+.bc-hero[data-post-hero=true] .bc-hero-media img{object-fit:contain!important;object-position:center!important}
+.bc-product-card .bc-post-photo img{object-fit:contain}
