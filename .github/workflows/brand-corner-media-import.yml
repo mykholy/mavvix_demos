@@ -1,11 +1,11 @@
 name: Brand Corner public photo import
 on:
-  push:
-    branches:
-      - feat/brand-corner-store-expansion
+  pull_request:
+    types: [opened, synchronize, reopened]
     paths:
       - '.github/workflows/brand-corner-media-import.yml'
       - 'scripts/brand-corner-media-sources.json'
+      - 'scripts/import-brand-corner-media.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,13 +14,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   import:
-    if: github.ref == 'refs/heads/feat/brand-corner-store-expansion'
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/brand-corner-store-expansion') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/brand-corner-store-expansion')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
