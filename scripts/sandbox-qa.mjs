@@ -509,7 +509,7 @@ try {
   assert.equal((await request(outsider,photoPath)).status(),404);
   assert.equal((await request(tarot,photoPath,{method:'POST',headers:{Origin:base.origin,'Content-Type':'image/webp'},data:Buffer.from('not an image')})).status(),422);
   await tp.goto(preview);
-  await tp.locator('img[src*="/api/tarot-preview/media/TE-001"]').waitFor();
+  await tp.locator('#shop img[src*="/api/tarot-preview/media/TE-001"]').waitFor();
   const other=await outsider.newPage();
   await other.goto(preview);
   assert.equal(await other.getByText('Tarot QA announcement',{exact:true}).count(),0);

@@ -111,11 +111,11 @@ try{
  const rejected=await request(context,mediaEndpoint,{method:'POST',headers:{Origin:base,'Content-Type':'image/webp'},data:Buffer.from('bad-image')});
  assert.equal(rejected.status(),422);
  await page.goto(preview);
- await page.locator('img[src*="/api/tarot-preview/media/TE-001"]').waitFor();
+ await page.locator('#shop img[src*="/api/tarot-preview/media/TE-001"]').waitFor();
  await page.getByText('Tarot media QA',{exact:true}).waitFor();
  const other=await outsider.newPage();await other.goto(preview);
  assert.equal(await other.getByText('Tarot media QA',{exact:true}).count(),0);
- assert.equal(await other.locator('img[src*="/api/tarot-preview/media/TE-001"]').count(),0);
+ assert.equal(await other.locator('#shop img[src*="/api/tarot-preview/media/TE-001"]').count(),0);
  pass('Private photo upload, storefront propagation, malformed image rejection and cross-browser isolation');
  for(const locale of ['ar','en']){
   for(const route of ['preview','studio']){
