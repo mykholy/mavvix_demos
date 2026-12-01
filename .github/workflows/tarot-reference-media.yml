@@ -4,6 +4,10 @@ on:
     paths:
       - 'src/lib/tarot-egypt/reference-photos.json'
       - 'scripts/tarot-media.mjs'
+      - 'scripts/tarot-preview-qa.mjs'
+      - 'src/components/tarot-egypt/**'
+      - 'src/lib/tarot-egypt/**'
+      - 'src/app/api/tarot-preview/**'
       - '.github/workflows/tarot-reference-media.yml'
   workflow_dispatch:
 permissions:
@@ -25,4 +29,40 @@ jobs:
           name: tarot-egypt-licensed-reference-webp
           path: public/assets/tarot-egypt/reference/
           if-no-files-found: error
+          retention-days: 14
+
+  preview-acceptance:
+    needs: reference-media
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SQLITE_DB_PATH: ./data/tarot-qa-live.sqlite
+      MAVVIX_SANDBOX_DB_PATH: ./data/tarot-qa-sandbox.sqlite
+      ADMIN_BOOTSTRAP_EMAIL: qa-operator@mavvix.invalid
+      ADMIN_BOOTSTRAP_PASSWORD: ci-test-only-password-2026-strong
+      MAVVIX_TAROT_QA_PACKAGES: /tmp/tarot-qa
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: tarot-egypt-licensed-reference-webp
+          path: public/assets/tarot-egypt/reference
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run build
+      - run: npm install --prefix /tmp/tarot-qa --no-save playwright@1.56.1
+      - run: /tmp/tarot-qa/node_modules/.bin/playwright install --with-deps chromium
+      - run: node scripts/tarot-preview-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tarot-egypt-browser-captures
+          path: test-results/tarot-preview
+          if-no-files-found: warn
           retention-days: 14

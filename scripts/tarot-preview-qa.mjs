@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {spawn} from 'node:child_process';
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {DatabaseSync} from 'node:sqlite';
+const base='http://127.0.0.1:31469';
+assert.ok(process.env.SQLITE_DB_PATH&&process.env.MAVVIX_SANDBOX_DB_PATH&&process.env.SQLITE_DB_PATH!==process.env.MAVVIX_SANDBOX_DB_PATH,'Use disposable separate databases');
+const {chromium}=await import(pathToFileURL(join(process.env.MAVVIX_TAROT_QA_PACKAGES||'/tmp/tarot-qa','node_modules/playwright/index.mjs')).href);
+const output='test-results/tarot-preview';
+mkdirSync(output,{recursive:true});
+const checks=[],screenshots=[];
+function pass(label){checks.push(label);console.log('PASS '+label);}
+function snapshot(){
+ const db=new DatabaseSync(process.env.SQLITE_DB_PATH,{readOnly:true});
+ try{return Object.fromEntries(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name").all().map(({name})=>[name,db.prepare('SELECT * FROM "'+name.replaceAll('"','""')+'" ORDER BY rowid').all()]));}
+ finally{db.close();}
+}
+let log='',browser;
+const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','31469','-H','127.0.0.1'],{env:{...process.env,MAVVIX_TAROT_PREVIEW:'enabled',MAVVIX_SANDBOX_ORIGIN:base,NEXT_TELEMETRY_DISABLED:'1'},stdio:['ignore','pipe','pipe']});
+for(const s of [server.stdout,server.stderr])s.on('data',v=>{log=(log+v).slice(-12000);});
+try{
+ let ready=false;
+ for(let i=0;i<90;i++){try{if((await fetch(base+'/en/preview/tarot-egypt')).ok){ready=true;break;}}catch{}await sleep(700);}
+ assert.ok(ready,log);
+ const before=snapshot();
+ browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({baseURL:base,reducedMotion:'reduce',viewport:{width:1440,height:900}});
+ const outsider=await browser.newContext({baseURL:base});
+ const page=await context.newPage();
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const preview='/en/preview/tarot-egypt',studio='/en/studio/tarot-egypt';
+ async function request(ctx,endpoint,{headers={},...options}={}){
+  const cookie=(await ctx.cookies()).map(c=>c.name+'='+c.value).join('; ');
+  return ctx.request.fetch(endpoint,{...options,headers:{Cookie:cookie,...headers}});
+ }
+ const post=(ctx,endpoint,data)=>request(ctx,endpoint,{method:'POST',headers:{Origin:base},data});
+ assert.equal((await page.goto(preview)).status(),200);
+ assert.equal(await page.locator('#shop article').count(),48);
+ assert.equal(await page.locator('#gem-guide figure').count(),8);
+ for(const image of await page.locator('#gem-guide img').all()){
+  await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
+  assert.ok(await image.evaluate(el=>el.naturalWidth>0));
+ }
+ assert.equal(await page.locator('#shop img[src*="/assets/tarot-egypt/reference/"]').count(),8);
+ pass('48 sample listings, eight local licensed photos and explicit reference labels');
+ await page.getByRole('textbox',{name:'Search products'}).fill('Amethyst cluster');
+ assert.equal(await page.locator('#shop article').count(),1);
+ await page.getByRole('button',{name:'Add to bag',exact:true}).click();
+ await page.getByRole('button',{name:'Place sample order',exact:true}).click();
+ await page.getByRole('status').filter({hasText:'Sample order saved without payment'}).waitFor();
+ pass('Actual browser checkout saves a sample order without payment');
+ const date=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+ const booking={action:'book',id:randomUUID(),sessionId:'00000000-0000-4000-8000-000000000101',date,slot:'10:00'};
+ const bookingResult=await post(context,'/api/tarot-preview',booking);
+ assert.equal(bookingResult.status(),200,await bookingResult.text());
+ const state=(await bookingResult.json()).state;
+ assert.equal(state.orders.length,1);assert.equal(state.bookings.length,1);
+ assert.equal((await post(context,'/api/tarot-preview',{...booking,id:randomUUID()})).status(),409);
+ assert.equal((await post(context,'/api/tarot-preview',booking)).status(),200);
+ const saved=await post(context,'/api/tarot-preview',{action:'settings',revision:state.revision,settings:{...state.settings,announcement:{ar:'معاينة اختبار الصور',en:'Tarot media QA'}}});
+ assert.equal(saved.status(),200,await saved.text());
+ pass('Atomic booking collision, idempotency and editable brand settings');
+ assert.equal((await page.goto(studio)).status(),200);
+ await page.getByRole('button',{name:'Media library',exact:true}).click();
+ await page.getByLabel('I have permission to use this photograph in the preview.').check();
+ const mediaEndpoint='/api/tarot-preview/media/TE-001';
+ const response=page.waitForResponse(res=>new URL(res.url()).pathname===mediaEndpoint&&res.request().method()==='POST');
+ await page.locator('input[type=file]').setInputFiles('public/assets/tarot-egypt/reference/amethyst.webp');
+ const upload=await response;
+ assert.equal(upload.status(),200,await upload.text());
+ await page.getByRole('status').filter({hasText:'Product image saved'}).waitFor();
+ const stored=await request(context,mediaEndpoint);
+ assert.equal(stored.status(),200);assert.equal(stored.headers()['content-type'],'image/webp');
+ assert.equal((await outsider.request.get(mediaEndpoint)).status(),404);
+ const rejected=await request(context,mediaEndpoint,{method:'POST',headers:{Origin:base,'Content-Type':'image/webp'},data:Buffer.from('bad-image')});
+ assert.equal(rejected.status(),422);
+ await page.goto(preview);
+ await page.locator('img[src*="/api/tarot-preview/media/TE-001"]').waitFor();
+ await page.getByText('Tarot media QA',{exact:true}).waitFor();
+ const other=await outsider.newPage();await other.goto(preview);
+ assert.equal(await other.getByText('Tarot media QA',{exact:true}).count(),0);
+ assert.equal(await other.locator('img[src*="/api/tarot-preview/media/TE-001"]').count(),0);
+ pass('Private photo upload, storefront propagation, malformed image rejection and cross-browser isolation');
+ for(const locale of ['ar','en']){
+  for(const route of ['preview','studio']){
+   await page.goto('/'+locale+'/'+route+'/tarot-egypt');
+   for(const width of [320,390,768,1440]){
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow '+locale+' '+route+' '+width);
+    if(width===390||width===1440){
+     await page.evaluate(()=>window.scrollTo(0,0));
+     const name=locale+'-'+route+'-'+width+'.png';
+     await page.screenshot({path:join(output,name),animations:'disabled',fullPage:route==='studio'});
+     screenshots.push(name);
+    }
+   }
+  }
+ }
+ await page.goto(studio);await page.getByRole('button',{name:'Media library',exact:true}).click();
+ const removed=page.waitForResponse(res=>new URL(res.url()).pathname===mediaEndpoint&&res.request().method()==='POST');
+ await page.getByRole('button',{name:'Remove image',exact:true}).click();
+ assert.equal((await removed).status(),200);
+ assert.equal((await request(context,mediaEndpoint)).status(),404);
+ assert.deepEqual(snapshot(),before,'Preview must not modify the live database');
+ assert.deepEqual(errors,[],'Browser runtime errors');
+ pass('Arabic and English responsive layouts, real browser screenshots, photo removal and live DB isolation');
+}finally{
+ writeFileSync(join(output,'report.json'),JSON.stringify({checks,screenshots,serverLog:log.slice(-3000)},null,2));
+ await browser?.close();server.kill();
+}
