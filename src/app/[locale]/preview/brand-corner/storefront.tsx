@@ -225,8 +225,8 @@ function Heading({ label, description }: { label: string; description?: string }
   return <div className="bc-page-heading"><h1>{label}</h1>{description && <p className="bc-prose">{description}</p>}</div>;
 }
 
-export function BrandCorner({ locale, screen, id, category, query, initialBudget }: {
-  locale: Locale; screen: string; id?: string; category?: string; query?: string; initialBudget?: string;
+export function BrandCorner({ locale, screen, id, category, query, initialBudget, initialBrand }: {
+  locale: Locale; screen: string; id?: string; category?: string; query?: string; initialBudget?: string; initialBrand?: string;
 }) {
   const ar = locale === 'ar';
   const router = useRouter();
@@ -237,7 +237,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
   const [zone, setZone] = useState('cairo');
   const [sort, setSort] = useState('featured');
   const [budget, setBudget] = useState(['under500', 'under1000', 'under2000', 'over1000'].includes(initialBudget ?? '') ? initialBudget! : 'all');
-  const [brandFilter, setBrandFilter] = useState('all');
+  const [brandFilter, setBrandFilter] = useState(typeof initialBrand === 'string' && products.some(item => item.brand === initialBrand) ? initialBrand : 'all');
   const [edit, setEdit] = useState('clothing');
   const favorites = Array.isArray(state.favorites) ? state.favorites : [];
   function toggleFavorite(productId: string) {
@@ -273,6 +273,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
   if (screen === 'shop' && activeCategory) localeQuery.set('category', activeCategory.id);
   if (screen === 'shop' && search) localeQuery.set('q', search);
   if (screen === 'shop' && budget !== 'all') localeQuery.set('budget', budget);
+  if (screen === 'shop' && brandFilter !== 'all') localeQuery.set('brand', brandFilter);
   const localeSuffix = localeQuery.size ? '?' + localeQuery.toString() : '';
 
   function setQuantity(line: Line, quantity: number) {
@@ -339,13 +340,14 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
         <div className="bc-rail">{cards(sourceFirst.filter(product => product.category === edit).slice(0, 8))}</div>
         <Link className="bc-text-link" href={link('shop?category=' + edit)}>{ar ? 'تصفّحي القسم بالكامل' : 'Explore entire collection'}{arrow}</Link>
       </section>
+      <section className="bc-shell bc-brand-strip" aria-label={ar ? 'تسوّقي حسب البراند' : 'Shop by brand'}><div><p className="bc-overline">BRAND DIRECTORY</p><h2>{ar ? 'براندات في تشكيلتنا' : 'Brands in the collection'}</h2></div><div className="bc-brand-rail">{brands.map(brand => <Link key={brand} href={link('shop?brand=' + encodeURIComponent(brand))} lang="en">{brand}<span>{visible.filter(item => item.brand === brand).length}</span></Link>)}</div></section>
       <section className="bc-shell bc-editorial">
-        <div className="bc-editorial-media"><Image src={assets + '/winter-hero.webp'} alt={ar ? 'إطلالة الشتاء' : 'Winter styling'} fill sizes="(max-width: 720px) 100vw, 50vw" /></div>
+        <div className="bc-editorial-media bc-editorial-split">{['shein-leather-jacket','shein-metallic-jacket'].map(id => {const item = products.find(product => product.id === id)!;return <Link key={id} href={link('product/' + id)} aria-label={item.name[locale]}><ProductMedia product={item} locale={locale} sizes="(max-width: 720px) 50vw, 25vw" /></Link>;})}</div>
         <div className="bc-editorial-copy"><p className="bc-overline">THE WINTER EDIT</p><h2>{ar ? 'اختاري تفاصيل إطلالتك' : 'Make the look your own'}</h2><p>{ar ? 'من الكاب الشتوي للجاكيتات والفساتين، اكتشفي موديلات منشورة في تشكيلات البراند.' : 'From the winter cape to jackets and dresses, discover styles published in the brand’s collections.'}</p><Link className="bc-button" href={link('shop?category=clothing')}>{ar ? 'اكتشفي الملابس' : 'Explore clothing'}{arrow}</Link></div>
       </section>
       <section className="bc-shell bc-space">{sectionTitle('هدايا وأطقم مختارة', 'Gifts & coordinated sets')}
-        <div className="bc-four">{cards(sourceFirst.filter(product => product.category === 'sets').slice(0, 4))}</div>
-        <Link className="bc-button bc-outline bc-centered" href={link('shop?category=sets')}>{ar ? 'كل الهدايا والأطقم' : 'All gifts & sets'}{arrow}</Link>
+        <div className="bc-four">{cards(sourceFirst.filter(product => ['sets','watches','accessories'].includes(product.category)).slice(0, 4))}</div>
+        <Link className="bc-button bc-outline bc-centered" href={link('shop?category=sets')}>{ar ? 'شاهدي تشكيلة الهدايا' : 'View gift collection'}{arrow}</Link>
       </section>
       <section className="bc-shell bc-lookbook">
         <div className="bc-lookbook-intro"><p className="bc-overline">STYLE JOURNAL / 01</p><h2>{ar ? 'نسّقي إطلالتك من البداية للنهاية' : 'Style the whole look'}</h2><p>{ar ? 'اختاري من الكاب الأبيض والجاكيت الفضي والفساتين وأطقم الإكسسوارات، ونسّقي إطلالتك.' : 'Choose from the white cape, metallic jacket, dresses and accessory sets to style your look.'}</p><Link className="bc-button" href={link('shop')}>{ar ? 'شاهدي التشكيلة' : 'View collection'}{arrow}</Link></div>
