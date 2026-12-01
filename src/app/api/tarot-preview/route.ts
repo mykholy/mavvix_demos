@@ -4,10 +4,11 @@ import {SANDBOX_COOKIE,SESSION_SECONDS} from '@/lib/sandbox/model';
 import {openSandbox,mutateTarotCommerce} from '@/lib/sandbox/store';
 import {tarotDefaults} from '@/lib/tarot-egypt/content';
 import {actionSchema} from '@/lib/tarot-egypt/commerce';
+import {tarotAllowed,TAROT_ACCESS_COOKIE} from '@/lib/tarot-egypt/access';
 export const runtime='nodejs';
 const json=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'}});
 export async function POST(request:NextRequest){
- if(process.env.MAVVIX_TAROT_PREVIEW!=='enabled')return json({error:'unknown'},404);
+ if(!tarotAllowed(request.headers,request.cookies.get(TAROT_ACCESS_COOKIE)?.value))return json({error:'unknown'},404);
  const host=request.headers.get('host'),origin=process.env.MAVVIX_SANDBOX_ORIGIN||(host&&request.nextUrl.protocol+'//'+host),site=request.headers.get('sec-fetch-site');
  if(!origin||request.headers.get('origin')!==origin||(site&&site!=='same-origin'))return json({error:'origin'},403);
  if(request.headers.get('content-type')?.split(';')[0].trim()!=='application/json')return json({error:'invalid'},415);

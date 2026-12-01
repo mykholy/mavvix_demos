@@ -18,17 +18,25 @@ function snapshot(){
  try{return Object.fromEntries(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name").all().map(({name})=>[name,db.prepare('SELECT * FROM "'+name.replaceAll('"','""')+'" ORDER BY rowid').all()]));}
  finally{db.close();}
 }
+const password=randomUUID()+randomUUID();
+const credentials={username:'tarot',password};
+const authorization='Basic '+Buffer.from('tarot:'+password).toString('base64');
 let log='',browser;
-const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','31469','-H','127.0.0.1'],{env:{...process.env,MAVVIX_TAROT_PREVIEW:'enabled',MAVVIX_SANDBOX_ORIGIN:base,NEXT_TELEMETRY_DISABLED:'1'},stdio:['ignore','pipe','pipe']});
+const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','31469','-H','127.0.0.1'],{env:{...process.env,MAVVIX_TAROT_PREVIEW:'enabled',MAVVIX_TAROT_PREVIEW_PASSWORD:password,MAVVIX_SANDBOX_ORIGIN:base,NEXT_TELEMETRY_DISABLED:'1'},stdio:['ignore','pipe','pipe']});
 for(const s of [server.stdout,server.stderr])s.on('data',v=>{log=(log+v).slice(-12000);});
 try{
  let ready=false;
- for(let i=0;i<90;i++){try{if((await fetch(base+'/en/preview/tarot-egypt')).ok){ready=true;break;}}catch{}await sleep(700);}
+ for(let i=0;i<90;i++){try{if((await fetch(base+'/en/preview/tarot-egypt',{headers:{Authorization:authorization}})).ok){ready=true;break;}}catch{}await sleep(700);}
  assert.ok(ready,log);
  const before=snapshot();
  browser=await chromium.launch({headless:true});
- const context=await browser.newContext({baseURL:base,reducedMotion:'reduce',viewport:{width:1440,height:900}});
- const outsider=await browser.newContext({baseURL:base});
+ const context=await browser.newContext({baseURL:base,httpCredentials:credentials,reducedMotion:'reduce',viewport:{width:1440,height:900}});
+ const outsider=await browser.newContext({baseURL:base,httpCredentials:credentials});
+ const anonymous=await browser.newContext({baseURL:base});
+ for(const route of ['/en/preview/tarot-egypt','/ar/studio/tarot-egypt','/en/preview/tarot-egypt/products/TE-001','/api/tarot-preview/media/TE-001'])assert.equal((await anonymous.request.get(route)).status(),401);
+ for(const route of ['/api/tarot-preview','/api/sandbox/tarot-egypt'])assert.equal((await anonymous.request.post(route,{headers:{Origin:base},data:{action:'open'}})).status(),401);
+ assert.equal((await anonymous.request.get('/en/preview/construction')).status(),200);
+ await anonymous.close();pass('Private preview access challenge protects pages and APIs; existing public sites remain accessible');
  const page=await context.newPage();
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -88,7 +96,8 @@ try{
  await page.getByRole('status').filter({hasText:'Product image saved'}).waitFor();
  const stored=await request(context,mediaEndpoint);
  assert.equal(stored.status(),200);assert.equal(stored.headers()['content-type'],'image/webp');
- assert.equal((await outsider.request.get(mediaEndpoint)).status(),404);
+ await outsider.request.get(preview);
+ assert.equal((await request(outsider,mediaEndpoint)).status(),404);
  const rejected=await request(context,mediaEndpoint,{method:'POST',headers:{Origin:base,'Content-Type':'image/webp'},data:Buffer.from('bad-image')});
  assert.equal(rejected.status(),422);
  await page.goto(preview);
@@ -101,7 +110,7 @@ try{
  for(const locale of ['ar','en']){
   for(const route of ['preview','studio']){
    await page.goto('/'+locale+'/'+route+'/tarot-egypt');
-   for(const width of [320,390,768,1440]){
+   for(const width of [320,360,390,414,768,1024,1280,1440,1920]){
     await page.setViewportSize({width,height:900});
     const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,elements:Array.from(document.querySelectorAll('body *')).map(el=>({tag:el.tagName,classes:typeof el.className==='string'?el.className.slice(0,150):'',left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})).filter(v=>v.left < -1||v.right > innerWidth+1).slice(0,20)}));
     if(overflow.scroll>width){await page.screenshot({path:join(output,'overflow-'+locale+'-'+route+'-'+width+'.png'),animations:'disabled'});console.log('OVERFLOW_DETAIL',JSON.stringify(overflow));}

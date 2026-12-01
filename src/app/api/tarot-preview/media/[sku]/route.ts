@@ -3,18 +3,19 @@ import {checkRateLimit,getRequestIdentity} from '@/lib/security/rate-limit';
 import {SANDBOX_COOKIE,SESSION_SECONDS} from '@/lib/sandbox/model';
 import {openSandbox,readTarotMedia,writeTarotMedia} from '@/lib/sandbox/store';
 import {products,tarotDefaults} from '@/lib/tarot-egypt/content';
+import {tarotAllowed,TAROT_ACCESS_COOKIE} from '@/lib/tarot-egypt/access';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
 const json=(body:object,status=200)=>NextResponse.json(body,{status,headers});
 const enabled=(sku:string)=>process.env.MAVVIX_TAROT_PREVIEW==='enabled'&&products.some(p=>p.id===sku);
 export async function GET(request:NextRequest,{params}:{params:Promise<{sku:string}>}){
- const {sku}=await params;if(!enabled(sku))return json({error:'unknown'},404);
+ const {sku}=await params;if(!enabled(sku)||!tarotAllowed(request.headers,request.cookies.get(TAROT_ACCESS_COOKIE)?.value))return json({error:'unknown'},404);
  const image=readTarotMedia(request.cookies.get(SANDBOX_COOKIE)?.value,sku);
  return image?new NextResponse(Buffer.from(image),{headers:{...headers,'Content-Type':'image/webp'}}):json({error:'unknown'},404);
 }
 export async function POST(request:NextRequest,{params}:{params:Promise<{sku:string}>}){
- const {sku}=await params;if(!enabled(sku))return json({error:'unknown'},404);
+ const {sku}=await params;if(!enabled(sku)||!tarotAllowed(request.headers,request.cookies.get(TAROT_ACCESS_COOKIE)?.value))return json({error:'unknown'},404);
  const host=request.headers.get('host'),origin=process.env.MAVVIX_SANDBOX_ORIGIN||(host&&request.nextUrl.protocol+'//'+host),site=request.headers.get('sec-fetch-site');
  if(!origin||request.headers.get('origin')!==origin||(site&&site!=='same-origin'))return json({error:'origin'},403);
  if(!checkRateLimit('tarot-media:'+getRequestIdentity(request),30).allowed)return json({error:'rateLimit'},429);

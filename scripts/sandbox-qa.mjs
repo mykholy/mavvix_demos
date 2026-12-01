@@ -43,10 +43,12 @@ function tag(message) {
   console.log('PASS ' + message);
 }
 
+const tarotPassword=randomUUID()+randomUUID();
+const tarotCredentials={username:'tarot',password:tarotPassword};
 let browser;
 let serverLog = '';
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', base.port, '-H', base.hostname], {
-  env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', MAVVIX_TAROT_PREVIEW: 'enabled' },
+  env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', MAVVIX_TAROT_PREVIEW: 'enabled', MAVVIX_TAROT_PREVIEW_PASSWORD: tarotPassword },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 for (const stream of [server.stdout, server.stderr]) {
@@ -469,8 +471,8 @@ try {
     console.log('PASS desktop and mobile ' + slug);
   }
   tag('30 bilingual workspaces at nine widths, 120 screenshots and Atlas axe audit in both languages');
-  const tarot = await browser.newContext({baseURL:base.origin,reducedMotion:'reduce'});
-  const outsider = await browser.newContext({baseURL:base.origin,reducedMotion:'reduce'});
+  const tarot = await browser.newContext({baseURL:base.origin,reducedMotion:'reduce',httpCredentials:tarotCredentials});
+  const outsider = await browser.newContext({baseURL:base.origin,reducedMotion:'reduce',httpCredentials:tarotCredentials});
   const tp=await tarot.newPage();
   const tBefore=snapshotLive();
   const preview='/en/preview/tarot-egypt';
@@ -503,7 +505,8 @@ try {
   const savedPhoto=await request(tarot,photoPath,{method:'GET'});
   assert.equal(savedPhoto.status(),200);
   assert.equal(savedPhoto.headers()['content-type'],'image/webp');
-  assert.equal((await outsider.request.get(photoPath)).status(),404);
+  await outsider.request.get(preview);
+  assert.equal((await request(outsider,photoPath)).status(),404);
   assert.equal((await request(tarot,photoPath,{method:'POST',headers:{Origin:base.origin,'Content-Type':'image/webp'},data:Buffer.from('not an image')})).status(),422);
   await tp.goto(preview);
   await tp.locator('img[src*="/api/tarot-preview/media/TE-001"]').waitFor();

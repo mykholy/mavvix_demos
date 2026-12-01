@@ -8,6 +8,10 @@ on:
       - 'src/components/tarot-egypt/**'
       - 'src/lib/tarot-egypt/**'
       - 'src/app/api/tarot-preview/**'
+      - 'src/proxy.ts'
+      - 'src/app/api/sandbox/[slug]/route.ts'
+      - 'src/app/[locale]/preview/tarot-egypt/**'
+      - 'src/app/[locale]/studio/tarot-egypt/**'
       - '.github/workflows/tarot-reference-media.yml'
   workflow_dispatch:
 permissions:

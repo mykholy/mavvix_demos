@@ -3,6 +3,7 @@ import { checkRateLimit, getRequestIdentity } from '@/lib/security/rate-limit';
 import { SANDBOX_COOKIE, SESSION_SECONDS, sandboxActionSchema } from '@/lib/sandbox/model';
 import { getSandboxSector } from '@/lib/sandbox/seeds';
 import { tarotDefaults } from '@/lib/tarot-egypt/content';
+import {tarotAllowed,TAROT_ACCESS_COOKIE} from '@/lib/tarot-egypt/access';
 import { openSandbox, writeSandbox } from '@/lib/sandbox/store';
 
 export const runtime = 'nodejs';
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) return json({ error: 'tooLarge' }, 413);
 
   const { slug } = await params;
-  const sector = getSandboxSector(slug) ?? (slug === 'tarot-egypt' && process.env.MAVVIX_TAROT_PREVIEW === 'enabled' ? { defaults: tarotDefaults } : null);
+  const sector = getSandboxSector(slug) ?? (slug === 'tarot-egypt' && tarotAllowed(request.headers,request.cookies.get(TAROT_ACCESS_COOKIE)?.value) ? { defaults: tarotDefaults } : null);
   if (!sector) return json({ error: 'unknown' }, 404);
   const throttle = checkRateLimit(`sandbox:${getRequestIdentity(request)}`, 120);
   if (!throttle.allowed) {
