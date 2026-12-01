@@ -16,12 +16,15 @@ concurrency:
 jobs:
   storefront:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
     timeout-minutes: 15
     env:
       SQLITE_DB_PATH: ./data/mavvix-demo.sqlite
       ADMIN_BOOTSTRAP_EMAIL: qa-operator@mavvix.invalid
       ADMIN_BOOTSTRAP_PASSWORD: ci-test-only-password-2026-strong
       NEXT_TELEMETRY_DISABLED: '1'
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       MAVVIX_VISUAL_QA_PACKAGES: /tmp/mavvix-visual-qa
       BRAND_CORNER_QA_URL: http://127.0.0.1:31528
       BRAND_CORNER_QA_OUTPUT: test-results/brand-corner
@@ -37,7 +40,6 @@ jobs:
         run: |
           npm ci
           npm install --prefix /tmp/mavvix-visual-qa --no-save --no-package-lock playwright@1.58.2 axe-core@4.10.3
-          /tmp/mavvix-visual-qa/node_modules/.bin/playwright install --with-deps chromium
       - name: Verify local image library
         run: |
           node --input-type=module <<'NODE'
