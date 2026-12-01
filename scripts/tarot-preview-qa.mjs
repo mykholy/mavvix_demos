@@ -103,7 +103,9 @@ try{
    await page.goto('/'+locale+'/'+route+'/tarot-egypt');
    for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:900});
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow '+locale+' '+route+' '+width);
+    const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,elements:Array.from(document.querySelectorAll('body *')).map(el=>({tag:el.tagName,classes:typeof el.className==='string'?el.className.slice(0,150):'',left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})).filter(v=>v.left < -1||v.right > innerWidth+1).slice(0,20)}));
+    if(overflow.scroll>width){await page.screenshot({path:join(output,'overflow-'+locale+'-'+route+'-'+width+'.png'),animations:'disabled'});console.log('OVERFLOW_DETAIL',JSON.stringify(overflow));}
+    assert.ok(overflow.scroll<=width,'Overflow '+locale+' '+route+' '+width);
     if(width===390||width===1440){
      await page.evaluate(()=>window.scrollTo(0,0));
      const name=locale+'-'+route+'-'+width+'.png';
