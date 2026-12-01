@@ -345,3 +345,5 @@
 .bc-product,.bc-category{border-radius:3px;background:#fffdf9}.bc-product-image{aspect-ratio:4/5;background:#f5efe8}.bc-post-photo{background:#f5efe8}.bc-product-info{padding:14px}.bc-product h3{line-height:1.5}.bc-product .bc-meta{color:#64564d}
 @media(max-width:760px){.bc-editorial-collections{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bc-campaign .bc-hero[data-campaign-art=true]{min-height:0}.bc-campaign .bc-hero-copy{padding:24px 18px 28px}.bc-campaign .bc-hero-copy h1{font-size:clamp(2rem,8vw,3rem)}.bc-hero-media{aspect-ratio:16/9}.bc-product-info{padding:10px}.bc-editorial-tile .bc-overline{font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){.bc-editorial-tile img{transition:none}}
+
+.bc-price-hint{display:block;color:#64564d;font-weight:500;font-size:.72rem;margin-block:3px}.bc-detail .bc-price-hint{font-size:.82rem}.bc-summary>.bc-prose{font-size:.82rem;line-height:1.6;margin-block:12px}.bc-cart-line>strong{font-size:.9rem}
