@@ -35,7 +35,6 @@ export const categories = [
 ] as const;
 
 export const imagePath = (image: string) => image.startsWith('/') ? image : assets + '/' + image;
-const sizes = ['S', 'M', 'L', 'XL'].map(size => ({ id: size, name: { ar: size, en: size } }));
 const option = (ar: string, en: string): Choice[] => [{ id: 'standard', name: { ar, en } }];
 
 export const products: Product[] = [
