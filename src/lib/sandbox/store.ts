@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { defaults as tarotCommerceDefaults, evolve, type Commerce, type Action } from '../tarot-egypt/commerce';
 import { MAX_WORKSPACE_BYTES, SESSION_SECONDS, type SandboxSnapshot, type SandboxWorkspace } from './model';
 
 const MAX_SESSIONS = 500;
@@ -138,4 +139,37 @@ export function writeSandbox(token: string | undefined, slug: string, revision: 
       .run(document, hash, slug);
     return { snapshot: { workspace, revision: revision + 1 } };
   });
+}
+
+/** Private, expiring Tarot commerce state. Same SQLite connection and session FK as the studio. */
+function tarotTable(connection:DatabaseSync){
+ connection.exec(`CREATE TABLE IF NOT EXISTS sandbox_tarot_commerce (
+ token_hash TEXT PRIMARY KEY REFERENCES sandbox_sessions(token_hash) ON DELETE CASCADE,
+ document TEXT NOT NULL CHECK(length(CAST(document AS BLOB)) <= 262144)
+ )`);
+}
+export function readTarotCommerce(token:string|undefined):Commerce {
+ const hash=tokenHash(token);if(!hash)return tarotCommerceDefaults;
+ const connection=database();tarotTable(connection);
+ const row=connection.prepare(`SELECT c.document FROM sandbox_tarot_commerce c JOIN sandbox_sessions s USING(token_hash)
+ JOIN sandbox_workspaces w ON w.token_hash=s.token_hash AND w.slug='tarot-egypt'
+ WHERE c.token_hash=? AND s.expires_at>?`).get(hash,Date.now());
+ return row?JSON.parse(String(row.document)) as Commerce:tarotCommerceDefaults;
+}
+export function mutateTarotCommerce(token:string|undefined,action:Action){
+ const hash=tokenHash(token);if(!hash)return {error:'expired'} as const;
+ return transaction((connection,now)=>{
+  tarotTable(connection);
+  const workspace=connection.prepare(`SELECT w.document FROM sandbox_workspaces w JOIN sandbox_sessions s USING(token_hash)
+  WHERE w.slug='tarot-egypt' AND w.token_hash=? AND s.expires_at>?`).get(hash,now);
+  if(!workspace)return {error:'expired'} as const;
+  const row=connection.prepare('SELECT document FROM sandbox_tarot_commerce WHERE token_hash=?').get(hash);
+  const state=row?JSON.parse(String(row.document)) as Commerce:tarotCommerceDefaults;
+  const sessions=(JSON.parse(String(workspace.document)) as SandboxWorkspace).catalog;
+  const result=evolve(state,action,sessions,new Date(now));
+  if('error' in result)return result;
+  const document=JSON.stringify(result.state);if(Buffer.byteLength(document)>262144)return {error:'capacity'} as const;
+  connection.prepare('INSERT INTO sandbox_tarot_commerce(token_hash,document) VALUES(?,?) ON CONFLICT(token_hash) DO UPDATE SET document=excluded.document').run(hash,document);
+  return result;
+ });
 }

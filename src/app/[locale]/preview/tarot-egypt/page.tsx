@@ -3,6 +3,6 @@ import { TarotExperience } from '@/components/tarot-egypt/TarotExperience';
 export const dynamic='force-dynamic';
 export const metadata={title:'Tarot Egypt | Private preview',robots:{index:false,follow:false}};
 export default async function Page({params}:{params:Promise<{locale:string}>}) {
- const {locale,initial}=await tarotPreview((await params).locale);
- return <TarotExperience locale={locale} initial={initial}/>;
+ const {locale,initial,commerce}=await tarotPreview((await params).locale);
+ return <TarotExperience locale={locale} initial={initial} commerce={commerce}/>;
 }
