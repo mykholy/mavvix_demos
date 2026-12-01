@@ -61,6 +61,15 @@ jobs:
             assert.ok(media.images.length>0);
             assert.ok(media.images.every(p=>files.has(p)&&existsSync('public'+p)));
           }
+          const campaignRoot='public/assets/client-previews/brand-corner/campaign/';
+          const campaign=JSON.parse(readFileSync(campaignRoot+'manifest.json','utf8'));
+          assert.equal(Object.keys(campaign).length,8);
+          for(const [name,m] of Object.entries(campaign)){
+            assert.match(name,/^(hero|collection)-[a-z]+\.webp$/);
+            const bytes=readFileSync(campaignRoot+name);
+            assert.equal(bytes.length,m.bytes);
+            assert.equal(createHash('sha256').update(bytes).digest('hex'),m.sha256);
+          }
           NODE
       - name: Prepare database and production build
         run: |
