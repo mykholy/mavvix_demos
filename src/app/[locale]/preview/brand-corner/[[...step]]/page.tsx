@@ -5,7 +5,7 @@ import { BrandCorner } from '../storefront';
 import { assets, products } from '../catalogue';
 import '../storefront.css';
 
-const pages = new Set(['shop', 'cart', 'checkout', 'order', 'about', 'help', 'owner']);
+const pages = new Set(['shop', 'cart', 'checkout', 'order', 'about', 'help', 'owner', 'favorites']);
 
 type Input = {
   params: Promise<{ locale: string; step?: string[] }>;
