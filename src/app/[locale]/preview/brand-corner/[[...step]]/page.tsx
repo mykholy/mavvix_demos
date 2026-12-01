@@ -9,7 +9,7 @@ const pages = new Set(['shop', 'cart', 'checkout', 'order', 'about', 'help', 'ow
 
 type Input = {
   params: Promise<{ locale: string; step?: string[] }>;
-  searchParams: Promise<{ category?: string; q?: string; budget?: string }>;
+  searchParams: Promise<{ category?: string; q?: string; budget?: string; brand?: string }>;
 };
 
 export async function generateMetadata({ params }: Input): Promise<Metadata> {
@@ -34,5 +34,5 @@ export default async function Preview({ params, searchParams }: Input) {
     : screen === 'home' ? step.length > 0 : step.length !== 1 || !pages.has(screen)) notFound();
 
   const query = screen === 'shop' ? await searchParams : {};
-  return <BrandCorner key={locale + ':' + screen + ':' + (id ?? '') + ':' + (query.budget ?? '')} initialBudget={query.budget} locale={locale as Locale} screen={screen} id={id} category={query.category} query={query.q} />;
+  return <BrandCorner key={locale + ':' + screen + ':' + (id ?? '') + ':' + (query.budget ?? '') + ':' + (query.brand ?? '')} initialBrand={query.brand} initialBudget={query.budget} locale={locale as Locale} screen={screen} id={id} category={query.category} query={query.q} />;
 }
