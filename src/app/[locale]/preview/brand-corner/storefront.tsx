@@ -104,7 +104,7 @@ function HeroSlider({ locale, link }: { locale: Locale; link: (path?: string) =>
   const [playing, setPlaying] = useState(false);
   const [hovered, setHovered] = useState(false);
   useEffect(() => {
-    if (!playing || hovered) return;
+    if (!playing || hovered || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setInterval(() => setIndex(i => (i + 1) % campaigns.length), 6500);
     return () => window.clearInterval(timer);
   }, [playing, hovered]);
@@ -197,8 +197,8 @@ function Heading({ label, description }: { label: string; description?: string }
   return <div className="bc-page-heading"><h1>{label}</h1>{description && <p className="bc-prose">{description}</p>}</div>;
 }
 
-export function BrandCorner({ locale, screen, id, category, query }: {
-  locale: Locale; screen: string; id?: string; category?: string; query?: string;
+export function BrandCorner({ locale, screen, id, category, query, initialBudget }: {
+  locale: Locale; screen: string; id?: string; category?: string; query?: string; initialBudget?: string;
 }) {
   const ar = locale === 'ar';
   const router = useRouter();
@@ -208,7 +208,7 @@ export function BrandCorner({ locale, screen, id, category, query }: {
   const [couponError, setCouponError] = useState(false);
   const [zone, setZone] = useState('cairo');
   const [sort, setSort] = useState('featured');
-  const [budget, setBudget] = useState('all');
+  const [budget, setBudget] = useState(['under500', 'under1000', 'under2000', 'over1000'].includes(initialBudget ?? '') ? initialBudget! : 'all');
   const [mediaFilter, setMediaFilter] = useState('all');
   const [edit, setEdit] = useState('clothing');
   const favorites = Array.isArray(state.favorites) ? state.favorites : [];
@@ -233,13 +233,14 @@ export function BrandCorner({ locale, screen, id, category, query }: {
   const search = typeof query === 'string' ? query.trim().slice(0, 80) : '';
   const shown = visible.filter(item => (!activeCategory || item.category === activeCategory.id)
     && (!search || Object.values(item.name).some(name => name.toLowerCase().includes(search.toLowerCase())) || item.sku?.toLowerCase().includes(search.toLowerCase()))
-    && (budget === 'all' || (budget === 'under500' ? item.price < 500 : budget === 'under1000' ? item.price < 1000 : item.price >= 1000))
+    && (budget === 'all' || (budget === 'under500' ? item.price < 500 : budget === 'under1000' ? item.price < 1000 : budget === 'under2000' ? item.price < 2000 : item.price >= 1000))
     && (mediaFilter === 'all' || (mediaFilter === 'concept' ? !!item.concept : !item.concept))).sort((a, b) => sort === 'price-asc' ? a.price - b.price : sort === 'price-desc' ? b.price - a.price : sort === 'name' ? a.name[locale].localeCompare(b.name[locale], locale) : 0);
   const cards = (list: Product[]) => list.map(product => <ProductCard key={product.id} product={product} locale={locale} link={link} saved={favorites.includes(product.id)} toggle={() => toggleFavorite(product.id)} />);
   const otherPath = screen === 'home' ? '' : '/' + screen + (id ? '/' + id : '');
   const localeQuery = new URLSearchParams();
   if (screen === 'shop' && activeCategory) localeQuery.set('category', activeCategory.id);
   if (screen === 'shop' && search) localeQuery.set('q', search);
+  if (screen === 'shop' && budget !== 'all') localeQuery.set('budget', budget);
   const localeSuffix = localeQuery.size ? '?' + localeQuery.toString() : '';
 
   function setQuantity(line: Line, quantity: number) {
@@ -316,14 +317,14 @@ export function BrandCorner({ locale, screen, id, category, query }: {
       </section>
       <section className="bc-shell bc-lookbook">
         <div className="bc-lookbook-intro"><p className="bc-overline">STYLE JOURNAL / 01</p><h2>{ar ? 'نسّقي إطلالتك من البداية للنهاية' : 'Style the whole look'}</h2><p>{ar ? 'اختاري القطع معاً من الكاب إلى الشنطة والساعة ولمسة اللون.' : 'Pair the cape, bag, watch and a finishing touch of color.'}</p><Link className="bc-button" href={link('product/complete-look')}>{ar ? 'شاهدي الطقم الكامل' : 'View complete look'}{arrow}</Link></div>
-        <div className="bc-lookbook-grid">{products.slice(0,4).map(product => <Link key={product.id} href={link('product/' + product.id)} className="bc-lookbook-item"><div><ProductMedia product={product} locale={locale} sizes="(max-width: 760px) 45vw, 22vw" /></div><span>{product.name[locale]}{arrow}</span></Link>)}</div>
+        <div className="bc-lookbook-grid">{visible.filter(product => !product.concept && ['white-winter-cape','midnight-bag','gold-watch','rosewood-lip'].includes(product.id)).map(product => <Link key={product.id} href={link('product/' + product.id)} className="bc-lookbook-item"><div><ProductMedia product={product} locale={locale} sizes="(max-width: 760px) 45vw, 22vw" /></div><span>{product.name[locale]}{arrow}</span></Link>)}</div>
       </section>
       <section className="bc-shell bc-space">{sectionTitle('أفكار جديدة للكتالوج', 'New catalogue concepts')}
         <p className="bc-prose bc-section-description">{ar ? 'تصورات مقترحة للتشكيلة الجديدة، تحتاج اعتماد الصور والأسعار من البراند.' : 'Proposed additions for the next collection; photographs and prices require brand approval.'}</p>
         <div className="bc-four">{cards(visible.filter(product => product.concept).filter((product, i, all) => all.findIndex(item => item.category === product.category) === i))}</div>
       </section>
       <section className="bc-shell bc-space">{sectionTitle('اختيارات بأسعار متنوعة', 'Discover by price')}
-        <div className="bc-budget-grid">{[{max:500,ar:'أقل من 500 جنيه',en:'Under EGP 500'},{max:1000,ar:'أقل من 1,000 جنيه',en:'Under EGP 1,000'},{max:2000,ar:'أقل من 2,000 جنيه',en:'Under EGP 2,000'}].map((tier,i) => {const item = visible.find(product => !product.concept && product.price < tier.max && (i === 0 || product.price >= (i === 1 ? 500 : 1000)));return <Link className="bc-budget-card" key={tier.max} href={link('shop')}><span>0{i+1} / PRICE EDIT</span><h3>{ar ? tier.ar : tier.en}</h3><p>{visible.filter(product => product.price < tier.max).length} {ar ? 'اختياراً مقترحاً' : 'sample choices'}</p>{item && <div className="bc-budget-media"><ProductMedia product={item} locale={locale} sizes="(max-width: 760px) 90vw, 30vw" /></div>}<span>{ar ? 'استكشفي المنتجات' : 'Explore products'}{arrow}</span></Link>;})}</div>
+        <div className="bc-budget-grid">{[{max:500,ar:'أقل من 500 جنيه',en:'Under EGP 500'},{max:1000,ar:'أقل من 1,000 جنيه',en:'Under EGP 1,000'},{max:2000,ar:'أقل من 2,000 جنيه',en:'Under EGP 2,000'}].map((tier,i) => {const item = visible.find(product => !product.concept && product.price < tier.max && (i === 0 || product.price >= (i === 1 ? 500 : 1000)));return <Link className="bc-budget-card" key={tier.max} href={link('shop?budget=under' + tier.max)}><span>0{i+1} / PRICE EDIT</span><h3>{ar ? tier.ar : tier.en}</h3><p>{visible.filter(product => product.price < tier.max).length} {ar ? 'اختياراً مقترحاً' : 'sample choices'}</p>{item && <div className="bc-budget-media"><ProductMedia product={item} locale={locale} sizes="(max-width: 760px) 90vw, 30vw" /></div>}<span>{ar ? 'استكشفي المنتجات' : 'Explore products'}{arrow}</span></Link>;})}</div>
       </section>
       <section className="bc-shell bc-space">{sectionTitle('تفاصيل تكمل إطلالتك', 'Finishing touches')}
         <div className="bc-four">{cards(visible.filter(product => ['watches', 'beauty'].includes(product.category)).slice(0, 8))}</div>
@@ -351,7 +352,7 @@ export function BrandCorner({ locale, screen, id, category, query }: {
         </form>
       </div>
       <div className="bc-results"><span role="status">{shown.length} {ar ? 'اختيارات' : 'results'}</span><label>{ar ? 'ترتيب حسب' : 'Sort by'} <select value={sort} onChange={event => setSort(event.target.value)}><option value="featured">{ar ? 'المختارة' : 'Featured'}</option><option value="price-asc">{ar ? 'السعر: الأقل أولاً' : 'Price: low to high'}</option><option value="price-desc">{ar ? 'السعر: الأعلى أولاً' : 'Price: high to low'}</option><option value="name">{ar ? 'الاسم' : 'Name'}</option></select></label></div>
-      <div className="bc-extra-filters"><label>{ar ? 'نطاق السعر' : 'Price range'}<select value={budget} onChange={event => setBudget(event.target.value)}><option value="all">{ar ? 'كل الأسعار' : 'Any price'}</option><option value="under500">{ar ? 'أقل من 500' : 'Under 500'}</option><option value="under1000">{ar ? 'أقل من 1000' : 'Under 1000'}</option><option value="over1000">{ar ? '1000 فأكثر' : '1000 and above'}</option></select></label><label>{ar ? 'نوع العرض' : 'Media type'}<select value={mediaFilter} onChange={event => setMediaFilter(event.target.value)}><option value="all">{ar ? 'الكل' : 'All'}</option><option value="photo">{ar ? 'صور توضيحية' : 'Illustrative photography'}</option><option value="concept">{ar ? 'تصورات مقترحة' : 'Proposed concepts'}</option></select></label><button type="button" className="bc-text-link" onClick={() => { setSort('featured'); setBudget('all'); setMediaFilter('all'); router.push(link('shop')); }}>{ar ? 'إعادة ضبط الفلاتر' : 'Reset filters'}</button></div>
+      <div className="bc-extra-filters"><label>{ar ? 'نطاق السعر' : 'Price range'}<select value={budget} onChange={event => setBudget(event.target.value)}><option value="all">{ar ? 'كل الأسعار' : 'Any price'}</option><option value="under500">{ar ? 'أقل من 500' : 'Under 500'}</option><option value="under1000">{ar ? 'أقل من 1000' : 'Under 1000'}</option><option value="under2000">{ar ? 'أقل من 2000' : 'Under 2000'}</option><option value="over1000">{ar ? '1000 فأكثر' : '1000 and above'}</option></select></label><label>{ar ? 'نوع العرض' : 'Media type'}<select value={mediaFilter} onChange={event => setMediaFilter(event.target.value)}><option value="all">{ar ? 'الكل' : 'All'}</option><option value="photo">{ar ? 'صور توضيحية' : 'Illustrative photography'}</option><option value="concept">{ar ? 'تصورات مقترحة' : 'Proposed concepts'}</option></select></label><button type="button" className="bc-text-link" onClick={() => { setSort('featured'); setBudget('all'); setMediaFilter('all'); router.push(link('shop')); }}>{ar ? 'إعادة ضبط الفلاتر' : 'Reset filters'}</button></div>
       {shown.length ? <div className="bc-four">{cards(shown)}</div>
         : <p className="bc-panel">{ar ? 'مفيش منتجات مطابقة للبحث.' : 'No products match your search.'}</p>}
     </section>;
