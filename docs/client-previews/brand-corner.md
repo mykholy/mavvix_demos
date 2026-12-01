@@ -1,41 +1,31 @@
-# Fashion Brand Corner preview
+# Fashion Brand Corner — client storefront preview
 
-Arabic entry point is `/ar/preview/brand-corner`. An English version is available from the header.
+## Scope and entry points
 
-The route is unlisted and uses noindex. The browser stores the simulated cart, coupon, catalogue edits and receipts locally. Checkout details are transient. The demo performs zero payment, shipping and messaging requests.
+Arabic: `/ar/preview/brand-corner`; English: `/en/preview/brand-corner`. This is a noindex, unlisted **preview**, not an authenticated private portal or production checkout. Local browser state supports a wishlist, shopping bag, sample coupon, transient checkout and receipt, and owner price/visibility controls. No payment or shipping requests are performed. WhatsApp and Facebook links require voluntary clicks. Production prices, stock, exact variants, fulfillment policies, image reuse rights and payment integration require client approval.
 
-The profile logo is copied unchanged from the official Facebook page's public Open Graph image. The source identified Fashion Brand Corner and its original gold and navy identity. The featured white winter cape is based on a published Brand Corner reel. The other three items are illustrative. All prices, variants, coupon and shipping fees are examples. [Official winter cape reel](https://www.facebook.com/reel/1932225421090297/)  [Official Fashion Brand Corner page](https://www.facebook.com/people/Fashion-Brand-Corner/61571109695087/)
+## Catalogue and evidence
 
-## Image assets
+As of December 1, 2026: **50 unique catalogue entries, 60 unique local WebP images and seven departments**. All 50 entries link to public publications by Fashion Brand Corner. The catalogue includes individual styles visible in publication albums, posted product records, and several collection enquiry entries; it is not a verified inventory export or 50 independently verified SKUs. The 15 illustrative offers from the preceding draft were replaced by 11 clothing styles and four watch/accessory sets visible in already-imported official publication albums. No replica-branded sunglasses were imported. Gift packaging and contents are not promised: the original album includes images stating that the box is not included.
 
-OpenAI ImageGen generated five original photographs. Their compressed WebP copies are in `public/assets/client-previews/brand-corner`.
+- Official page: https://www.facebook.com/profile.php?id=61571109695087
+- Official winter cape reel: https://www.facebook.com/reel/1932225421090297/
+- The page's published WhatsApp: https://wa.me/201505620304
+- Catalogue: `src/app/[locale]/preview/brand-corner/catalogue.ts`
+- Product-to-source photo mapping: `src/app/[locale]/preview/brand-corner/source-media.json`
+- Original download evidence (35 mapped entries, before album styles were split into 50): `docs/client-previews/brand-corner-media-report.json`
+- Media: `public/assets/client-previews/brand-corner/source/`
+- Import workflow runs 46583158681 and 46583766670; final artifact 15456585447.
+- Every local file has the recorded length and SHA-256; the route-specific CI verifies them against the report. Images shared by several items are publication reference imagery, not proof of exact stock, authenticity, or current availability. Historical promotions printed on source images are not current offers. Unknown prices and variants are deliberately illustrative and clearly labeled in the preview.
 
-- `winter-hero.webp` — Photoreal fashion editorial of an original model wearing the cape shown in the brand reel. Preserve the long white drape, plush collar and ivory front ribbon in warm limestone studio light. Use an original model, pose and set.
-- `winter-cape.webp` — Full-length studio product photo of the referenced cape on a headless linen dress form. Preserve the open front, plush collar, ribbon and long white drape.
-- `bag.webp` — Structured dark navy mini shoulder bag with gold hardware.
-- `watch.webp` — Rectangular ivory-dial watch with a slim gold-tone bracelet.
-- `lip.webp` — Rosewood lipstick in plain satin gold packaging with navy cap.
+The initial generated logo-adjacent editorial and packshot files remain as fallback legacy assets only; product photos are now local publication media. The logo is the publicly published profile logo. The one-time import workflow and expiring CDN URL manifest were retired. `scripts/import-brand-corner-media.py` requires a fresh authorized local manifest to re-run. No runtime Facebook CDN dependency.
 
-The four catalogue photos use a shared portrait packshot prompt with warm ivory marble, pale beige, satin gold, soft directional daylight, centered composition, realistic detail and no text or logos.
+## Storefront
 
-## Browser verification
+Seven departments, four accessible bilingual hero campaigns using official source media, category cards, discovery rail, brand directory and deep links, editorial winter diptych, lookbook, recent publications, skincare, price bands, gift sets, FAQ, contact, related items, image galleries, brand/price/search filtering, local wishlist and cart, simulated checkout, and browser-local owner price/visibility management. Layout is designed for AR/EN RTL/LTR and mobile/desktop. The sample cape size choices are explicitly labeled preview selections.
 
-Start the built application on localhost port 31528 and run `node scripts/brand-corner-qa.mjs` with `MAVVIX_VISUAL_QA_PACKAGES` pointing to the same pinned Playwright and axe packages used by existing visual QA. The test covers both languages, search and filters, a product size, bag persistence, the sample coupon, checkout totals, receipt isolation and catalogue edits.
+## QA and security
 
-## Expanded storefront
+Workflow `.github/workflows/brand-corner-qa.yml` runs the exact storefront route in the pinned Playwright browser container, verifies the 50 media mappings and 60 file hashes, exercises AR mobile and EN desktop, gallery controls, brand deep-link and filter, price filter, wishlist, checkout, isolated receipts and owner changes, and captures screenshots plus axe accessibility results. The project's standard source/build, visual and dependency workflows remain unchanged. The cross-spawn lockfile entry was upgraded to 7.1.0 using verified npm registry metadata for CVE-2026-137199 (GHSA-ghv9-86vm-4v8m).
 
-The expanded catalogue contains 16 illustrative entries: the four original individual items, two additional design concepts using existing CC0/public-domain museum reference photography, four same-item multipacks, and six coordinated sets made from original packshots. The museum references are Callot Soeurs / Metropolitan Museum of Art (CC0) and Tiffany & Co. / Walters Art Museum (public domain), with links on each item and full provenance in docs/30-verticals/media/ecommerce.media-manifest.json. These are not verified Brand Corner inventory; all sample prices and availability require approval. No additional independent original product photography has been obtained.
-
-Five departments, richer home merchandising, editorial and gift sections, FAQ, related products, sorting, browser-local wishlist and owner statistics. Keep noindex and simulated checkout. Production build and updated browser QA must pass before sharing the revision.
-
-## Source-backed catalogue update — 1 December 2026
-
-Read the public page at https://www.facebook.com/profile.php?id=61571109695087 through its public post/reel retrieval provider. Reviewed posts and reels dated August–November 2026. The 50 catalogue entries comprise 35 source-linked entries (including the original white cape and collection enquiry entries) and 15 explicitly illustrative entries from the earlier preview. Source-backed records carry the original public permalink, publication date, brand, posted sizes when specified and a paraphrased description. The 34 new records use vector illustrations, NOT original photography; the signed Facebook media URLs were not stable local assets and could not be downloaded in this environment. No external temporary CDN URLs are embedded. An enquiry entry is not an individual confirmed SKU. Prices, quantities, colour renderings, stock, historical sizes and delivery fees are illustrative/unconfirmed; do not represent them as an active offer. No replica-branded eyewear items were imported. The public WhatsApp link https://wa.me/201505620304 was listed in the page's 7 October 2026 post (https://www.facebook.com/permalink.php?story_fbid=pfbid06avXexjh5zfpSMeKiFtrsxr85zYzWNFYaFjg4qNN2cRzAk6qXEAZFLqWrqU3x1u6l&id=61571109695087). Clicking a link is voluntary; no automatic outbound messaging.
-
-Seven departments, four manually controlled bilingual hero campaigns with optional rotation and reduced-motion support, discovery rails, editorial lookbook, beauty section, recent publications, budget collections and social contact. Browser tests extended to cover 50 entries and 35 source-linked items, navigation, filters and source date. Before client handoff: obtain authorised original product photographs and confirmed prices/stock; complete production build and browser QA on the exact PR head. The store remains an unlisted preview and checkout is simulated.
-
-## Official media capture completed — 1 December 2026
-
-The 35 publication-linked entries now have 60 unique local WebP images (including reel stills and original multi-item publication galleries). The importer runs recorded in GitHub Actions 46583158681 and 46583766670 downloaded and validated the source media. The final artifact 15456585447 was independently opened and all 60 files were decoded; image dimensions and SHA-256 hashes matched the report. Source data is in source-media.json and docs/client-previews/brand-corner-media-report.json. A visual review set appropriate primary covers for the shared winter jacket publication, and product detail galleries provide alternate post photos. Photos shared by several items or containing older promotions are labeled as official-post reference images; prices, stock, exact variants, historical offers, and reuse rights still require client confirmation.
-
-No runtime calls to the Facebook CDN are required. The temporary one-shot workflow and signed URL input manifest were removed from the preview branch after capture. The remaining 15 catalogue entries are illustrative legacy offers with sample photography, not verified inventory. The retained Python importer requires a fresh, authorized local scripts/brand-corner-media-sources.json input before future use. Final PR-head production build and route-specific browser verification remain release gates.
+Release gates: successful exact-head CI and client authorization before publishing this preview outside the intended sales process. Do not present the preview as a live ecommerce store.
