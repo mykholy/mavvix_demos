@@ -4,9 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, Globe2, Heart, Minus, Pause, Play, Plus, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, Globe2, Heart, MessageCircle, Minus, Pause, Play, Plus, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
-import { assets, categories, checkoutTotals, facebook, imagePath, money, products, type Product } from './catalogue';
+import { assets, categories, checkoutTotals, facebook, imagePath, money, products, whatsapp, type Product } from './catalogue';
 
 type Line = { product: string; choice: string; quantity: number };
 type Receipt = { id: string; total: number; quantity: number };
@@ -63,6 +63,18 @@ function CategoryLinks({ locale, link, active }: { locale: Locale; link: (path?:
 }
 
 const conceptShapes: Record<string, string> = {
+  jar: 'M63 106H169V136H63Z M57 138H175V196Q175 207 164 207H68Q57 207 57 196Z M78 157H154V184H78Z',
+  pump: 'M101 47H131V73H101Z M94 41H148V51H125V76H105V51H94Z M93 77H139L156 103V207H76V103Z M89 130H143V173H89Z',
+  spray: 'M101 49H131V82H101Z M99 40H147V52H99Z M86 83H146L155 105V213H77V105Z M91 126H141V173H91Z',
+  bottle: 'M101 46H131V83H101Z M96 83H136L151 107V211H81V107Z M93 128H139V172H93Z',
+  stick: 'M94 61H138V138H94Z M91 139H141V215H91Z M97 154H135V180H97Z',
+  soap: 'M60 111Q58 97 76 97H156Q174 97 172 111V177Q172 193 156 193H76Q60 193 60 177Z M79 116H153V176H79Z',
+  dryer: 'M53 85H132Q170 85 173 111Q175 139 148 144H125L116 214H89L96 144H53Z M53 85H43V144H53Z M143 99V128 M101 165H121',
+  cup: 'M78 74H154L145 210H87Z M77 65H155V80H77Z M133 29H145V68H133Z M155 96Q195 99 190 141Q185 172 149 172',
+  gift: 'M58 101H174V198H58Z M51 84H181V111H51Z M109 84V198H123V84 M116 84Q66 48 81 65Q94 82 116 84Q166 48 151 65Q138 82 116 84',
+  romper: 'M87 52L103 40L116 64L129 40L145 52L174 86L155 126L142 116L151 205H122L116 145L110 205H81L90 116L77 126L58 86Z M89 121H143',
+  shorts: 'M78 80H154L167 173H122L116 132L110 173H65Z M78 96H154',
+
   blazer: 'M82 51L104 39L116 59L128 39L150 51L177 83L159 135L145 128L145 203H87V128L73 135L55 83Z M104 39L96 80L116 115L136 80L128 39 M116 115V203',
   coat: 'M82 50L104 38L116 60L128 38L150 50L175 86L159 143L145 137L151 220H81L87 137L73 143L57 86Z M104 38L94 83L116 119L138 83L128 38 M116 119V220',
   knit: 'M83 52L103 43Q116 65 129 43L149 52L179 86L158 135L144 129V193H88V129L74 135L53 86Z M88 178H144 M103 43Q116 81 129 43',
@@ -84,10 +96,10 @@ const conceptShapes: Record<string, string> = {
 
 function ConceptArt({ product, locale }: { product: Product; locale: Locale }) {
   const concept = product.concept!;
-  return <div className="bc-concept-art" role="img" aria-label={product.name[locale] + (locale === 'ar' ? ' — رسم توضيحي مقترح' : ' — proposed illustration')}>
+  return <div className="bc-concept-art" role="img" aria-label={product.name[locale] + (locale === 'ar' ? ' — رسم توضيحي غير مطابق للصورة الأصلية' : ' — illustrative artwork, not original photography')}>
     <svg viewBox="0 0 232 260" aria-hidden="true" fill="none"><ellipse cx="116" cy="230" rx="69" ry="9" fill="#d8cdbd" opacity=".45" />
       <path d={conceptShapes[concept.shape] ?? conceptShapes.bag} fill={['earrings', 'bracelet'].includes(concept.shape) ? 'none' : concept.tone} fillOpacity=".88" stroke="#66584d" strokeWidth={['earrings', 'bracelet'].includes(concept.shape) ? 7 : 1.6} strokeLinecap="round" strokeLinejoin="round" /></svg>
-    <span>{locale === 'ar' ? 'تصور مقترح · الصورة قيد الاعتماد' : 'Concept · photo pending'}</span>
+    <span>{product.source ? (locale === 'ar' ? 'منشور رسمي · رسم توضيحي' : 'Official post · illustration') : (locale === 'ar' ? 'تصور مقترح · الصورة قيد الاعتماد' : 'Concept · photo pending')}</span>
   </div>;
 }
 
@@ -139,7 +151,7 @@ function ProductMedia({ product, locale, sizes, priority = false }: { product: P
 }
 
 function ProductCard({ product, locale, link, saved = false, toggle }: { product: Product; locale: Locale; link: (path?: string) => string; saved?: boolean; toggle?: () => void }) {
-  return <article className="bc-product" data-price={product.price} data-concept={product.concept ? 'true' : 'false'}>
+  return <article className="bc-product" data-price={product.price} data-concept={product.concept ? 'true' : 'false'} data-source={product.source ? 'true' : 'false'}>
     <div className="bc-product-visual"><Link href={link('product/' + product.id)} className="bc-product-image">
       <ProductMedia product={product} locale={locale} sizes="(max-width: 620px) 48vw, (max-width: 980px) 33vw, 24vw" />
     </Link>{product.pieces && product.pieces > 1 ? <span className="bc-product-tag">{product.pieces} {locale === 'ar' ? 'قطع' : 'pieces'}</span> : null}
@@ -147,7 +159,7 @@ function ProductCard({ product, locale, link, saved = false, toggle }: { product
     </div>
     <div className="bc-product-info">
       <div>
-        <p className="bc-meta">{categories.find(category => category.id === product.category)?.[locale]}{product.concept && (locale === 'ar' ? ' · مقترح' : ' · Concept')}</p>
+        <p className="bc-meta">{categories.find(category => category.id === product.category)?.[locale]}{product.source ? (locale === 'ar' ? ' · منشور بالصفحة' : ' · Published on page') : (locale === 'ar' ? ' · نموذج توضيحي' : ' · Sample')}</p>
         <h3><Link href={link('product/' + product.id)}>{product.name[locale]}</Link></h3>
         <p className="bc-price">{money(product.price, locale)}</p>
       </div>
@@ -171,13 +183,13 @@ function ProductDetail({ product, locale, link, add }: { product: Product; local
         <p className="bc-overline">{categories.find(category => category.id === product.category)?.[locale]}</p>
         <h1>{product.name[locale]}</h1>
         <p className="bc-price">{money(product.price, locale)}</p>
-        <p className="bc-prose">{product.description[locale]}</p>{product.sku && <p className="bc-meta" dir="ltr">SKU: {product.sku}</p>}
+        <p className="bc-prose">{product.description[locale]}</p>{product.sku && <p className="bc-meta" dir="ltr">SKU: {product.sku}</p>}{product.brand && <p className="bc-meta" dir="auto">{product.brand}</p>}{product.sourceDate && <p className="bc-source-note">{ar ? 'تاريخ المنشور: ' : 'Published: '}{product.sourceDate} · {ar ? 'التوافر الحالي يحتاج تأكيداً' : 'Current stock requires confirmation'}</p>}
         {product.source && <a className="bc-text-link" href={product.source} target="_blank" rel="noreferrer">
           {ar ? 'شاهدي القطعة على صفحة البراند' : 'See the item on the official page'}
         </a>}
         {product.reference && <a className="bc-text-link" href={product.reference} target="_blank" rel="noreferrer">{ar ? 'مرجع الصورة التوضيحية (متحف)' : 'Illustrative image reference (museum)'}</a>}
         <fieldset className="bc-choices">
-          <legend>{(product.category === 'clothing' || product.choices.some(option => option.id === 'S')) ? (ar ? 'اختاري المقاس' : 'Select a size') : (ar ? 'الاختيار' : 'Option')}</legend>
+          <legend>{(product.category === 'clothing' || product.category === 'men' || product.choices.some(option => option.id === 'S')) ? (ar ? 'اختاري المقاس' : 'Select a size') : (ar ? 'الاختيار' : 'Option')}</legend>
           {product.choices.map(option => <button className="bc-chip" type="button" key={option.id} aria-pressed={option.id === choice}
             onClick={() => { choose(option.id); setAdded(false); }}>{option.name[locale]}</button>)}
         </fieldset>
@@ -185,6 +197,7 @@ function ProductDetail({ product, locale, link, add }: { product: Product; local
           <ShoppingBag size={18} />{ar ? 'إضافة للسلة' : 'Add to bag'}
         </button>
         <div className="bc-detail-notes"><p>{ar ? 'الصور والأسعار للتوضيح؛ تأكدي من التوافر والمواصفات مع الصفحة الرسمية.' : 'Images and prices are illustrative; confirm availability and specifications with the official page.'}</p><Link className="bc-text-link" href={link('help')}>{ar ? 'تفاصيل الطلب والتوصيل' : 'Order & delivery details'}</Link></div>
+        {product.source && <a className="bc-button bc-outline" href={whatsapp + '?text=' + encodeURIComponent((ar ? 'أهلاً، عايزة أستفسر عن: ' : 'Hello, I would like to ask about: ') + product.name[locale])} target="_blank" rel="noreferrer"><MessageCircle size={18} />{ar ? 'استفسري عن السعر والتوافر' : 'Ask about price & availability'}</a>}
         <div className="bc-status" role="status">
           {added && <Link href={link('cart')}><Check size={17} />{ar ? 'تمت الإضافة · عرض السلة' : 'Added · View bag'}</Link>}
         </div>
@@ -232,7 +245,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
   const activeCategory = categories.find(entry => entry.id === category);
   const search = typeof query === 'string' ? query.trim().slice(0, 80) : '';
   const shown = visible.filter(item => (!activeCategory || item.category === activeCategory.id)
-    && (!search || Object.values(item.name).some(name => name.toLowerCase().includes(search.toLowerCase())) || item.sku?.toLowerCase().includes(search.toLowerCase()))
+    && (!search || Object.values(item.name).some(name => name.toLowerCase().includes(search.toLowerCase())) || item.sku?.toLowerCase().includes(search.toLowerCase()) || item.brand?.toLowerCase().includes(search.toLowerCase()))
     && (budget === 'all' || (budget === 'under500' ? item.price < 500 : budget === 'under1000' ? item.price < 1000 : budget === 'under2000' ? item.price < 2000 : item.price >= 1000))
     && (mediaFilter === 'all' || (mediaFilter === 'concept' ? !!item.concept : !item.concept))).sort((a, b) => sort === 'price-asc' ? a.price - b.price : sort === 'price-desc' ? b.price - a.price : sort === 'name' ? a.name[locale].localeCompare(b.name[locale], locale) : 0);
   const cards = (list: Product[]) => list.map(product => <ProductCard key={product.id} product={product} locale={locale} link={link} saved={favorites.includes(product.id)} toggle={() => toggleFavorite(product.id)} />);
@@ -319,17 +332,18 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
         <div className="bc-lookbook-intro"><p className="bc-overline">STYLE JOURNAL / 01</p><h2>{ar ? 'نسّقي إطلالتك من البداية للنهاية' : 'Style the whole look'}</h2><p>{ar ? 'اختاري القطع معاً من الكاب إلى الشنطة والساعة ولمسة اللون.' : 'Pair the cape, bag, watch and a finishing touch of color.'}</p><Link className="bc-button" href={link('product/complete-look')}>{ar ? 'شاهدي الطقم الكامل' : 'View complete look'}{arrow}</Link></div>
         <div className="bc-lookbook-grid">{visible.filter(product => !product.concept && ['white-winter-cape','midnight-bag','gold-watch','rosewood-lip'].includes(product.id)).map(product => <Link key={product.id} href={link('product/' + product.id)} className="bc-lookbook-item"><div><ProductMedia product={product} locale={locale} sizes="(max-width: 760px) 45vw, 22vw" /></div><span>{product.name[locale]}{arrow}</span></Link>)}</div>
       </section>
-      <section className="bc-shell bc-space">{sectionTitle('أفكار جديدة للكتالوج', 'New catalogue concepts')}
-        <p className="bc-prose bc-section-description">{ar ? 'تصورات مقترحة للتشكيلة الجديدة، تحتاج اعتماد الصور والأسعار من البراند.' : 'Proposed additions for the next collection; photographs and prices require brand approval.'}</p>
-        <div className="bc-four">{cards(visible.filter(product => product.concept).filter((product, i, all) => all.findIndex(item => item.category === product.category) === i))}</div>
+      <section className="bc-shell bc-space">{sectionTitle('من أحدث منشورات البراند', 'From the brand’s recent posts')}
+        <p className="bc-prose bc-section-description">{ar ? 'قطع وتشكيلات وردت في الصفحة الرسمية؛ راجعي المنشور للتفاصيل والصور الأصلية، والأسعار هنا للمعاينة.' : 'Items and collections published on the official page. Follow the source for original images; prices here are illustrative.'}</p>
+        <div className="bc-four">{cards(visible.filter(product => product.source && product.concept).sort((a,b) => (b.sourceDate ?? '').localeCompare(a.sourceDate ?? '')).slice(0, 8))}</div>
       </section>
+      <section className="bc-shell bc-space">{sectionTitle('عناية بالبشرة والجمال', 'Skin & beauty edit')}<div className="bc-four">{cards(visible.filter(product => product.category === 'beauty' && product.source).slice(0, 8))}</div><Link className="bc-button bc-outline bc-centered" href={link('shop?category=beauty')}>{ar ? 'تسوّقي قسم العناية' : 'Shop beauty & care'}{arrow}</Link></section>
       <section className="bc-shell bc-space">{sectionTitle('اختيارات بأسعار متنوعة', 'Discover by price')}
         <div className="bc-budget-grid">{[{max:500,ar:'أقل من 500 جنيه',en:'Under EGP 500'},{max:1000,ar:'أقل من 1,000 جنيه',en:'Under EGP 1,000'},{max:2000,ar:'أقل من 2,000 جنيه',en:'Under EGP 2,000'}].map((tier,i) => {const item = visible.find(product => !product.concept && product.price < tier.max && (i === 0 || product.price >= (i === 1 ? 500 : 1000)));return <Link className="bc-budget-card" key={tier.max} href={link('shop?budget=under' + tier.max)}><span>0{i+1} / PRICE EDIT</span><h3>{ar ? tier.ar : tier.en}</h3><p>{visible.filter(product => product.price < tier.max).length} {ar ? 'اختياراً مقترحاً' : 'sample choices'}</p>{item && <div className="bc-budget-media"><ProductMedia product={item} locale={locale} sizes="(max-width: 760px) 90vw, 30vw" /></div>}<span>{ar ? 'استكشفي المنتجات' : 'Explore products'}{arrow}</span></Link>;})}</div>
       </section>
       <section className="bc-shell bc-space">{sectionTitle('تفاصيل تكمل إطلالتك', 'Finishing touches')}
         <div className="bc-four">{cards(visible.filter(product => ['watches', 'beauty'].includes(product.category)).slice(0, 8))}</div>
       </section>
-      <section className="bc-shell bc-social"><div><p className="bc-overline">BRAND CORNER / SOCIAL</p><h2>{ar ? 'تابعي التشكيلات على فيسبوك' : 'Stay connected on Facebook'}</h2><p>{ar ? 'تواصلي مع الصفحة الرسمية للتأكد من المنتجات المتوفرة والمقاسات والأسعار الفعلية.' : 'Contact the official page to confirm availability, sizes and current prices.'}</p><a className="bc-button" href={facebook} target="_blank" rel="noreferrer">{ar ? 'زيارة صفحة البراند' : 'Visit the brand page'}{arrow}</a></div><div className="bc-social-mark"><Image src={assets + '/logo.jpg'} width={160} height={160} alt="Fashion Brand Corner" /></div></section>
+      <section className="bc-shell bc-social"><div><p className="bc-overline">BRAND CORNER / SOCIAL</p><h2>{ar ? 'تابعي التشكيلات على فيسبوك' : 'Stay connected on Facebook'}</h2><p>{ar ? 'تواصلي مع الصفحة الرسمية للتأكد من المنتجات المتوفرة والمقاسات والأسعار الفعلية.' : 'Contact the official page to confirm availability, sizes and current prices.'}</p><a className="bc-button" href={facebook} target="_blank" rel="noreferrer">{ar ? 'زيارة صفحة البراند' : 'Visit the brand page'}{arrow}</a><a className="bc-button bc-outline" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={18}/>{ar ? 'واتساب البراند' : 'Brand WhatsApp'}</a></div><div className="bc-social-mark"><Image src={assets + '/logo.jpg'} width={160} height={160} alt="Fashion Brand Corner" /></div></section>
       <section className="bc-shell bc-faq"><div><p className="bc-overline">SHOPPING GUIDE</p><h2>{ar ? 'تسوّقي بسهولة' : 'Shopping made simple'}</h2><p>{ar ? 'اختاري القسم والمقاس المناسب واحفظي المفضلة أو أضيفي للسلة.' : 'Choose a category and size, save favorites or add to your bag.'}</p><Link className="bc-text-link" href={link('help')}>{ar ? 'دليل الطلبات والتوصيل' : 'Orders & delivery guide'}{arrow}</Link></div><div>
         <details><summary>{ar ? 'كيف أختار المقاس؟' : 'How do I select a size?'}</summary><p>{ar ? 'اختاري المقاس من صفحة القطعة. القياسات الفعلية تُؤكد مع البراند قبل الشراء.' : 'Choose a size on the product page. Confirm actual measurements with the brand before purchase.'}</p></details>
         <details><summary>{ar ? 'كيف أعرف سعر التوصيل؟' : 'How is delivery calculated?'}</summary><p>{ar ? 'يظهر تقدير توضيحي أثناء إتمام الطلب حسب المنطقة.' : 'An illustrative estimate appears at checkout based on area.'}</p></details>
@@ -352,7 +366,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
         </form>
       </div>
       <div className="bc-results"><span role="status">{shown.length} {ar ? 'اختيارات' : 'results'}</span><label>{ar ? 'ترتيب حسب' : 'Sort by'} <select value={sort} onChange={event => setSort(event.target.value)}><option value="featured">{ar ? 'المختارة' : 'Featured'}</option><option value="price-asc">{ar ? 'السعر: الأقل أولاً' : 'Price: low to high'}</option><option value="price-desc">{ar ? 'السعر: الأعلى أولاً' : 'Price: high to low'}</option><option value="name">{ar ? 'الاسم' : 'Name'}</option></select></label></div>
-      <div className="bc-extra-filters"><label>{ar ? 'نطاق السعر' : 'Price range'}<select value={budget} onChange={event => setBudget(event.target.value)}><option value="all">{ar ? 'كل الأسعار' : 'Any price'}</option><option value="under500">{ar ? 'أقل من 500' : 'Under 500'}</option><option value="under1000">{ar ? 'أقل من 1000' : 'Under 1000'}</option><option value="under2000">{ar ? 'أقل من 2000' : 'Under 2000'}</option><option value="over1000">{ar ? '1000 فأكثر' : '1000 and above'}</option></select></label><label>{ar ? 'نوع العرض' : 'Media type'}<select value={mediaFilter} onChange={event => setMediaFilter(event.target.value)}><option value="all">{ar ? 'الكل' : 'All'}</option><option value="photo">{ar ? 'صور توضيحية' : 'Illustrative photography'}</option><option value="concept">{ar ? 'تصورات مقترحة' : 'Proposed concepts'}</option></select></label><button type="button" className="bc-text-link" onClick={() => { setSort('featured'); setBudget('all'); setMediaFilter('all'); router.push(link('shop')); }}>{ar ? 'إعادة ضبط الفلاتر' : 'Reset filters'}</button></div>
+      <div className="bc-extra-filters"><label>{ar ? 'نطاق السعر' : 'Price range'}<select value={budget} onChange={event => setBudget(event.target.value)}><option value="all">{ar ? 'كل الأسعار' : 'Any price'}</option><option value="under500">{ar ? 'أقل من 500' : 'Under 500'}</option><option value="under1000">{ar ? 'أقل من 1000' : 'Under 1000'}</option><option value="under2000">{ar ? 'أقل من 2000' : 'Under 2000'}</option><option value="over1000">{ar ? '1000 فأكثر' : '1000 and above'}</option></select></label><label>{ar ? 'نوع العرض' : 'Media type'}<select value={mediaFilter} onChange={event => setMediaFilter(event.target.value)}><option value="all">{ar ? 'الكل' : 'All'}</option><option value="photo">{ar ? 'صور توضيحية' : 'Illustrative photography'}</option><option value="concept">{ar ? 'رسوم توضيحية' : 'Illustrations'}</option></select></label><button type="button" className="bc-text-link" onClick={() => { setSort('featured'); setBudget('all'); setMediaFilter('all'); router.push(link('shop')); }}>{ar ? 'إعادة ضبط الفلاتر' : 'Reset filters'}</button></div>
       {shown.length ? <div className="bc-four">{cards(shown)}</div>
         : <p className="bc-panel">{ar ? 'مفيش منتجات مطابقة للبحث.' : 'No products match your search.'}</p>}
     </section>;
@@ -476,7 +490,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
 
   return <div className="bc-site" lang={locale} dir={ar ? 'rtl' : 'ltr'}>
     <a className="bc-skip" href="#bc-content">{ar ? 'تخطي إلى المحتوى' : 'Skip to content'}</a>
-    <div className="bc-banner">{ar ? 'معاينة مخصصة من Mavvix · الصور والأسعار أمثلة للعرض' : 'Mavvix preview · product images and prices are illustrative'}</div>
+    <div className="bc-banner">{ar ? 'معاينة Mavvix · روابط المنشورات الأصلية متاحة · الأسعار والصور التوضيحية غير معتمدة' : 'Mavvix preview · original post links provided · sample prices and illustrative media'}</div>
     <header className="bc-header">
       <div className="bc-shell bc-header-row">
         <Link href={link()} className="bc-wordmark" aria-label="Fashion Brand Corner">
@@ -497,6 +511,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
       <nav className="bc-mobile-nav" aria-label={ar ? 'أقسام المتجر' : 'Store categories'}><CategoryLinks locale={locale} link={link} active={activeCategory?.id} /></nav>
     </header>
     <div id="bc-content" tabIndex={-1} className="bc-content">{content}</div>
+    <a className="bc-wa-float" href={whatsapp} target="_blank" rel="noreferrer" aria-label={ar ? 'تواصل مع البراند على واتساب' : 'Contact brand on WhatsApp'}><MessageCircle size={23} /></a>
     <footer className="bc-footer">
       <div className="bc-shell bc-footer-grid">
         <div><strong lang="en">Fashion Brand Corner</strong><p>{ar ? 'ملابس · إكسسوارات · ساعات · كوزمتكس' : 'Clothing · Accessories · Watches · Beauty'}</p></div>
@@ -504,7 +519,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
           <Link href={link('about')}>{ar ? 'عن البراند' : 'About'}</Link>
           <Link href={link('help')}>{ar ? 'الطلبات والتوصيل' : 'Orders & delivery'}</Link>
           <Link href={link('favorites')}>{ar ? 'المفضلة' : 'Wishlist'}</Link>
-          <a href={facebook} target="_blank" rel="noreferrer">Facebook</a>
+          <a href={facebook} target="_blank" rel="noreferrer">Facebook</a><a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
         </nav>
         <div className="bc-footer-preview">
           <Link href={link('owner')}><SlidersHorizontal size={16} />{ar ? 'جرّب لوحة المتجر' : 'Try store management'}</Link>
