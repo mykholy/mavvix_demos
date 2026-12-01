@@ -495,6 +495,18 @@ try {
   assert.equal(save.status(),200,await save.text());
   await tp.goto(preview);
   await tp.getByText('Tarot QA announcement',{exact:true}).waitFor();
+  const sharp=(await import('sharp')).default;
+  const testImage=await sharp({create:{width:80,height:80,channels:3,background:'#4c2c69'}}).webp().toBuffer();
+  const photoPath='/api/tarot-preview/media/TE-001';
+  const uploaded=await request(tarot,photoPath,{method:'POST',headers:{Origin:base.origin,'Content-Type':'image/webp'},data:testImage});
+  assert.equal(uploaded.status(),200,await uploaded.text());
+  const savedPhoto=await request(tarot,photoPath,{method:'GET'});
+  assert.equal(savedPhoto.status(),200);
+  assert.equal(savedPhoto.headers()['content-type'],'image/webp');
+  assert.equal((await outsider.request.get(photoPath)).status(),404);
+  assert.equal((await request(tarot,photoPath,{method:'POST',headers:{Origin:base.origin,'Content-Type':'image/webp'},data:Buffer.from('not an image')})).status(),422);
+  await tp.goto(preview);
+  await tp.locator('img[src*="/api/tarot-preview/media/TE-001"]').waitFor();
   const other=await outsider.newPage();
   await other.goto(preview);
   assert.equal(await other.getByText('Tarot QA announcement',{exact:true}).count(),0);
@@ -509,6 +521,9 @@ try {
    }
   }
   assert.deepEqual(snapshotLive(),tBefore,'Tarot must not change live SQLite records');
+  const removed=await request(tarot,photoPath,{method:'POST',headers:{Origin:base.origin,'Content-Type':'application/x-tarot-remove'}});
+  assert.equal(removed.status(),200);
+  assert.equal((await request(tarot,photoPath,{method:'GET'})).status(),404);
   await tarot.close();await outsider.close();
   tag('Tarot isolated commerce, order persistence, collision prevention, settings propagation and eight responsive captures');
 

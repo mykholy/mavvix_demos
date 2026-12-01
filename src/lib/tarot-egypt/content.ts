@@ -22,6 +22,13 @@ export const publicMentions:Record<string,{date:string;description:Record<Lang,s
  'TE-011':{date:'2026-10-01',description:{ar:'ورد اسم السوار في منشور يتحدث عن الجمشت والخيوط الحمراء. تفاصيل التصميم والسعر والتوفر تحتاج تأكيداً.',en:'A public post mentions amethyst and red cords. Design, price and availability require confirmation.'}},
  'TE-021':{date:'2026-09-30',description:{ar:'قطعة مستوحاة من الرموز المصرية ومذكور تصنيعها بتصميم مخصص من النحاس. التفاصيل التجارية تحتاج اعتماداً.',en:'A public post describes a customized copper piece inspired by Egyptian symbols. Commercial details require approval.'}}
 };
+// The account handles and categories are observed in the client's supplied page screenshot.
+export const brandProfile = {
+ name:{ar:'ولاء محسن – تاروت إيجيبت',en:'Walaa Mohsen – Tarot Egypt'},
+ story:{ar:'تجمع تاروت إيجيبت بين الأحجار الكريمة والإكسسوارات ذات الطابع المصري والبخور والزيوت العطرية، إلى جانب جلسات التاروت والبندول والريونز كتجارب رمزية للتأمل الشخصي.',en:'Tarot Egypt brings together gemstones, Egyptian-inspired accessories, incense and aromatic oils, alongside tarot, pendulum and rune sessions as symbolic personal experiences.'},
+ social:[{label:'Facebook',url:'https://www.facebook.com/TarotEgypt'},{label:'Instagram',url:'https://www.instagram.com/tarot.egypt/'},{label:'TikTok',url:'https://www.tiktok.com/@dr.walaa.mohsen.t'},{label:'YouTube',url:'https://www.youtube.com/@tarotegyptwalaamohsen9193'}],
+};
+export const referenceBySku:Record<string,string>={'TE-001':'amethyst','TE-002':'rose-quartz','TE-003':'clear-quartz','TE-005':'tourmaline','TE-009':'aventurine','TE-010':'lapis','TE-014':'rose-bracelet','TE-016':'lapis-bracelet'};
 export const products = names.map(([category,ar,en],i)=>({id:'TE-'+String(i+1).padStart(3,'0'),category,name:{ar,en},price:250+((i*137)%1000),verification:'unconfirmed_sample' as const}));
 export const tarotDefaults: SandboxWorkspace = {
  brand:{ar:'ولاء محسن | تاروت إيجيبت',en:'Tarot Egypt | Walaa Mohsen'}, mark:'TE', accent:'#C5A36A',
