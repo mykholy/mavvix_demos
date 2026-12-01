@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { notFound } from 'next/navigation';
 import type { Locale } from '@/lib/i18n/config';
 import { BrandCorner } from '../storefront';
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: Input): Promise<Metadata> {
   const title = (product ? product.name[ar ? 'ar' : 'en'] + ' | ' : '') + 'Fashion Brand Corner';
   return {
     title,
-    description: ar ? 'معاينة متجر Fashion Brand Corner من Mavvix.' : 'A Fashion Brand Corner store preview by Mavvix.',
+    description: ar ? 'تسوّقي الأزياء والإكسسوارات والساعات ومنتجات العناية من Fashion Brand Corner.' : 'Explore fashion, accessories, watches and beauty at Fashion Brand Corner.',
     robots: { index: false, follow: false },
     icons: { icon: assets + '/logo.jpg' },
   };
@@ -34,5 +36,10 @@ export default async function Preview({ params, searchParams }: Input) {
     : screen === 'home' ? step.length > 0 : step.length !== 1 || !pages.has(screen)) notFound();
 
   const query = screen === 'shop' ? await searchParams : {};
-  return <BrandCorner key={locale + ':' + screen + ':' + (id ?? '') + ':' + (query.budget ?? '') + ':' + (query.brand ?? '')} initialBrand={query.brand} initialBudget={query.budget} locale={locale as Locale} screen={screen} id={id} category={query.category} query={query.q} />;
+  const campaignImages: Record<string,string> = {};
+  for (const name of ['hero-winter','hero-accessories','hero-gifts','hero-beauty','collection-fashion','collection-beauty','collection-accessories','collection-lifestyle']) {
+    const url = assets + '/campaign/' + name + '.webp';
+    if (existsSync(join(process.cwd(), 'public', url.slice(1)))) campaignImages[name] = url;
+  }
+  return <BrandCorner campaignImages={campaignImages} key={locale + ':' + screen + ':' + (id ?? '') + ':' + (query.budget ?? '') + ':' + (query.brand ?? '')} initialBrand={query.brand} initialBudget={query.budget} locale={locale as Locale} screen={screen} id={id} category={query.category} query={query.q} />;
 }
