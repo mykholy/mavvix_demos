@@ -28,15 +28,23 @@ try {
 
   await page.getByRole('link', { name: 'تسوّقي التشكيلة', exact: true }).click();
   await page.getByRole('heading', { name: 'تسوّقي التشكيلة', exact: true }).waitFor();
-  assert.equal(await page.locator('.bc-product').count(), 4);
+  assert.equal(await page.locator('.bc-product').count(), 16);
+  await page.getByLabel('ترتيب حسب').selectOption('price-asc');
+  assert.match(await page.locator('.bc-product h3').first().textContent(), /روزوود/);
+  await page.getByLabel('ترتيب حسب').selectOption('featured');
+  await page.getByRole('button', { name: 'المفضلة: كاب فرو شتوي أبيض' }).click();
+  await page.locator('.bc-header').getByRole('link', { name: 'المفضلة', exact: true }).click();
+  await page.getByRole('heading', { level: 1, name: 'المفضلة' }).waitFor();
+  assert.equal(await page.locator('.bc-product').count(), 1);
+  await page.goto(root + '/shop');
   await page.locator('.bc-filters').getByRole('link', { name: 'الملابس', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'الملابس', exact: true }).waitFor();
-  assert.equal(await page.locator('.bc-product').count(), 1);
+  assert.equal(await page.locator('.bc-product').count(), 3);
   await page.getByRole('textbox', { name: 'ابحثي عن منتج' }).fill('كاب');
   await page.getByRole('button', { name: 'بحث', exact: true }).click();
   await page.waitForURL(/q=/);
-  assert.equal(await page.locator('.bc-product').count(), 1);
-  await page.locator('.bc-product h3 a').click();
+  assert.equal(await page.locator('.bc-product').count(), 2);
+  await page.locator('.bc-product h3').getByRole('link', { name: 'كاب فرو شتوي أبيض', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'كاب فرو شتوي أبيض' }).waitFor();
   assert.equal(await page.getByRole('link', { name: 'شاهدي القطعة على صفحة البراند' }).getAttribute('href'), 'https://www.facebook.com/reel/1932225421090297/');
   const add = page.getByRole('button', { name: 'إضافة للسلة' });
@@ -88,7 +96,7 @@ try {
   await row.getByLabel('ظاهر').uncheck();
   await row.getByRole('button', { name: 'حفظ' }).click();
   await page.goto(root + '/shop');
-  await page.waitForFunction(() => document.querySelectorAll('.bc-product').length === 3);
+  await page.waitForFunction(() => document.querySelectorAll('.bc-product').length === 15);
   await checkLayout(page);
 
   const desktop = await browser.newContext({ baseURL, viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
