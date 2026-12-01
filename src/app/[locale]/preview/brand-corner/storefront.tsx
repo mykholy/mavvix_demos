@@ -7,6 +7,15 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, typ
 import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, Globe2, Heart, MessageCircle, Minus, Pause, Play, Plus, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 import { assets, categories, checkoutTotals, facebook, imagePath, money, products, whatsapp, type Product } from './catalogue';
+import sourceMedia from './source-media.json';
+
+type PostMedia = { source: string; kind: string; shared: boolean; images: string[] };
+const postMedia: Record<string, PostMedia> = sourceMedia;
+const getPostMedia = (product: Product) => {
+  const media = postMedia[product.id];
+  return media?.source === product.source && media.images.length ? media : undefined;
+};
+const needsIllustration = (product: Product) => !!product.concept && !getPostMedia(product);
 
 type Line = { product: string; choice: string; quantity: number };
 type Receipt = { id: string; total: number; quantity: number };
@@ -144,6 +153,8 @@ function HeroSlider({ locale, link }: { locale: Locale; link: (path?: string) =>
 }
 
 function ProductMedia({ product, locale, sizes, priority = false }: { product: Product; locale: Locale; sizes: string; priority?: boolean }) {
+  const official = getPostMedia(product);
+  if (official) return <div className="bc-post-photo"><Image src={official.images[0]} alt={(locale === 'ar' ? 'صورة من المنشور الرسمي: ' : 'Image from official post: ') + product.name[locale]} fill sizes={sizes} priority={priority} /><span className="bc-post-photo-label">{locale === 'ar' ? (official.kind === 'reel-thumbnail' ? 'لقطة من الريل الرسمي' : 'صورة المنشور الرسمي') : (official.kind === 'reel-thumbnail' ? 'Official reel still' : 'Official post photo')}</span></div>;
   if (product.concept) return <ConceptArt product={product} locale={locale} />;
   const images = product.images?.length ? product.images : [product.image];
   if (images.length === 1) return <Image src={imagePath(images[0])} alt={product.name[locale]} fill sizes={sizes} priority={priority} />;
@@ -151,7 +162,7 @@ function ProductMedia({ product, locale, sizes, priority = false }: { product: P
 }
 
 function ProductCard({ product, locale, link, saved = false, toggle }: { product: Product; locale: Locale; link: (path?: string) => string; saved?: boolean; toggle?: () => void }) {
-  return <article className="bc-product" data-price={product.price} data-concept={product.concept ? 'true' : 'false'} data-source={product.source ? 'true' : 'false'}>
+  return <article className="bc-product" data-price={product.price} data-concept={needsIllustration(product) ? 'true' : 'false'} data-original-photo={getPostMedia(product) ? 'true' : 'false'} data-source={product.source ? 'true' : 'false'}>
     <div className="bc-product-visual"><Link href={link('product/' + product.id)} className="bc-product-image">
       <ProductMedia product={product} locale={locale} sizes="(max-width: 620px) 48vw, (max-width: 980px) 33vw, 24vw" />
     </Link>{product.pieces && product.pieces > 1 ? <span className="bc-product-tag">{product.pieces} {locale === 'ar' ? 'قطع' : 'pieces'}</span> : null}
@@ -173,12 +184,14 @@ function ProductDetail({ product, locale, link, add }: { product: Product; local
   const ar = locale === 'ar';
   const [choice, choose] = useState(product.choices.length === 1 ? product.choices[0].id : '');
   const [added, setAdded] = useState(false);
+  const official = getPostMedia(product);
+  const [photoIndex, setPhotoIndex] = useState(0);
   return <section className="bc-shell bc-space">
     <Link className="bc-text-link" href={link('shop?category=' + product.category)}>{ar ? 'العودة للقسم' : 'Back to collection'}</Link>
     <div className="bc-detail">
-      <div className="bc-detail-image">
-        <ProductMedia product={product} locale={locale} sizes="(max-width: 720px) 95vw, 50vw" priority />
-      </div>
+      <div className="bc-detail-gallery"><div className="bc-detail-image">
+        {official ? <div className="bc-post-photo"><Image src={official.images[Math.min(photoIndex, official.images.length - 1)]} alt={(ar ? 'صورة المنشور ' : 'Post photo ') + (photoIndex + 1)} fill sizes="(max-width: 720px) 95vw, 50vw" priority /></div> : <ProductMedia product={product} locale={locale} sizes="(max-width: 720px) 95vw, 50vw" priority />}
+      </div>{official && <><div className="bc-gallery-thumbs">{official.images.map((image,i) => <button key={image} type="button" aria-label={(ar ? 'الصورة ' : 'Photo ') + (i+1)} aria-pressed={photoIndex === i} onClick={() => setPhotoIndex(i)}><Image src={image} alt="" fill sizes="80px" /></button>)}</div><p className="bc-source-note">{ar ? 'الصور من المنشور الرسمي؛ قد تعرض التشكيلة أو أكثر من موديل. تأكدي من القطعة المطلوبة مع البراند.' : 'Images are from the official post and may show several styles. Confirm the exact item with the brand.'}</p></>}</div>
       <div className="bc-detail-copy">
         <p className="bc-overline">{categories.find(category => category.id === product.category)?.[locale]}</p>
         <h1>{product.name[locale]}</h1>
@@ -196,7 +209,7 @@ function ProductDetail({ product, locale, link, add }: { product: Product; local
         <button className="bc-button" disabled={!choice} onClick={() => { add({ product: product.id, choice, quantity: 1 }); setAdded(true); }}>
           <ShoppingBag size={18} />{ar ? 'إضافة للسلة' : 'Add to bag'}
         </button>
-        <div className="bc-detail-notes"><p>{ar ? 'الصور والأسعار للتوضيح؛ تأكدي من التوافر والمواصفات مع الصفحة الرسمية.' : 'Images and prices are illustrative; confirm availability and specifications with the official page.'}</p><Link className="bc-text-link" href={link('help')}>{ar ? 'تفاصيل الطلب والتوصيل' : 'Order & delivery details'}</Link></div>
+        <div className="bc-detail-notes"><p>{ar ? 'الأسعار للمعاينة؛ تأكدي من التوافر والمواصفات مع الصفحة الرسمية.' : 'Prices are illustrative; confirm availability and specifications with the official page.'}</p><Link className="bc-text-link" href={link('help')}>{ar ? 'تفاصيل الطلب والتوصيل' : 'Order & delivery details'}</Link></div>
         {product.source && <a className="bc-button bc-outline" href={whatsapp + '?text=' + encodeURIComponent((ar ? 'أهلاً، عايزة أستفسر عن: ' : 'Hello, I would like to ask about: ') + product.name[locale])} target="_blank" rel="noreferrer"><MessageCircle size={18} />{ar ? 'استفسري عن السعر والتوافر' : 'Ask about price & availability'}</a>}
         <div className="bc-status" role="status">
           {added && <Link href={link('cart')}><Check size={17} />{ar ? 'تمت الإضافة · عرض السلة' : 'Added · View bag'}</Link>}
@@ -247,7 +260,7 @@ export function BrandCorner({ locale, screen, id, category, query, initialBudget
   const shown = visible.filter(item => (!activeCategory || item.category === activeCategory.id)
     && (!search || Object.values(item.name).some(name => name.toLowerCase().includes(search.toLowerCase())) || item.sku?.toLowerCase().includes(search.toLowerCase()) || item.brand?.toLowerCase().includes(search.toLowerCase()))
     && (budget === 'all' || (budget === 'under500' ? item.price < 500 : budget === 'under1000' ? item.price < 1000 : budget === 'under2000' ? item.price < 2000 : item.price >= 1000))
-    && (mediaFilter === 'all' || (mediaFilter === 'concept' ? !!item.concept : !item.concept))).sort((a, b) => sort === 'price-asc' ? a.price - b.price : sort === 'price-desc' ? b.price - a.price : sort === 'name' ? a.name[locale].localeCompare(b.name[locale], locale) : 0);
+    && (mediaFilter === 'all' || (mediaFilter === 'concept' ? needsIllustration(item) : !needsIllustration(item)))).sort((a, b) => sort === 'price-asc' ? a.price - b.price : sort === 'price-desc' ? b.price - a.price : sort === 'name' ? a.name[locale].localeCompare(b.name[locale], locale) : 0);
   const cards = (list: Product[]) => list.map(product => <ProductCard key={product.id} product={product} locale={locale} link={link} saved={favorites.includes(product.id)} toggle={() => toggleFavorite(product.id)} />);
   const otherPath = screen === 'home' ? '' : '/' + screen + (id ? '/' + id : '');
   const localeQuery = new URLSearchParams();
