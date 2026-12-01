@@ -3,8 +3,9 @@ import {products, type Lang} from './content';
 const localized=z.strictObject({ar:z.string().trim().min(1).max(100),en:z.string().trim().min(1).max(100)});
 const price=z.number().int().min(0).max(100000);
 const hex=z.string().regex(/^#[0-9a-f]{6}$/i);
+function luminance(hex:string){const channels=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;}
 export const slots=['10:00','12:00','14:00','16:00','18:00'] as const;
-export const settingsSchema=z.strictObject({primary:hex,surface:hex,announcement:localized,shipping:price,activeSlots:z.array(z.enum(slots)).min(1).max(5).refine(v=>new Set(v).size===v.length)});
+export const settingsSchema=z.strictObject({primary:hex,surface:hex,announcement:localized,shipping:price,activeSlots:z.array(z.enum(slots)).min(1).max(5).refine(v=>new Set(v).size===v.length)}).refine(v=>luminance(v.primary)<=.16&&luminance(v.surface)>=.65,{message:'Choose a dark primary and light surface for readable contrast'});
 export const productSchema=z.strictObject({name:localized,price,stock:z.number().int().min(0).max(10000),visible:z.boolean()});
 export type Settings=z.infer<typeof settingsSchema>;
 export type ProductSettings=z.infer<typeof productSchema>;
