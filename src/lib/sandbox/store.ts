@@ -173,3 +173,45 @@ export function mutateTarotCommerce(token:string|undefined,action:Action){
   return result;
  });
 }
+
+/** Each product photo is a bounded, expiring asset; never serialize image bytes in the commerce state. */
+function tarotMediaTable(connection:DatabaseSync){
+ connection.exec(`CREATE TABLE IF NOT EXISTS sandbox_tarot_media (
+ token_hash TEXT NOT NULL REFERENCES sandbox_sessions(token_hash) ON DELETE CASCADE,
+ sku TEXT NOT NULL, image BLOB NOT NULL CHECK(length(image)<=150000),
+ revision TEXT NOT NULL, PRIMARY KEY(token_hash,sku))`);
+}
+function tarotSession(connection:DatabaseSync,hash:string,now:number){
+ return connection.prepare(`SELECT 1 FROM sandbox_sessions s JOIN sandbox_workspaces w USING(token_hash)
+ WHERE s.token_hash=? AND w.slug='tarot-egypt' AND s.expires_at>?`).get(hash,now);
+}
+export function readTarotMediaKeys(token:string|undefined):Record<string,string>{
+ const hash=tokenHash(token);if(!hash)return {};
+ const connection=database();tarotMediaTable(connection);
+ if(!tarotSession(connection,hash,Date.now()))return {};
+ return Object.fromEntries(connection.prepare('SELECT sku,revision FROM sandbox_tarot_media WHERE token_hash=?').all(hash).map(row=>[String(row.sku),String(row.revision)]));
+}
+export function readTarotMedia(token:string|undefined,sku:string){
+ const hash=tokenHash(token);if(!hash)return null;
+ const connection=database();tarotMediaTable(connection);
+ if(!tarotSession(connection,hash,Date.now()))return null;
+ const row=connection.prepare('SELECT image FROM sandbox_tarot_media WHERE token_hash=? AND sku=?').get(hash,sku);
+ return row?.image instanceof Uint8Array?row.image:null;
+}
+export function writeTarotMedia(token:string|undefined,sku:string,image:Uint8Array|null){
+ const hash=tokenHash(token);if(!hash)return {error:'expired'} as const;
+ return transaction((connection,now)=>{
+  tarotMediaTable(connection);
+  if(!tarotSession(connection,hash,now))return {error:'expired'} as const;
+  if(image){
+   if(image.byteLength>150000)return {error:'tooLarge'} as const;
+   const total=Number(connection.prepare('SELECT coalesce(sum(length(image)),0) total FROM sandbox_tarot_media').get()?.total??0);
+   const prior=Number(connection.prepare('SELECT length(image) bytes FROM sandbox_tarot_media WHERE token_hash=? AND sku=?').get(hash,sku)?.bytes??0);
+   if(total-prior+image.byteLength>100*1024*1024)return {error:'capacity'} as const;
+   const revision=createHash('sha256').update(image).digest('hex').slice(0,16);
+   connection.prepare('INSERT INTO sandbox_tarot_media(token_hash,sku,image,revision) VALUES(?,?,?,?) ON CONFLICT(token_hash,sku) DO UPDATE SET image=excluded.image,revision=excluded.revision').run(hash,sku,image,revision);
+   return {revision};
+  }
+  connection.prepare('DELETE FROM sandbox_tarot_media WHERE token_hash=? AND sku=?').run(hash,sku);return {revision:null};
+ });
+}

@@ -1,16 +1,18 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
-import { LayoutDashboard, Palette, Type, Layers3, CalendarDays, Eye, Save, RotateCcw, Plus, Trash2, ChevronUp, ChevronDown, Gem, ShieldCheck, Globe2, Settings2, PackageCheck, Clock3 } from 'lucide-react';
+import { LayoutDashboard, Palette, Type, Layers3, CalendarDays, Eye, Save, RotateCcw, Plus, Trash2, ChevronUp, ChevronDown, Gem, ShieldCheck, Globe2, Settings2, PackageCheck, Clock3, ImageIcon } from 'lucide-react';
 import type {SandboxSnapshot,SandboxWorkspace} from '@/lib/sandbox/model';
 import {type Commerce} from '@/lib/tarot-egypt/commerce';
 import {CommerceAdmin} from './CommerceControls';
+import {MediaLibrary} from './MediaLibrary';
 import {tarotDefaults,products,categories,type Lang} from '@/lib/tarot-egypt/content';
-export function TarotStudio({locale,initial,commerce}:{locale:Lang;initial:SandboxSnapshot|null;commerce:Commerce}) {
+export function TarotStudio({locale,initial,commerce,media}:{locale:Lang;initial:SandboxSnapshot|null;commerce:Commerce;media:Record<string,string>}) {
  const ar=locale==='ar',t=(a:string,e:string)=>ar?a:e;
  const [snap,setSnap]=useState(initial),[draft,setDraft]=useState<SandboxWorkspace>(initial?.workspace??tarotDefaults),[tab,setTab]=useState('overview'),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
  const [commerceState,setCommerceState]=useState(commerce);
- const tabs=[['overview',LayoutDashboard,t('نظرة عامة','Overview')],['brand',Palette,t('الهوية والمظهر','Brand & appearance')],['content',Type,t('النصوص','Content')],['sections',Layers3,t('الأقسام','Sections')],['sessions',CalendarDays,t('الجلسات','Sessions')],['products',Gem,t('المنتجات والمخزون','Products & inventory')],['settings',Settings2,t('إعدادات المتجر','Store settings')],['orders',PackageCheck,t('الطلبات','Orders')],['bookings',Clock3,t('الحجوزات','Bookings')]] as const;
+ const [mediaState,setMediaState]=useState(media);
+ const tabs=[['overview',LayoutDashboard,t('نظرة عامة','Overview')],['brand',Palette,t('الهوية والمظهر','Brand & appearance')],['content',Type,t('النصوص','Content')],['sections',Layers3,t('الأقسام','Sections')],['sessions',CalendarDays,t('الجلسات','Sessions')],['products',Gem,t('المنتجات والمخزون','Products & inventory')],['media',ImageIcon,t('مكتبة الصور','Media library')],['settings',Settings2,t('إعدادات المتجر','Store settings')],['orders',PackageCheck,t('الطلبات','Orders')],['bookings',Clock3,t('الحجوزات','Bookings')]] as const;
  const update=(part:Partial<SandboxWorkspace>)=>setDraft(v=>({...v,...part}));
  const field='w-full rounded-lg border border-slate-300 px-3 py-3 bg-white text-slate-900';
  async function submit(action:'save'|'reset') {
@@ -35,6 +37,7 @@ export function TarotStudio({locale,initial,commerce}:{locale:Lang;initial:Sandb
  {tab==='content'&&<>{inputs('headline',t('عنوان الصفحة الرئيسية','Hero headline'),100)}{inputs('intro',t('وصف العلامة','Brand introduction'),240)}</>}
  {tab==='sections'&&<><p className="text-sm">{t('حددي ظهور الأقسام التحريرية وترتيبها؛ المتجر والجلسات متاحان دائماً.','Control editorial section visibility and order; shop and sessions remain available.')}</p>{draft.sections.map((s,i)=><div key={s} className="flex items-center gap-4 border rounded-lg p-4"><label className="flex items-center gap-3 flex-1"><input type="checkbox" checked={s==='intro'?draft.showIntro:draft.showCatalog} onChange={e=>update(s==='intro'?{showIntro:e.target.checked}:{showCatalog:e.target.checked})}/>{s==='intro'?t('مقدمة العلامة','Brand story'):t('مجموعات المتجر','Collections')}</label><button type="button" disabled={i===0} aria-label={t('أعلى','Move up')} onClick={()=>update({sections:[...draft.sections].reverse()})}><ChevronUp/></button><button type="button" disabled={i===draft.sections.length-1} aria-label={t('أسفل','Move down')} onClick={()=>update({sections:[...draft.sections].reverse()})}><ChevronDown/></button></div>)}</>}
  {tab==='sessions'&&<>{draft.catalog.map((s,i)=><article key={s.id} className="border rounded-xl p-4 space-y-4"><div className="flex items-center justify-between"><strong>{i+1} — {s.title[locale]}</strong><button type="button" aria-label={t('حذف الجلسة','Remove session')} onClick={()=>update({catalog:draft.catalog.filter(x=>x.id!==s.id)})}><Trash2 size={18}/></button></div>{(['ar','en'] as const).map(l=><div key={l} className="grid md:grid-cols-2 gap-3"><label className="text-sm">{l.toUpperCase()} — {t('الاسم','Title')}<input className={field} maxLength={100} value={s.title[l]} onChange={e=>update({catalog:draft.catalog.map(x=>x.id===s.id?{...x,title:{...x.title,[l]:e.target.value}}:x)})}/></label><label className="text-sm">{l.toUpperCase()} — {t('الوصف','Description')}<textarea className={field} maxLength={240} value={s.description[l]} onChange={e=>update({catalog:draft.catalog.map(x=>x.id===s.id?{...x,description:{...x.description,[l]:e.target.value}}:x)})}/></label></div>)}</article>)}<button type="button" disabled={draft.catalog.length>=12} className="flex items-center gap-2 border rounded-lg p-3 disabled:opacity-50" onClick={()=>update({catalog:[...draft.catalog,{id:crypto.randomUUID(),title:{ar:'جلسة جديدة',en:'New session'},description:{ar:'تفاصيل قيد الاعتماد',en:'Details pending approval'}}]})}><Plus size={18}/>{t('إضافة جلسة','Add session')}</button></>}
+ {tab==='media'&&<MediaLibrary locale={locale} commerce={commerceState} media={mediaState} onChange={setMediaState}/>}
  {(['products','settings','orders','bookings'] as const).map(mode=>tab===mode?<CommerceAdmin key={mode} locale={locale} state={commerceState} onChange={setCommerceState} mode={mode}/>:null)}
  
  </section></div></div>;

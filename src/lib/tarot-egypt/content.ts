@@ -18,6 +18,10 @@ const names = [
  ['gifts','علبة هدية كوارتز','Quartz gift box'],['gifts','علبة أساور هدية','Bracelet gift box'],['gifts','علبة بخور هدية','Incense gift box'],['gifts','مجموعة هدايا بطابع مصري','Egyptian-inspired gift set'],['gifts','علبة هدية مخصصة','Custom gift box'],
  ['decor','مجموعة عرض كريستال','Crystal display set'],['decor','قطعة عقيق للديكور','Decorative agate slice'],['decor','سوار 11:11 الأحمر','11:11 red bracelet'],['decor','سوار 11:11 النحاسي','11:11 copper bracelet'],
 ] as const;
+export const publicMentions:Record<string,{date:string;description:Record<Lang,string>}> = {
+ 'TE-011':{date:'2026-10-01',description:{ar:'ورد اسم السوار في منشور يتحدث عن الجمشت والخيوط الحمراء. تفاصيل التصميم والسعر والتوفر تحتاج تأكيداً.',en:'A public post mentions amethyst and red cords. Design, price and availability require confirmation.'}},
+ 'TE-021':{date:'2026-09-30',description:{ar:'قطعة مستوحاة من الرموز المصرية ومذكور تصنيعها بتصميم مخصص من النحاس. التفاصيل التجارية تحتاج اعتماداً.',en:'A public post describes a customized copper piece inspired by Egyptian symbols. Commercial details require approval.'}}
+};
 export const products = names.map(([category,ar,en],i)=>({id:'TE-'+String(i+1).padStart(3,'0'),category,name:{ar,en},price:250+((i*137)%1000),verification:'unconfirmed_sample' as const}));
 export const tarotDefaults: SandboxWorkspace = {
  brand:{ar:'ولاء محسن | تاروت إيجيبت',en:'Tarot Egypt | Walaa Mohsen'}, mark:'TE', accent:'#C5A36A',

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "amethyst",
+    "source": "https://commons.wikimedia.org/wiki/File:Raw_amethyst_crystals_1.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Raw_amethyst_crystals_1.jpg",
+    "author": "W.carter",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": {
+      "ar": "الجمشت",
+      "en": "Amethyst"
+    },
+    "alt": {
+      "ar": "بلورات بنفسجية",
+      "en": "Purple quartz crystals"
+    },
+    "classification": "licensed_educational_reference_not_client_inventory",
+    "local": "/assets/tarot-egypt/reference/amethyst.webp"
+  },
+  {
+    "id": "rose-quartz",
+    "source": "https://commons.wikimedia.org/wiki/File:Rose_quartz_heart.JPG",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Rose_quartz_heart.JPG",
+    "author": "Mauro Cateb",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "title": {
+      "ar": "الكوارتز الوردي",
+      "en": "Rose quartz"
+    },
+    "alt": {
+      "ar": "حجر مصقول على شكل قلب",
+      "en": "Heart-shaped polished stone"
+    },
+    "classification": "licensed_educational_reference_not_client_inventory",
+    "local": "/assets/tarot-egypt/reference/rose-quartz.webp"
+  },
+  {
+    "id": "clear-quartz",
+    "source": "https://commons.wikimedia.org/wiki/File:Clear_quartz%2C_rock_crystals_1.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Clear_quartz%2C_rock_crystals_1.jpg",
+    "author": "W.carter",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": {
+      "ar": "الكوارتز الشفاف",
+      "en": "Clear quartz"
+    },
+    "alt": {
+      "ar": "بلورات كوارتز شفافة",
+      "en": "Transparent quartz crystals"
+    },
+    "classification": "licensed_educational_reference_not_client_inventory",
+    "local": "/assets/tarot-egypt/reference/clear-quartz.webp"
+  },
+  {
+    "id": "tourmaline",
+    "source": "https://commons.wikimedia.org/wiki/File:Black_Tourmaline.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Black_Tourmaline.jpg",
+    "author": "Rasmita Nayak",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": {
+      "ar": "التورمالين الأسود",
+      "en": "Black tourmaline"
+    },
+    "alt": {
+      "ar": "بلورات سوداء خام",
+      "en": "Raw dark crystals"
+    },
+    "classification": "licensed_educational_reference_not_client_inventory",
+    "local": "/assets/tarot-egypt/reference/tourmaline.webp"
+  },
+  {
+    "id": "aventurine",
+    "source": "https://commons.wikimedia.org/wiki/File:GreenAventurine.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/GreenAventurine.jpg",
+    "author": "Maatpublishing",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": {
+      "ar": "الأفنتورين الأخضر",
+      "en": "Green aventurine"
+    },
+    "alt": {
+      "ar": "حجر أخضر مصقول",
+      "en": "Polished green stone"
+    },
+    "classification": "licensed_educational_reference_not_client_inventory",
+    "local": "/assets/tarot-egypt/reference/aventurine.webp"
+  },
+  {
+    "id": "lapis",
+    "source": "https://commons.wikimedia.org/wiki/File:Lapis_Lazulis.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Lapis_Lazulis.jpg",
+    "author": "Philippe Giabbanelli",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "title": {
+      "ar": "اللازورد",
+      "en": "Lapis lazuli"
+    },
+    "alt": {
+      "ar": "حجر أزرق",
+      "en": "Blue stone"
+    },
+    "classification": "licensed_educational_reference_not_client_inventory",
+    "local": "/assets/tarot-egypt/reference/lapis.webp"
+  },
+  {
+    "id": "lapis-bracelet",
+    "source": "https://commons.wikimedia.org/wiki/File:Lapis_lazuli_bracelet.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Lapis_lazuli_bracelet.jpg",
+    "author": "Raulfj",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": {
+      "ar": "سوار اللازورد",
+      "en": "Lapis bracelet"
+    },
+    "alt": {
+      "ar": "مثال على سوار من رقائق اللازورد",
+      "en": "Example of a lapis chip bracelet"
+    },
+    "classification": "licensed_educational_reference_not_client_inventory",
+    "local": "/assets/tarot-egypt/reference/lapis-bracelet.webp"
+  },
+  {
+    "id": "rose-bracelet",
+    "source": "https://commons.wikimedia.org/wiki/File:Rose_Quartz_Bracelet.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Rose_Quartz_Bracelet.jpg",
+    "author": "Deomar Pandan, KamayoJewelry.com",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": {
+      "ar": "سوار كوارتز وردي",
+      "en": "Rose quartz bracelet"
+    },
+    "alt": {
+      "ar": "مثال على إكسسوارات الكوارتز",
+      "en": "Example of quartz jewelry"
+    },
+    "classification": "licensed_educational_reference_not_client_inventory",
+    "local": "/assets/tarot-egypt/reference/rose-bracelet.webp"
+  }
+]
