@@ -47,7 +47,7 @@ try{
  }
  const post=(ctx,endpoint,data)=>request(ctx,endpoint,{method:'POST',headers:{Origin:base},data});
  assert.equal((await page.goto(preview)).status(),200);
- assert.equal(await page.locator('#shop article').count(),48);
+ assert.equal(await page.locator('#shop article').count(),8);
  for(const id of ['home','collections','editorial-story','featured-edit','gift-edit','gem-finder','sessions','gem-guide','social-edit'])assert.equal(await page.locator('#'+id).count(),1,id);
  assert.equal(await page.locator('#featured-edit a[href*="/products/"]').count(),4);
  assert.equal(await page.locator('#collections a[href*="/collections/"]').count(),7);
@@ -57,6 +57,9 @@ try{
   await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
   assert.ok(await image.evaluate(el=>el.naturalWidth>0));
  }
+ assert.equal(await page.locator('#shop img[src*="/assets/tarot-egypt/reference/"]').count(),4);
+ await page.getByRole('button',{name:'Show more here',exact:true}).click();
+ assert.equal(await page.locator('#shop article').count(),48);
  assert.equal(await page.locator('#shop img[src*="/assets/tarot-egypt/reference/"]').count(),8);
  pass('48 sample listings, eight local licensed photos and explicit reference labels');
  await page.goto(preview+'/products/TE-001');
@@ -68,7 +71,7 @@ try{
  await page.getByRole('button',{name:'Bag',exact:true}).click();
  await page.getByRole('button',{name:'Decrease',exact:true}).first().click();
  await page.getByRole('button',{name:'Close',exact:true}).click();
- for(const section of ['shop','sessions','guide','about'])assert.equal((await page.goto(preview+'/'+section)).status(),200);
+ for(const section of ['shop','sessions','guide','about']){assert.equal((await page.goto(preview+'/'+section)).status(),200);if(section==='shop')assert.equal(await page.locator('#shop article').count(),48);}
  assert.equal((await page.goto(preview+'/products/TE-999')).status(),404);
  await page.goto(preview);
  pass('Standalone routes, unknown SKU rejection and cart continuity between product and collection pages');
