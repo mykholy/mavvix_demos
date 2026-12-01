@@ -14,7 +14,7 @@ export async function POST(request:NextRequest){
  if(!checkRateLimit('tarot:'+getRequestIdentity(request),60).allowed)return json({error:'rateLimit'},429);
  const reader=request.body?.getReader();if(!reader)return json({error:'invalid'},400);
  let bytes=0,body='';const decoder=new TextDecoder('utf-8',{fatal:true});
- try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>16384){await reader.cancel();return json({error:'tooLarge'},413);}body+=decoder.decode(value,{stream:true});}body+=decoder.decode();}catch{return json({error:'invalid'},400);}finally{reader.releaseLock();}
+ try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>160000){await reader.cancel();return json({error:'tooLarge'},413);}body+=decoder.decode(value,{stream:true});}body+=decoder.decode();}catch{return json({error:'invalid'},400);}finally{reader.releaseLock();}
  let raw:unknown;try{raw=JSON.parse(body);}catch{return json({error:'invalid'},400);}
  const parsed=actionSchema.safeParse(raw);if(!parsed.success)return json({error:'invalid'},422);
  const old=request.cookies.get(SANDBOX_COOKIE)?.value;
