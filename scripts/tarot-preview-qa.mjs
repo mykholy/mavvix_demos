@@ -52,16 +52,19 @@ try{
  assert.equal(await page.locator('#featured-edit a[href*="/products/"]').count(),4);
  assert.equal(await page.locator('#collections a[href*="/collections/"]').count(),7);
  assert.equal(await page.locator('#gem-guide figure').count(),8);
- assert.equal(await page.locator('#home img[src*="/assets/tarot-egypt/reference/"]').count(),3);
+ assert.equal(await page.locator('#home img[src*="/assets/tarot-egypt/generated/hero-01.webp"]').count(),1);
+ for(let i=2;i<=5;i++){await page.getByRole('button',{name:'Next slide',exact:true}).click();await page.locator('#home img[src$="hero-0'+i+'.webp"]').waitFor();await page.locator('#home img').evaluate(img=>img.decode());}
+ await page.getByRole('button',{name:'Slide 1',exact:true}).click();
+ await page.locator('#home img[src$="hero-01.webp"]').waitFor();
  for(const image of await page.locator('#gem-guide img').all()){
   await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
   assert.ok(await image.evaluate(el=>el.naturalWidth>0));
  }
- assert.equal(await page.locator('#shop img[src*="/assets/tarot-egypt/reference/"]').count(),4);
+ assert.equal(await page.locator('#shop img[src*="/assets/tarot-egypt/generated/"]').count(),8);
  await page.getByRole('button',{name:'Show more here',exact:true}).click();
  assert.equal(await page.locator('#shop article').count(),48);
- assert.equal(await page.locator('#shop img[src*="/assets/tarot-egypt/reference/"]').count(),8);
- pass('48 sample listings, eight local licensed photos and explicit reference labels');
+ assert.equal(await page.locator('#shop img[src*="/assets/tarot-egypt/generated/"]').count(),48);
+ pass('48 listings with generated imagery, five functioning slider banners and eight editorial gallery images');
  await page.goto(preview+'/products/TE-001');
  await page.getByRole('heading',{name:'Amethyst cluster',level:1}).waitFor();
  await page.getByRole('button',{name:'Add to bag',exact:true}).first().click();
@@ -78,8 +81,8 @@ try{
  await page.getByRole('textbox',{name:'Search products'}).fill('Amethyst cluster');
  assert.equal(await page.locator('#shop article').count(),1);
  await page.getByRole('button',{name:'Add to bag',exact:true}).click();
- await page.getByRole('button',{name:'Place sample order',exact:true}).click();
- await page.getByRole('status').filter({hasText:'Sample order saved without payment'}).waitFor();
+ await page.getByRole('button',{name:'Save order request',exact:true}).click();
+ await page.getByRole('status').filter({hasText:'Request saved without payment'}).waitFor();
  pass('Actual browser checkout saves a sample order without payment');
  const date=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
  const booking={action:'book',id:randomUUID(),sessionId:'00000000-0000-4000-8000-000000000101',date,slot:'10:00'};
@@ -92,14 +95,16 @@ try{
  const saved=await post(context,'/api/tarot-preview',{action:'settings',revision:state.revision,settings:{...state.settings,announcement:{ar:'معاينة اختبار الصور',en:'Tarot media QA'}}});
  assert.equal(saved.status(),200,await saved.text());
  const current=(await saved.json()).state;
- const hidden=await post(context,'/api/tarot-preview',{action:'settings',revision:current.revision,settings:{...current.settings,homeBlocks:['featured','finder','social'],featuredSkus:['TE-005','TE-016'],featuredTitle:{ar:'مختارات الاختبار',en:'Curated QA picks'},mobileDock:false}});
+ const hidden=await post(context,'/api/tarot-preview',{action:'settings',revision:current.revision,settings:{...current.settings,homeBlocks:['featured','finder','social'],featuredSkus:['TE-005','TE-016'],featuredTitle:{ar:'مختارات الاختبار',en:'Curated QA picks'},mobileDock:false,sliderIds:['hero-02','hero-04'],sliderAutoplay:false}});
  assert.equal(hidden.status(),200);
  await page.goto(preview);assert.equal(await page.locator('#gift-edit').count(),0);
+ assert.equal(await page.locator('#home img[src$="hero-02.webp"]').count(),1);
+ assert.equal(await page.getByRole('button',{name:'Slide 3',exact:true}).count(),0);
  assert.equal(await page.locator('#featured-edit a[href*="/products/"]').count(),2);
  await page.getByRole('heading',{name:'Curated QA picks'}).waitFor();
  assert.equal(await page.locator('nav[aria-label="Mobile quick navigation"]').count(),0);
  const h=(await hidden.json()).state;
- assert.equal((await post(context,'/api/tarot-preview',{action:'settings',revision:h.revision,settings:{...h.settings,homeBlocks:['featured','finder','gifts','social'],featuredSkus:['TE-001','TE-002','TE-011','TE-021'],featuredTitle:{ar:'مختارات تستحق الاكتشاف',en:'Pieces worth discovering'},mobileDock:true}})).status(),200);
+ assert.equal((await post(context,'/api/tarot-preview',{action:'settings',revision:h.revision,settings:{...h.settings,homeBlocks:['featured','finder','gifts','social'],featuredSkus:['TE-001','TE-002','TE-011','TE-021'],featuredTitle:{ar:'مختارات تستحق الاكتشاف',en:'Pieces worth discovering'},mobileDock:true,sliderIds:['hero-01','hero-02','hero-03','hero-04','hero-05'],sliderAutoplay:true}})).status(),200);
  pass('Atomic booking collision, idempotency, editable brand settings and homepage section visibility');
  assert.equal((await page.goto(studio)).status(),200);
  await page.getByRole('button',{name:'Media library',exact:true}).click();

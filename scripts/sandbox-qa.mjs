@@ -479,8 +479,8 @@ try {
   assert.equal((await tp.goto(preview)).status(),200);
   await tp.getByRole('textbox',{name:'Search products'}).fill('Amethyst cluster');
   await tp.getByRole('button',{name:'Add to bag',exact:true}).click();
-  await tp.getByRole('button',{name:'Place sample order',exact:true}).click();
-  await tp.getByRole('status').filter({hasText:'Sample order saved without payment'}).waitFor();
+  await tp.getByRole('button',{name:'Save order request',exact:true}).click();
+  await tp.getByRole('status').filter({hasText:'Request saved without payment'}).waitFor();
   const api='/api/tarot-preview';
   const origin={Origin:base.origin};
   const call=async(ctx,data)=>request(ctx,api,{method:'POST',headers:origin,data});
