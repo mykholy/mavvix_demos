@@ -51,7 +51,7 @@ export const additionalServices:LiveConfig['services']=tarotDefaults.catalog.sli
 function append<T extends {id:string}>(current:T[],seed:T[],max:number){const ids=new Set(current.map(x=>x.id));return [...current,...seed.filter(x=>!ids.has(x.id)).slice(0,Math.max(0,max-current.length))];}
 export function applyEditorialSeed(c:LiveConfig):LiveConfig{
  const categories=new Set(c.categories.map(x=>x.id));
- const blocks=append(c.blocks,extraBlocks,24);
+ const blocks=[...c.blocks];for(const block of extraBlocks){if(blocks.some(x=>x.id===block.id)||blocks.length>=24)continue;const anchor=({promise:'collections','gift-occasions':'gifts',journal:'guide',contact:'tracking'} as Record<string,string>)[block.id];const at=blocks.findIndex(x=>x.id===anchor);blocks.splice(at<0?blocks.length:at+(block.id==='promise'?0:1),0,block);}
  // Preserve every existing value/order. Add missing records once; never revive owner-deleted data on subsequent boots.
  return {...c,products:append(c.products,catalogDrafts.filter(p=>categories.has(p.category)),1000),services:append(c.services,additionalServices,100),articles:append(c.articles??[],articles,100),faq:append(c.faq,faqSeed,50),blocks,zodiac:enrichedZodiac(c.zodiac??[])};
 }
