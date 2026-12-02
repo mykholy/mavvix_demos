@@ -4,6 +4,7 @@ import {mkdirSync,existsSync,realpathSync,statSync,chmodSync} from 'node:fs';
 import {dirname,resolve,isAbsolute} from 'node:path';
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {initialConfig,configSchema,publicConfig,allowedSlots,minutes,type LiveConfig,type PublicAction,type AdminAction,type LiveRecord,type OrderStatus} from './live-model';
+import {applyEditorialSeed} from './editorial-seed';
 export const ADMIN_COOKIE='tarot_egypt_admin';
 export const liveEnabled=()=>process.env.MAVVIX_TAROT_LIVE==='enabled';
 const hash=(v:string|Uint8Array)=>createHash('sha256').update(v).digest('hex');
@@ -27,9 +28,23 @@ function db(){
  CREATE INDEX IF NOT EXISTS tarot_requests_kind ON tarot_requests(kind,created_at);
  CREATE TABLE IF NOT EXISTS tarot_media(id TEXT PRIMARY KEY, bytes BLOB NOT NULL, created_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS tarot_admin_sessions(token_hash TEXT PRIMARY KEY, credential_hash TEXT NOT NULL,expires_at INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS tarot_seed_history(version TEXT PRIMARY KEY,applied_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS tarot_status_history(id INTEGER PRIMARY KEY AUTOINCREMENT,reference TEXT NOT NULL,status TEXT NOT NULL,at TEXT NOT NULL,FOREIGN KEY(reference) REFERENCES tarot_requests(reference));
  `);
- d.prepare('INSERT OR IGNORE INTO tarot_config VALUES(1,0,?)').run(JSON.stringify(initialConfig));instance=d;return d;
+ d.exec('BEGIN IMMEDIATE');
+ try{
+ d.prepare('INSERT OR IGNORE INTO tarot_config VALUES(1,0,?)').run(JSON.stringify(initialConfig));
+ const version='editorial-catalog-v1';
+ if(!d.prepare('SELECT 1 FROM tarot_seed_history WHERE version=?').get(version)){
+  const row=d.prepare('SELECT revision,document FROM tarot_config WHERE id=1').get()!;
+  const old=configSchema.parse(JSON.parse(String(row.document)));
+  const next=configSchema.parse(applyEditorialSeed(old));
+  d.prepare('UPDATE tarot_config SET revision=?,document=? WHERE id=1').run(Number(row.revision)+1,JSON.stringify(next));
+  d.prepare('INSERT INTO tarot_seed_history VALUES(?,?)').run(version,new Date().toISOString());
+ }
+ d.exec('COMMIT');
+ }catch(e){d.exec('ROLLBACK');d.close();throw e;}
+ instance=d;return d;
 }
 function transaction<T>(fn:(d:DatabaseSync)=>T){const d=db();d.exec('BEGIN IMMEDIATE');try{const value=fn(d);d.exec('COMMIT');return value;}catch(e){d.exec('ROLLBACK');throw e;}}
 function read(d=db()){const row=d.prepare('SELECT revision,document FROM tarot_config WHERE id=1').get()!;return {revision:Number(row.revision),config:configSchema.parse(JSON.parse(String(row.document)))};}
@@ -48,7 +63,7 @@ export function adminValid(token:string|undefined){const s=secret();if(!s||!toke
 export function adminLogin(email:string,password:string){const s=secret();if(!s||!equal(s.email,email.trim().toLowerCase())||!equal(s.password,password))return null;return transaction(d=>{d.prepare('DELETE FROM tarot_admin_sessions WHERE expires_at<=?').run(Date.now());const token=randomBytes(32).toString('hex');d.prepare('INSERT INTO tarot_admin_sessions VALUES(?,?,?)').run(hash(token),hash(s.email+'\0'+s.password),Date.now()+8*3600000);return token;});}
 export function adminLogout(token:string|undefined){if(token&&/^[a-f0-9]{64}$/.test(token))db().prepare('DELETE FROM tarot_admin_sessions WHERE token_hash=?').run(hash(token));}
 function reserved(d:DatabaseSync,date:string){return d.prepare("SELECT payload FROM tarot_requests WHERE kind='booking' AND status!='cancelled' AND json_extract(payload,'$.date')=?").all(date).map(x=>{const p=JSON.parse(String(x.payload));return {start:minutes(p.slot),end:minutes(p.slot)+p.duration};});}
-function images(c:LiveConfig){return [c.logo,...c.slides.map(x=>x.image),...c.categories.map(x=>x.image),...c.products.map(x=>x.image),...c.services.map(x=>x.image),...c.blocks.map(x=>x.image),...(c.zodiac??[]).map(x=>x.image)].filter((x):x is string=>!!x);}
+function images(c:LiveConfig){return [c.logo,...c.slides.map(x=>x.image),...c.categories.map(x=>x.image),...c.products.map(x=>x.image),...c.services.map(x=>x.image),...c.blocks.map(x=>x.image),...(c.articles??[]).map(x=>x.image),...(c.zodiac??[]).map(x=>x.image)].filter((x):x is string=>!!x);}
 export function storeMedia(bytes:Uint8Array){return transaction(d=>{const id=hash(bytes);if(!d.prepare('SELECT 1 FROM tarot_media WHERE id=?').get(id)){const size=Number(d.prepare('SELECT coalesce(sum(length(bytes)),0) AS n FROM tarot_media').get()?.n);if(size+bytes.byteLength>500*1024*1024)return null;d.prepare('INSERT INTO tarot_media VALUES(?,?,?)').run(id,bytes,new Date().toISOString());}return id;});}
 export function readMedia(id:string,admin=false){if(!/^[a-f0-9]{64}$/.test(id)||(!admin&&!images(getPublic()).includes(id)))return null;return db().prepare('SELECT bytes FROM tarot_media WHERE id=?').get(id)?.bytes as Uint8Array|undefined;}
 export function mutatePublic(a:PublicAction){
