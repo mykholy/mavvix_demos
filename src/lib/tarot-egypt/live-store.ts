@@ -1,10 +1,11 @@
 import 'server-only';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdirSync,existsSync,realpathSync,statSync,chmodSync} from 'node:fs';
+import {mkdirSync,existsSync,realpathSync,statSync,chmodSync,readFileSync} from 'node:fs';
 import {dirname,resolve,isAbsolute} from 'node:path';
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {initialConfig,configSchema,publicConfig,allowedSlots,minutes,type LiveConfig,type PublicAction,type AdminAction,type LiveRecord,type OrderStatus} from './live-model';
 import {applyEditorialSeed} from './editorial-seed';
+import {applyLaunchSeed} from './launch-seed';
 export const ADMIN_COOKIE='tarot_egypt_admin';
 export const liveEnabled=()=>process.env.MAVVIX_TAROT_LIVE==='enabled';
 const hash=(v:string|Uint8Array)=>createHash('sha256').update(v).digest('hex');
@@ -42,6 +43,15 @@ function db(){
   d.prepare('UPDATE tarot_config SET revision=?,document=? WHERE id=1').run(Number(row.revision)+1,JSON.stringify(next));
   d.prepare('INSERT INTO tarot_seed_history VALUES(?,?)').run(version,new Date().toISOString());
  }
+ const launchVersion='launch-catalog-v1';
+ if(!d.prepare('SELECT 1 FROM tarot_seed_history WHERE version=?').get(launchVersion)){
+  const row=d.prepare('SELECT revision,document FROM tarot_config WHERE id=1').get()!;
+  const old=configSchema.parse(JSON.parse(String(row.document)));
+  const media=(name:string)=>{if(!/^[a-zA-Z0-9-]+$/.test(name))throw Error('Invalid seed image');const bytes=readFileSync(resolve('public/assets/tarot-egypt/generated',name+'.webp'));if(bytes.subarray(0,4).toString()!=='RIFF'||bytes.subarray(8,12).toString()!=='WEBP')throw Error('Invalid seed WebP');const id=hash(bytes);d.prepare('INSERT OR IGNORE INTO tarot_media VALUES(?,?,?)').run(id,bytes,new Date().toISOString());return id;};
+  const next=configSchema.parse(applyLaunchSeed(old,media,Number(row.revision)<=1));
+  d.prepare('UPDATE tarot_config SET revision=?,document=? WHERE id=1').run(Number(row.revision)+1,JSON.stringify(next));
+  d.prepare('INSERT INTO tarot_seed_history VALUES(?,?)').run(launchVersion,new Date().toISOString());
+ }
  d.exec('COMMIT');
  }catch(e){d.exec('ROLLBACK');d.close();throw e;}
  instance=d;return d;
@@ -74,10 +84,10 @@ export function mutatePublic(a:PublicAction){
  if(previous){if(previous.fingerprint!==fingerprint)return {error:'conflict'};const x=rowRecord(previous);return {receipt:{reference:x.reference,status:x.status,kind:x.kind,createdAt:x.createdAt,...(x.kind==='order'?{subtotal:x.payload.subtotal,total:x.payload.total,shipping:x.payload.shipping}:{date:x.payload.date,slot:x.payload.slot})},config:publicConfig(read(d).config)};}
  const {revision,config:c}=read(d);const now=new Date().toISOString();const kind=a.action==='checkout'?'order':'booking';let payload:Record<string,unknown>;
  if(a.action==='checkout'){
-  const lines=[];for(const line of a.items){const p=c.products.find(x=>x.id===line.id&&x.visible);if(!p||p.price===null||p.stock<line.quantity)return {error:'stock'};lines.push({id:p.id,name:p.name,quantity:line.quantity,unitPrice:p.price});}
+  const lines=[];for(const line of a.items){const p=c.products.find(x=>x.id===line.id&&x.visible);if(!p||p.price===null||(!p.requestOnly&&p.stock<line.quantity))return {error:'stock'};lines.push({id:p.id,name:p.name,quantity:line.quantity,unitPrice:p.price,reservedStock:!p.requestOnly});}
   const subtotal=lines.reduce((s,p)=>s+p.unitPrice*p.quantity,0),shipping=c.shippingEnabled?c.shipping:null;
   payload={customer:a.customer,address:a.address,items:lines,subtotal,shipping,total:shipping===null?null:subtotal+shipping};
-  for(const line of lines)c.products.find(x=>x.id===line.id)!.stock-=line.quantity;
+  for(const line of lines)if(line.reservedStock)c.products.find(x=>x.id===line.id)!.stock-=line.quantity;
   write(d,revision,c);
  }else{
   const service=c.services.find(s=>s.id===a.service&&s.visible);if(!service||service.price===null||!allowedSlots(c,service,a.date,reserved(d,a.date)).includes(a.slot))return {error:'availability'};
@@ -106,7 +116,7 @@ export function mutateAdmin(a:AdminAction){
  const transitions:Record<string,string[]> = record.kind==='order'?{pending:['confirmed','cancelled'],confirmed:['processing','cancelled'],processing:['shipped','completed','cancelled'],shipped:['completed','cancelled']}:{pending:['confirmed','cancelled'],confirmed:['completed','cancelled']};
  if(!transitions[record.status]?.includes(a.status))return {error:'transition'};
  if(a.status==='cancelled'&&record.kind==='order'){
-  for(const line of record.payload.items as {id:string;quantity:number}[]){const p=current.config.products.find(p=>p.id===line.id);if(p){if(p.stock+line.quantity>100000)return {error:'stockLimit'};p.stock+=line.quantity;}}
+  for(const line of record.payload.items as {id:string;quantity:number;reservedStock?:boolean}[]){if(line.reservedStock===false)continue;const p=current.config.products.find(p=>p.id===line.id);if(p){if(p.stock+line.quantity>100000)return {error:'stockLimit'};p.stock+=line.quantity;}}
   write(d,current.revision,current.config);
  }
  const now=new Date().toISOString();d.prepare('UPDATE tarot_requests SET status=?,updated_at=? WHERE reference=?').run(a.status,now,a.reference);
