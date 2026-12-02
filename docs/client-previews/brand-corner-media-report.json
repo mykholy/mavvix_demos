@@ -1,0 +1,740 @@
+{
+  "groups": [
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02PnLbLhqCTN3bAL7MaSfEBHautWSpupurUi2hjVGnuSRQ2oqYxexYrfaPQxvFbjeBl&id=61571109695087",
+      "ids": [
+        "shein-leather-jacket",
+        "shein-puffer",
+        "shein-winter-fur"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/bd54579123e8a6aeca47c7de.webp",
+          "width": 828,
+          "height": 830,
+          "sha256": "9a2d403caad7a6d32262c60293b5288b6707954539eb2b92eee65b199a09a153",
+          "bytes": 110754
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/6fca0d69ad4e911c17c56cbf.webp",
+          "width": 828,
+          "height": 833,
+          "sha256": "2c2cbf3d47fd7e403ad9ee7ed5f3207edd76336942bef3e7c707ef445e1686d7",
+          "bytes": 35214
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/6a469fec68c046a9434fa8d3.webp",
+          "width": 828,
+          "height": 833,
+          "sha256": "8d92898c7033c1d68dc6f68dbaf700597baf5b1b62f9dd41031ba08578a777c9",
+          "bytes": 54874
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/1db07a94023cc551460932c8.webp",
+          "width": 826,
+          "height": 825,
+          "sha256": "1cfb410d942bac81b3739f4df30653630cfa545dfbd866271f580bc7557fda23",
+          "bytes": 23480
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/ba2ba3c9b23121ac52f04d61.webp",
+          "width": 828,
+          "height": 833,
+          "sha256": "3ae2c7913a2d517a878df1f2a2b15a8441ee95f4e810baa6f451de553b59bb5f",
+          "bytes": 78528
+        }
+      ],
+      "errors": [],
+      "requested": 5
+    },
+    {
+      "source": "https://www.facebook.com/reel/1822424788964756/",
+      "ids": [
+        "shein-denim-romper"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/798b2af44fb403c55a78641a.webp",
+          "width": 572,
+          "height": 960,
+          "sha256": "907ef2b2bdcbc78da3ffc622b8c1f6b95c097a5538ac94e2420834cb78d203e1",
+          "bytes": 73436
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid0TrLq3tiL6Lw9JcYr9sge2GqAX9GvNrfq9zTtNw3YpFkkExpywrjkUzEP44SuFYLjl&id=61571109695087",
+      "ids": [
+        "shein-ruched-dress"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/e772eb4273e5010ade40d4f0.webp",
+          "width": 665,
+          "height": 832,
+          "sha256": "af0f32cd992abc9793c793f8127086d1054c0d0dfd87b96f8a91efa9bd4339c5",
+          "bytes": 71206
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02CuYLG6UxC2EXDMcuKYxRuqvjKBUHhZvpXeVqRxj6qwW41XHBDGQVmPuDqVN14xL5l&id=61571109695087",
+      "ids": [
+        "shein-check-pinafore"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/e3f0be68b921a61d5e158d57.webp",
+          "width": 800,
+          "height": 1280,
+          "sha256": "2a96f4525196b5eaa2c976da9da7303a1011ae9d7fae346c81e9f55e381f74de",
+          "bytes": 120588
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/3cd5931e7d697c1f7dc1c15b.webp",
+          "width": 802,
+          "height": 1280,
+          "sha256": "724c1f74fe7c006bceb619dff9f1741cc2375e81b0c296e671f5b3ce04cf7f56",
+          "bytes": 68740
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/3942f064eaa87076414ca45f.webp",
+          "width": 802,
+          "height": 1280,
+          "sha256": "e69362d4d026ea3ed9702d57f66dcd24af83ee3a4809ec91da530a350e898ced",
+          "bytes": 89894
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/32087a5878ba9809d132b44f.webp",
+          "width": 796,
+          "height": 1280,
+          "sha256": "7ab9717f7169b2bb06f8d0d1aea6f9036fb33bc8538fbc1ccdbaaa00dc24d90e",
+          "bytes": 61968
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/d4ab99b065120d289f0cacae.webp",
+          "width": 794,
+          "height": 1280,
+          "sha256": "0b58acd3ead51c79fabbc0be13179c8c56e8432a2cc56dba9015aaefa2c546a7",
+          "bytes": 47602
+        }
+      ],
+      "errors": [],
+      "requested": 5
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid06KJmMDT2AmtY59min7SdYvSUkRuuP8BvrGmsc81gcxj55naT4CeDsxFtpl&id=61571109695087",
+      "ids": [
+        "shein-plus-winter-dress"
+      ],
+      "media": [],
+      "errors": [],
+      "requested": 0
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid0n2mQ2egMW6xBzNWPVdB7Ew6FpGefefVS1qWkSxbhHsVm6UC8TuF7pcaoLvTvgMDyl&id=61571109695087",
+      "ids": [
+        "shein-knit-check-skirt"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/82f68dac9d5403fa9300b7cc.webp",
+          "width": 665,
+          "height": 832,
+          "sha256": "7c8f0c84c678d69ea27b974c8eec4afec537cc3cb862374a0358df85c830bfbf",
+          "bytes": 103076
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/3c22b6bf295145ecba675acf.webp",
+          "width": 664,
+          "height": 832,
+          "sha256": "4c3a8b8edcbebc373b955a813143e1c27b4e7f6ceeeedc216f5ceb29e715fe93",
+          "bytes": 70914
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/1f23d0c8352ccb15f7f1e809.webp",
+          "width": 664,
+          "height": 832,
+          "sha256": "4a06a06cffcf1d4772f115416da0ba1ab4223b60b0493d19ef2a349fb7f26263",
+          "bytes": 59346
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/e861072f2e0438ac79dcf75d.webp",
+          "width": 664,
+          "height": 832,
+          "sha256": "3535961cae0d2da9b8b09b07fd3f0a10cf9ef93c5a53ac57f8d4980f8a05dae4",
+          "bytes": 81484
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/1d95b5e6952c4b8b49574ce1.webp",
+          "width": 664,
+          "height": 832,
+          "sha256": "90edf028b8a4ea01b527847e8289e6702b896d472edf38432bdc875cdd18508d",
+          "bytes": 27544
+        }
+      ],
+      "errors": [],
+      "requested": 5
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02gkecZMFurDNCH8nyZqiCGdm7f9ZQZM3NKUfvLaCuCpaUfmH1Ru7GqWEVsqmReZvhl&id=61571109695087",
+      "ids": [
+        "shein-blazer-dress"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/bbfbc962e43c19b325f7130f.webp",
+          "width": 828,
+          "height": 1104,
+          "sha256": "664015d53ebf147e29cf4b5b634454d199eecde78b16017bac515f973c6bce14",
+          "bytes": 34738
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/5f5bc4b2077a9f8953f33f32.webp",
+          "width": 828,
+          "height": 1104,
+          "sha256": "5bff70c57cd5c7a49f7b4368ef1ba78acc757d14ec3661c37208a1c2e72c5515",
+          "bytes": 31012
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/7051e1d4249b1ce0ec8559c2.webp",
+          "width": 828,
+          "height": 1104,
+          "sha256": "49d14ee9442cb58825fa6c88803886cd6de98da6bea83950990beca923e48c55",
+          "bytes": 32052
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/b1d4f28dfba710db729c62a6.webp",
+          "width": 828,
+          "height": 1104,
+          "sha256": "e66da1d926aa8ad963f66b4528a0a6ccb79848d4cfafff6f3018e57fac99e28f",
+          "bytes": 126618
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/a37d8221f2deae44694620ed.webp",
+          "width": 828,
+          "height": 1104,
+          "sha256": "f18c714791e2d75f22826233d5e4768ee432055c2e0c22b0472ec9fc83aaaa83",
+          "bytes": 53486
+        }
+      ],
+      "errors": [],
+      "requested": 5
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid0286Hqs7GLBzCMkUujbQSn2ct2vq2oZ9M33PiRmVY8Z59H6wCyT5j9Lu7VgyH2EEL8l&id=61571109695087",
+      "ids": [
+        "shein-floral-dress"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/b63736456a1a658ec5e14edd.webp",
+          "width": 933,
+          "height": 1400,
+          "sha256": "9923c4632f3c91d7b3fbc5f8b92068c636fb42988646dcf6b367bd429ca67c75",
+          "bytes": 218786
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02LZUmvhqiAzi2fv8NDsNpYDoSRPmAB9N8YjGAfcZCCtdn2x36triZteAeKh5Cfucol&id=61571109695087",
+      "ids": [
+        "shein-emerald-jumpsuit"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/fd68e3be9aa7691d7a137434.webp",
+          "width": 933,
+          "height": 1400,
+          "sha256": "4d058612bdee9f3bb885ee86084a0b0b2883e14a42c16069a8a8373eff87f48a",
+          "bytes": 181812
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02bcPx7s5QUKXRJAdxVcMXHKko8P7Ed33KnpR4RjfAZw7zV1KuobXWR6aS49aShN6El&id=61571109695087",
+      "ids": [
+        "shein-black-beige-shorts"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/053f82056e58c337d3bc30be.webp",
+          "width": 687,
+          "height": 924,
+          "sha256": "5dd8aa998dc304ddd6d3619a7d955f605eef6f902588c2749f845ebd0cb0321d",
+          "bytes": 32364
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02wDPAVqd3jHGzJ3sP7iWeBA2RrY98zkx2vQuxua7skxfUgN67CkS7XpqkUx82KSjYl&id=61571109695087",
+      "ids": [
+        "shein-patterned-dress"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/7d8d949aff1076d8cb8c573c.webp",
+          "width": 646,
+          "height": 1400,
+          "sha256": "0b1a0ed5b8dffd0bf51f8d8f2a0a75dbc3fecc9b43bd06c6c311c8cdc9aeadd9",
+          "bytes": 122032
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/reel/1158320403792074/",
+      "ids": [
+        "shein-trousers-edit"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/aa643c151d86d4a4b0ed6a86.webp",
+          "width": 540,
+          "height": 960,
+          "sha256": "021d9efb7b471316912752b7b6df5c70810e2bc398288e2d83878a3d89f8e277",
+          "bytes": 26884
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02fuwbGCHXdoL48P11f3je1WewCMSrRjGJfS7xMJBGXT3vYskUnZdf6nB3tfKC7z3el&id=61571109695087",
+      "ids": [
+        "satin-coverup"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/84d290730fc9c585f9e33112.webp",
+          "width": 647,
+          "height": 1400,
+          "sha256": "50edc2b9a349bcb7db5413da4cd48b2df93bb031d526ca0f046e0c4268eba1f6",
+          "bytes": 30170
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/8ac079dfc66b818d6fdfebef.webp",
+          "width": 647,
+          "height": 1400,
+          "sha256": "e2d3669b99e4e506d41c2e54ec5c659b816fa15424e917d96fd1a2cd06db7e4a",
+          "bytes": 60024
+        }
+      ],
+      "errors": [],
+      "requested": 2
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid0D5ooiNKvtgRGNuvrpqpJyvtcKvkoXAvQXFfT7riMesnUMXE6k9J92ukRFP1zQmV5l&id=61571109695087",
+      "ids": [
+        "shein-skirts-edit"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/2d483605a04226c8700af71e.webp",
+          "width": 700,
+          "height": 876,
+          "sha256": "f7735342499cb587a122924b4a1393b4241de65c287f16a0f55ffe5898d6bf4d",
+          "bytes": 29700
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/41c27583ee2177fcc5e99d55.webp",
+          "width": 491,
+          "height": 612,
+          "sha256": "0ccaa28efacc68ebf35f32c3f6b3561323c36fef65a7e03be7c70f8777693664",
+          "bytes": 28206
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/a8b4eb2e8c4c026427fac250.webp",
+          "width": 827,
+          "height": 1036,
+          "sha256": "e3d425a078602313ba1e31b366ac4130ed97171903de70d604f63741b59a7ec7",
+          "bytes": 169876
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/17aae8e5776ed595e86050cc.webp",
+          "width": 827,
+          "height": 1036,
+          "sha256": "d5411364a898ce16643015ef436ade2dd684dc8f0967d5ed326e2e8f91651d56",
+          "bytes": 43130
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/642ce2bdad2d1b7a1bd5239d.webp",
+          "width": 827,
+          "height": 1036,
+          "sha256": "df360fa3ebb36515ed140c939a23c46203ee166c4a44ecb63ec69b406957664b",
+          "bytes": 23676
+        }
+      ],
+      "errors": [],
+      "requested": 5
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid033HhFRePzeZ5Jzb5ihuaaW74AGvioL2HhG2v1FEaFgTCRL9A269TRV8m4k7ZtunHXl&id=61571109695087",
+      "ids": [
+        "shein-dresses-edit"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/84a07505c302513ccff1b566.webp",
+          "width": 828,
+          "height": 1250,
+          "sha256": "9de01aff88b0d5a97091f026c40942431f6c76faa2f8b93a2bb90687f1fc051a",
+          "bytes": 30642
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/a20bfdb9f6f8b566c552083a.webp",
+          "width": 828,
+          "height": 1115,
+          "sha256": "46bfa7a56d57108e42431de4babf5ea3c295c586d4e6a431f15385468ba5d6db",
+          "bytes": 107024
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/41afc47f27ba5048cb3f7e9a.webp",
+          "width": 828,
+          "height": 1104,
+          "sha256": "5f6f8712b31d5ad4c6b499e7fc3bdaf81e9b2671506a0b927de5123fa0f370fd",
+          "bytes": 33368
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/614d4d563e770ab9974c2722.webp",
+          "width": 828,
+          "height": 1128,
+          "sha256": "9535c2f9f3a92e2091ca2999d07f363de77ac437ebb372c1cd7cfbd6e7687b01",
+          "bytes": 60054
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/e96ae9ab38c1beccb3c2bb58.webp",
+          "width": 828,
+          "height": 1109,
+          "sha256": "717e902e6ba7e1afd9b576b96ef44f2d3c829be868d6f4914fa0e2e2221f6354",
+          "bytes": 104188
+        }
+      ],
+      "errors": [],
+      "requested": 5
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid0H6yJ14gkxh6wEj76bMGNJsYHAPGFJvUsDa92DUEFJxC4gR3NNCGyQmmhAgnAtGkal&id=61571109695087",
+      "ids": [
+        "whistler-sampton-fleece"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/658dc1106e4c72e1957a127d.webp",
+          "width": 896,
+          "height": 1121,
+          "sha256": "7a7a2752b5ac2d3078338197bbb259f804586a9564cb67eb53b3c8063aa684d7",
+          "bytes": 105860
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/a8401f78e13cb1098477508c.webp",
+          "width": 895,
+          "height": 1121,
+          "sha256": "a5dde5d20a1f641200b6416c303fe84a5443207b6e026b0794870fc66f9ab2d1",
+          "bytes": 139484
+        }
+      ],
+      "errors": [],
+      "requested": 2
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02YL3TtcaEKpRCRKmo4cyx2kLj5UfnfX6p5XkaPQmq3kXsXL84La4itkLXRK7iR5SMl&id=61571109695087",
+      "ids": [
+        "avant-night-cream"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/2765aaf08772230b3b4e2e00.webp",
+          "width": 928,
+          "height": 1152,
+          "sha256": "ec670c625f7df786913d0ff533f21abb9b7b4dee7d5dc3c707dda7a425c91e99",
+          "bytes": 103896
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/reel/2606876793126717/",
+      "ids": [
+        "irena-volumeric-eye"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/f1871d6d3b12845c90c228f0.webp",
+          "width": 540,
+          "height": 960,
+          "sha256": "f25ce64501f3199cae5d62bca50419fbe266ba86db595e9e12738efa83cdf2a1",
+          "bytes": 8538
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02PwHyJ65cjtbrveggbKnn4vMyrgXm2k6bwmoj6j3FaFpqdK8riGApRHvjfRmRopm5l&id=61571109695087",
+      "ids": [
+        "bioderma-cicabio-spray"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/741ad2a704d6ccad384fe112.webp",
+          "width": 1080,
+          "height": 1350,
+          "sha256": "217afd87ea187a29f9b9c2e832bf6610a52551f77f04c085824ba0cb7242bfee",
+          "bytes": 143414
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid0gJsogk3GBpTfswZhNDoAmRtfpYkf2pDYoG414mKwEuDq2xDoyvpj1fYvBJrDdwgpl&id=61571109695087",
+      "ids": [
+        "cetaphil-cleanser",
+        "cetaphil-lotion",
+        "cetaphil-baby"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/a30e7ad71e55565300cc3b21.webp",
+          "width": 1024,
+          "height": 1024,
+          "sha256": "f356a2ddce4168c987e99fa7a4a0eeeca9502e5a234950482f5ef8f2d3a9fa76",
+          "bytes": 154474
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid029Lb3r3G2vyUdadSheW3n319SdAP8ibRVF2JaCrshRs5nyQq6kvsGiczdzNYpaTWal&id=61571109695087",
+      "ids": [
+        "cetaphil-daily-cream"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/7848a2ee563718983f3da3bb.webp",
+          "width": 1400,
+          "height": 933,
+          "sha256": "173271370195e6ac55e8a92adf4d0eee713d3c55ee828fb9564644ee59bff07a",
+          "bytes": 147522
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid0XfVZEJ3x3SCmA7NH7om2oAw7kAtQr8Zmefw1qqEQhoTytLEM7fttYygj2qfnqDfQl&id=61571109695087",
+      "ids": [
+        "skintific-mugwort-stick"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/c53e69355e6e492010f10eec.webp",
+          "width": 666,
+          "height": 834,
+          "sha256": "5513b792032318ca90f8860817f32f24992e4718ef0031c56e6394424097670d",
+          "bytes": 58374
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02H2vsNLrwBMXm7ZuvxCCuYrZJFwpV22H5J78XRJuHeZKzQNJdXJM1DGwSLfsM31zGl&id=61571109695087",
+      "ids": [
+        "revive-collagen-soap"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/1ea45f8773a7183d2269eaba.webp",
+          "width": 666,
+          "height": 834,
+          "sha256": "53ede96a4ead4064d2e83f15a1c7e9e31a2e7c9d4e3c65ec2a220f49356c9cb9",
+          "bytes": 56324
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid04QgD8gGDtj2XuvLtBTf5QRMXsot9LoABZtN398RQET7C4dFVG7gh1KgfkU7kr3Ywl&id=61571109695087",
+      "ids": [
+        "bioderma-sunscreen-400"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/947424d9ed5dd6482b9c820a.webp",
+          "width": 666,
+          "height": 834,
+          "sha256": "3cbb9838d2229b64a64e571336e5309ca0382f8b083b92cb5708bed036938ba4",
+          "bytes": 47792
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid05Gaue4Y8KP4UZCGcfuRrYHA3x3oayHRPLjoQsNuhPFzFJzKRtjUqFn6tWMpTRfCFl&id=61571109695087",
+      "ids": [
+        "uriage-500"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/c32a8a5f4247702337f712c1.webp",
+          "width": 666,
+          "height": 834,
+          "sha256": "3fa369cebc6bcf8166c2cd5e43057c7442c7bcc027d44fc20652e2ec7f6cbdc2",
+          "bytes": 55920
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid0ojAVwFhHxmMaWvCsQe9ACaXfR8fMbP1bumhzbQfEqTQUG7i3XKTdHXEvnKtwpyNhl&id=61571109695087",
+      "ids": [
+        "ideenwelt-hairdryer-2200",
+        "ideenwelt-travel-dryer-1300"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/427d04a400c55b2562bb0576.webp",
+          "width": 1080,
+          "height": 1080,
+          "sha256": "435feb4374583494cda3ab74f3e5c0eeec375a227ed9ba990ba3f5ecbbc00cb6",
+          "bytes": 190172
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid033JgFsUBy1Bp6Msfk1Y25caFu57F8wUAS9dmUSheW4Z7jyY7JDpefTXxU82xVhLY5l&id=61571109695087",
+      "ids": [
+        "kskin-styling-comb"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/60bf811f7793a3700eec0c05.webp",
+          "width": 828,
+          "height": 1191,
+          "sha256": "e8002bddfaa8e1fe466cad5f315fe06381704299f2134a9fcd896fa1e0d81da9",
+          "bytes": 66694
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid02NaLQQ2gmDC6dZFJegyNfSWKCXj1UP72P9MkLbJRKqmzaq6ufsMWtkN3Tt2NoCAPfl&id=61571109695087",
+      "ids": [
+        "shein-gift-box"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/81cb33f9cbe03fd39f3d6d49.webp",
+          "width": 665,
+          "height": 832,
+          "sha256": "9cbf1304112e671e15e2786c4ae223c6eedb3770c06aa20cf04f078b126f5d48",
+          "bytes": 28920
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/0f08016f51b36c2ed749164c.webp",
+          "width": 664,
+          "height": 832,
+          "sha256": "088454806bf9be8de5dcf87f08f1c5a0fe5f4afc52ddb86ee2d37a8f5c2813a9",
+          "bytes": 27538
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/6aafb2a5ac6196fa2e8f8248.webp",
+          "width": 664,
+          "height": 832,
+          "sha256": "706ea18335de30c806f1c98dfbd543d756066753d16682f05aa9d9f7862840aa",
+          "bytes": 38004
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/8b244b28d45d9a2ecfd83aaf.webp",
+          "width": 664,
+          "height": 832,
+          "sha256": "4efa0e48d7d301a9a837b8363cde6823e7ea6ceaed0d5ebebb64d74d97bc3b81",
+          "bytes": 84586
+        },
+        {
+          "path": "/assets/client-previews/brand-corner/source/af712f8058fa3e1ed078406b.webp",
+          "width": 664,
+          "height": 832,
+          "sha256": "d15b4daf1032cf1cf22876a312248b142f08fb7b98eedde5114b5bc639580329",
+          "bytes": 66854
+        }
+      ],
+      "errors": [],
+      "requested": 5
+    },
+    {
+      "source": "https://www.facebook.com/reel/1634475318023539/",
+      "ids": [
+        "luckymeet-duck-cup"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/809f452c700801429bccdc61.webp",
+          "width": 480,
+          "height": 848,
+          "sha256": "8bc627b63a79bf28a0c8400eb0ff375d150bb792f72044c4ed1f4de1b3851831",
+          "bytes": 27060
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/reel/1932225421090297/",
+      "ids": [
+        "white-winter-cape"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/889db34f7a7798dafe798c01.webp",
+          "width": 540,
+          "height": 960,
+          "sha256": "a4444597de0ec2c9d33d663588dd6acd0ddb0c05f73537f6477ec58569029e95",
+          "bytes": 62872
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    },
+    {
+      "source": "https://www.facebook.com/permalink.php?story_fbid=pfbid06KJmMDT2AmtY59min7SdYj99qZdYvSUkRuuP8BvrGmsc81gcxj55naT4CeDsxFtpl&id=61571109695087",
+      "ids": [
+        "shein-plus-winter-dress"
+      ],
+      "media": [
+        {
+          "path": "/assets/client-previews/brand-corner/source/8d5f04eaab2917c45e39ef87.webp",
+          "width": 928,
+          "height": 1138,
+          "sha256": "d0acda9ed720840e22c73d12f022b453ccee612c6a06475352f53df06e62b81e",
+          "bytes": 156590
+        }
+      ],
+      "errors": [],
+      "requested": 1
+    }
+  ],
+  "mappedEntries": 35,
+  "uniqueFiles": 60
+}
