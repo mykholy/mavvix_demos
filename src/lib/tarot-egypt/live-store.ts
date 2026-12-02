@@ -131,7 +131,7 @@ function cairoMidnight(date:string){
  // Find first instant in this local calendar day, including midnight DST transitions.
  let lo=Date.parse(date+'T00:00:00Z')-86400000,hi=lo+172800000;
  const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'});
- while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(fmt.format(mid)<date)lo=mid;else hi=mid;}
+ while(hi-lo>1){const mid=Math.floor((lo+hi)/2);const parts=fmt.formatToParts(mid),get=(key:string)=>parts.find(p=>p.type===key)?.value??'';if(get('year')+'-'+get('month')+'-'+get('day')<date)lo=mid;else hi=mid;}
  return new Date(hi).toISOString();
 }
 export function getAnalytics(days:AnalyticsDays):LiveAnalytics{
