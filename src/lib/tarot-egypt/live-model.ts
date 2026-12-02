@@ -11,7 +11,7 @@ const unique=<T>(values:T[])=>new Set(values).size===values.length;
 export const windowSchema=z.object({start:clock,end:clock}).strict().refine(v=>v.start<v.end);
 const windows=z.array(windowSchema).max(12).refine(v=>v.every((a,i)=>v.every((b,j)=>i===j||a.end<=b.start||b.end<=a.start)));
 export const categorySchema=z.object({id:slug,name:tr,image:imageId.nullable(),visible:z.boolean()}).strict();
-export const productSchema=z.object({id:slug,category:slug,name:tr,description:longText,price:price.nullable(),stock:z.number().int().min(0).max(100000),image:imageId.nullable(),visible:z.boolean(),featured:z.boolean()}).strict();
+export const productSchema=z.object({id:slug,category:slug,name:tr,description:longText,price:price.nullable(),stock:z.number().int().min(0).max(100000),image:imageId.nullable(),visible:z.boolean(),featured:z.boolean(),requestOnly:z.boolean().optional(),illustrativeImage:z.boolean().optional()}).strict();
 export const serviceSchema=z.object({id:slug,name:tr,description:longText,price:price.nullable(),duration:z.number().int().min(15).max(240),image:imageId.nullable(),visible:z.boolean()}).strict();
 export const slideSchema=z.object({id:slug,title:tr,description:longText,cta:tr,route:z.enum(['shop','sessions','about','guide']),image:imageId.nullable(),art:z.enum(['hero-01','hero-02','hero-03','hero-04','hero-05']),visible:z.boolean()}).strict();
 const social=z.object({label:z.string().trim().min(1).max(30),url:z.url().refine(v=>v.startsWith('https://'))}).strict();
