@@ -6,7 +6,7 @@ const t=(ar:string,en:string)=>({ar,en});
 // No supplier cost, physical stock, or delivery date is asserted.
 const egp=[590,350,490,550,420,380,450,260,280,480,450,390,420,390,390,490,490,550,350,420,850,750,650,790,550,520,650,590,280,350,250,290,450,690,260,260,350,320,650,890,790,850,1190,950,1450,590,350,450];
 const exact=new Set([1,3,4,5,10,14,24,35,40]);
-const photo=(i:number,category:string)=>exact.has(i)?'TE-'+String(i).padStart(3,'0'):({2:'feature-rose-collection',12:'feature-amethyst-bracelet',25:'feature-amethyst-bracelet',27:'category-jewelry',41:'feature-gift-box',45:'feature-crystal-display'} as Record<number,string>)[i]??'category-'+category;
+const photo=(i:number,category:string)=>exact.has(i)?'TE-'+String(i).padStart(3,'0'):({2:'feature-rose-collection',12:'feature-amethyst-bracelet',27:'category-jewelry',41:'feature-gift-box',45:'feature-crystal-display'} as Record<number,string>)[i]??'category-'+category;
 const descriptions:Record<string,{ar:string;en:string}>={
  stones:t('قطعة للاختيار حسب اللون والشكل والطابع الشخصي. تختلف أبعاد ودرجات القطع الطبيعية؛ يؤكد الفريق الخامة والأبعاد والتوفر قبل تنفيذ الطلب.','Choose a piece for its color, shape and personal style. Natural pieces vary; the team confirms material, dimensions and availability before fulfilment.'),
  bracelets:t('اختيار لتنسيق الإكسسوارات اليومية والهدايا. يُرجى كتابة محيط المعصم والمقاس المطلوب في الملاحظات؛ يؤكد الفريق الخامة والإغلاق والتفاصيل قبل التنفيذ.','A choice for everyday styling and gifting. Add your wrist measurement and desired size in the notes; the team confirms materials, closure and details before fulfilment.'),
