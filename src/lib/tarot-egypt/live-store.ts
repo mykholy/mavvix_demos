@@ -52,11 +52,11 @@ function images(c:LiveConfig){return [c.logo,...c.slides.map(x=>x.image),...c.ca
 export function storeMedia(bytes:Uint8Array){return transaction(d=>{const id=hash(bytes);if(!d.prepare('SELECT 1 FROM tarot_media WHERE id=?').get(id)){const size=Number(d.prepare('SELECT coalesce(sum(length(bytes)),0) AS n FROM tarot_media').get()?.n);if(size+bytes.byteLength>500*1024*1024)return null;d.prepare('INSERT INTO tarot_media VALUES(?,?,?)').run(id,bytes,new Date().toISOString());}return id;});}
 export function readMedia(id:string,admin=false){if(!/^[a-f0-9]{64}$/.test(id)||(!admin&&!images(getPublic()).includes(id)))return null;return db().prepare('SELECT bytes FROM tarot_media WHERE id=?').get(id)?.bytes as Uint8Array|undefined;}
 export function mutatePublic(a:PublicAction){
- if(a.action==='track'){const row=db().prepare('SELECT * FROM tarot_requests WHERE reference=? AND phone_hash=?').get(a.reference,hash(a.phone));if(!row)return {error:'notFound'};const x=rowRecord(row);return {receipt:{reference:x.reference,kind:x.kind,status:x.status,createdAt:x.createdAt,updatedAt:x.updatedAt,...(x.kind==='booking'?{date:x.payload.date,slot:x.payload.slot}:{total:x.payload.total,shipping:x.payload.shipping})}};}
+ if(a.action==='track'){const row=db().prepare('SELECT * FROM tarot_requests WHERE reference=? AND phone_hash=?').get(a.reference,hash(a.phone));if(!row)return {error:'notFound'};const x=rowRecord(row);return {receipt:{reference:x.reference,kind:x.kind,status:x.status,createdAt:x.createdAt,updatedAt:x.updatedAt,...(x.kind==='booking'?{date:x.payload.date,slot:x.payload.slot}:{subtotal:x.payload.subtotal,total:x.payload.total,shipping:x.payload.shipping})}};}
  if(a.action==='availability'){const d=db(),c=read(d).config,s=c.services.find(v=>v.id===a.service);return {slots:s?allowedSlots(c,s,a.date,reserved(d,a.date)):[]};}
  return transaction(d=>{
  const fingerprint=hash(JSON.stringify(a));const previous=d.prepare('SELECT * FROM tarot_requests WHERE request_id=?').get(a.id);
- if(previous){if(previous.fingerprint!==fingerprint)return {error:'conflict'};const x=rowRecord(previous);return {receipt:{reference:x.reference,status:x.status,kind:x.kind,createdAt:x.createdAt,...(x.kind==='order'?{total:x.payload.total,shipping:x.payload.shipping}:{date:x.payload.date,slot:x.payload.slot})},config:publicConfig(read(d).config)};}
+ if(previous){if(previous.fingerprint!==fingerprint)return {error:'conflict'};const x=rowRecord(previous);return {receipt:{reference:x.reference,status:x.status,kind:x.kind,createdAt:x.createdAt,...(x.kind==='order'?{subtotal:x.payload.subtotal,total:x.payload.total,shipping:x.payload.shipping}:{date:x.payload.date,slot:x.payload.slot})},config:publicConfig(read(d).config)};}
  const {revision,config:c}=read(d);const now=new Date().toISOString();const kind=a.action==='checkout'?'order':'booking';let payload:Record<string,unknown>;
  if(a.action==='checkout'){
   const lines=[];for(const line of a.items){const p=c.products.find(x=>x.id===line.id&&x.visible);if(!p||p.price===null||p.stock<line.quantity)return {error:'stock'};lines.push({id:p.id,name:p.name,quantity:line.quantity,unitPrice:p.price});}
@@ -71,7 +71,7 @@ export function mutatePublic(a:PublicAction){
  const reference='TE-'+(kind==='order'?'O':'B')+'-'+randomBytes(8).toString('hex').toUpperCase();
  d.prepare('INSERT INTO tarot_requests VALUES(?,?,?,?,?,?,?,?,?)').run(reference,a.id,fingerprint,kind,now,now,'pending',hash(a.customer.phone),JSON.stringify(payload));
  d.prepare('INSERT INTO tarot_status_history(reference,status,at) VALUES(?,?,?)').run(reference,'pending',now);
- return {receipt:{reference,status:'pending',kind,createdAt:now,...(kind==='order'?{total:payload.total,shipping:payload.shipping}:{date:payload.date,slot:payload.slot})},config:publicConfig(c)};
+ return {receipt:{reference,status:'pending',kind,createdAt:now,...(kind==='order'?{subtotal:payload.subtotal,total:payload.total,shipping:payload.shipping}:{date:payload.date,slot:payload.slot})},config:publicConfig(c)};
  });
 }
 export function mutateAdmin(a:AdminAction){
