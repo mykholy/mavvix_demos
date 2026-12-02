@@ -13,7 +13,8 @@ const checks=[];let browser,server,log='';
 function pass(s){checks.push(s);console.log('PASS '+s)}
 function start(){const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','31470','-H','127.0.0.1'],{env:{...process.env,MAVVIX_TAROT_LIVE:'enabled',MAVVIX_TAROT_DB_PATH:db,MAVVIX_TAROT_ADMIN_EMAIL:email,MAVVIX_TAROT_ADMIN_PASSWORD:password,MAVVIX_SANDBOX_ORIGIN:base},stdio:['ignore','pipe','pipe']});for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{log=(log+b).slice(-8000)});return child}
 async function ready(){for(let i=0;i<90;i++){try{if((await fetch(base+'/en/tarot-egypt')).ok)return}catch{}await sleep(500)}throw Error('Server unavailable: '+log)}
-const api=(ctx,data)=>ctx.request.post('/api/tarot-egypt',{headers:{Origin:base},data});
+const cookies=async ctx=>(await ctx.cookies()).map(c=>c.name+'='+c.value).join('; ');
+const api=async(ctx,data)=>ctx.request.post('/api/tarot-egypt',{headers:{Origin:base,Cookie:await cookies(ctx)},data});
 const successful=async(ctx,data)=>{const response=await api(ctx,data);assert.equal(response.status(),200,await response.text());return response.json()};
 const p='/en/tarot-egypt',a=p+'/admin';
 const person={name:'QA Customer',phone:'01012345678',email:'qa-customer@example.invalid',notes:'QA delivery instructions',consent:true};
@@ -28,7 +29,7 @@ try{
  await admin.goto(a);await admin.getByRole('heading',{name:'Welcome back'}).waitFor();await admin.screenshot({path:join(output,'admin-login.png'),fullPage:true});
  await admin.locator('input[name=email]').fill(email);await admin.locator('input[name=password]').fill(password);await admin.getByRole('button',{name:'Sign in',exact:true}).click();await admin.getByRole('heading',{name:'Overview'}).waitFor();
  let s=await successful(operator,{action:'read'});assert.equal(s.config.products.length,0);assert.equal(s.records.length,0);
- const media=await operator.request.post('/api/tarot-egypt/media/upload',{headers:{Origin:base,'Content-Type':'image/webp'},data:readFileSync('public/assets/tarot-egypt/generated/TE-001.webp')});assert.equal(media.status(),200,await media.text());const {id:image}=await media.json();
+ const media=await operator.request.post('/api/tarot-egypt/media/upload',{headers:{Origin:base,Cookie:await cookies(operator),'Content-Type':'image/webp'},data:readFileSync('public/assets/tarot-egypt/generated/TE-001.webp')});assert.equal(media.status(),200,await media.text());const {id:image}=await media.json();
  assert.equal((await visitor.request.get('/api/tarot-egypt/media/'+image)).status(),404);
  const config=s.config;config.products.push({id:'qa-product',category:'stones',name:{ar:'منتج اختبار',en:'QA Product'},description:{ar:'وصف للاختبار',en:'QA description'},price:45000,stock:3,image,visible:true,featured:true});
  config.services=[{id:'qa-session',name:{ar:'جلسة اختبار',en:'QA Session'},description:{ar:'وصف للاختبار',en:'QA description'},price:90000,duration:60,image:null,visible:true}];
@@ -56,9 +57,9 @@ try{
  s=await successful(operator,{action:'read'});const oldRev=s.revision;const changed={...s.config,announcement:{ar:'تحديث',en:'Updated'}};await successful(operator,{action:'save',revision:oldRev,config:changed});assert.equal((await api(operator,{action:'save',revision:oldRev,config:s.config})).status(),409);
  pass('Idempotency, conflicting payload rejection and stale admin write prevention');
  for(const locale of ['ar','en'])for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});await page.goto('/'+locale+'/tarot-egypt');await page.locator('#home img').evaluate(img=>img.decode());const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));assert.ok(size.scroll<=size.width,JSON.stringify(size)+' '+locale+' '+width);if(width===390||width===1440){await page.evaluate(async()=>{const imgs=Array.from(document.images);imgs.forEach(i=>i.loading='eager');await Promise.all(imgs.map(i=>i.decode()));});await page.screenshot({path:join(output,locale+'-home-'+width+'.png'),fullPage:true,animations:'disabled'});}}
- await page.goto(p+'/guide');await page.locator('input[type=date]').fill('1999-02-04');await page.getByText('Aquarius',{exact:true}).waitFor();
+ await page.goto(p+'/guide');await page.locator('input[type=date]').fill('1999-02-04');await page.getByText('Aquarius',{exact:true}).first().waitFor();
  assert.deepEqual(errors,[]);pass('Responsive Arabic/English, real image decode and zodiac calculator');
  await successful(operator,{action:'logout'});assert.equal((await api(operator,{action:'read'})).status(),401);
  await new Promise(res=>{server.once('exit',res);server.kill()});server=start();await ready();
- const restart=await browser.newContext({baseURL:base});await successful(restart,{action:'login',email,password});const stored=await successful(restart,{action:'read'});assert.ok(stored.records.some(x=>x.reference===ref)&&stored.records.some(x=>x.reference===bookingRef));assert.equal(stored.config.announcement.en,'Updated');pass('Real server restart preserves orders, bookings, inventory and settings; logout revokes session');
+ const restart=await browser.newContext({baseURL:base});const login=await restart.newPage();await login.goto(a);await login.locator('input[name=email]').fill(email);await login.locator('input[name=password]').fill(password);await login.getByRole('button',{name:'Sign in',exact:true}).click();await login.getByRole('heading',{name:'Overview'}).waitFor();const stored=await successful(restart,{action:'read'});assert.ok(stored.records.some(x=>x.reference===ref)&&stored.records.some(x=>x.reference===bookingRef));assert.equal(stored.config.announcement.en,'Updated');pass('Real server restart preserves orders, bookings, inventory and settings; logout revokes session');
 }finally{writeFileSync(join(output,'report.json'),JSON.stringify({checks,serverLog:log},null,2));await browser?.close();if(server&&!server.killed)await new Promise(res=>{server.once('exit',res);server.kill()});for(const suffix of ['','-wal','-shm'])rmSync(db+suffix,{force:true});}
