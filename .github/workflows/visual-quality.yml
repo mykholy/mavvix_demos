@@ -95,6 +95,7 @@ jobs:
           npm run build
           npm install --prefix /tmp/mavvix-visual-qa --no-save --no-package-lock playwright@1.58.2
           node scripts/tarot-preview-qa.mjs
+          node scripts/tarot-live-qa.mjs
       - name: Upload image artifacts, issue ledger and accessibility results even on failure
         if: always()
         uses: actions/upload-artifact@v4
@@ -103,5 +104,6 @@ jobs:
           path: |
             artifacts/visual-qa
             test-results/tarot-preview
+            test-results/tarot-live/captures
           retention-days: 30
           if-no-files-found: warn

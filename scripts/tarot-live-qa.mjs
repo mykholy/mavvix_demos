@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {spawn} from 'node:child_process';
+import {mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {setTimeout as sleep} from 'node:timers/promises';
+const base='http://127.0.0.1:31470',db=resolve('test-results/tarot-live/commerce-'+randomUUID()+'.sqlite');
+const output=resolve('test-results/tarot-live/captures');mkdirSync(output,{recursive:true});
+const email='qa@example.invalid',password=randomUUID()+randomUUID();
+const {chromium}=await import(pathToFileURL(join(process.env.MAVVIX_TAROT_QA_PACKAGES||'/tmp/tarot-qa','node_modules/playwright/index.mjs')).href);
+const checks=[];let browser,server,log='';
+function pass(s){checks.push(s);console.log('PASS '+s)}
+function start(){const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','31470','-H','127.0.0.1'],{env:{...process.env,MAVVIX_TAROT_LIVE:'enabled',MAVVIX_TAROT_DB_PATH:db,MAVVIX_TAROT_ADMIN_EMAIL:email,MAVVIX_TAROT_ADMIN_PASSWORD:password,MAVVIX_SANDBOX_ORIGIN:base},stdio:['ignore','pipe','pipe']});for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{log=(log+b).slice(-8000)});return child}
+async function ready(){for(let i=0;i<90;i++){try{if((await fetch(base+'/en/tarot-egypt')).ok)return}catch{}await sleep(500)}throw Error('Server unavailable: '+log)}
+const api=(ctx,data)=>ctx.request.post('/api/tarot-egypt',{headers:{Origin:base},data});
+const successful=async(ctx,data)=>{const response=await api(ctx,data);assert.equal(response.status(),200,await response.text());return response.json()};
+const p='/en/tarot-egypt',a=p+'/admin';
+const person={name:'QA Customer',phone:'01012345678',email:'qa-customer@example.invalid',notes:'QA delivery instructions',consent:true};
+const address={country:'Egypt',governorate:'Cairo',city:'Nasr City',street:'QA Street',building:'12',floor:'2',apartment:'3',landmark:'QA landmark'};
+try{
+ server=start();await ready();browser=await chromium.launch();const visitor=await browser.newContext({baseURL:base,reducedMotion:'reduce'}),operator=await browser.newContext({baseURL:base,reducedMotion:'reduce'}),outsider=await browser.newContext({baseURL:base});
+ const page=await visitor.newPage(),admin=await operator.newPage();
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));admin.on('pageerror',e=>errors.push(e.message));
+ assert.equal((await visitor.request.get(p)).status(),200);assert.equal((await visitor.request.get('/en/preview/tarot-egypt',{maxRedirects:0})).status(),307);
+ assert.equal((await api(visitor,{action:'read'})).status(),401);
+ assert.equal((await visitor.request.post('/api/tarot-egypt/media/upload',{headers:{Origin:base,'Content-Type':'image/webp'},data:Buffer.from('bad')})).status(),401);
+ await admin.goto(a);await admin.getByRole('heading',{name:'Welcome back'}).waitFor();await admin.screenshot({path:join(output,'admin-login.png'),fullPage:true});
+ await admin.locator('input[name=email]').fill(email);await admin.locator('input[name=password]').fill(password);await admin.getByRole('button',{name:'Sign in',exact:true}).click();await admin.getByRole('heading',{name:'Overview'}).waitFor();
+ let s=await successful(operator,{action:'read'});assert.equal(s.config.products.length,0);assert.equal(s.records.length,0);
+ const media=await operator.request.post('/api/tarot-egypt/media/upload',{headers:{Origin:base,'Content-Type':'image/webp'},data:readFileSync('public/assets/tarot-egypt/generated/TE-001.webp')});assert.equal(media.status(),200,await media.text());const {id:image}=await media.json();
+ assert.equal((await visitor.request.get('/api/tarot-egypt/media/'+image)).status(),404);
+ const config=s.config;config.products.push({id:'qa-product',category:'stones',name:{ar:'منتج اختبار',en:'QA Product'},description:{ar:'وصف للاختبار',en:'QA description'},price:45000,stock:3,image,visible:true,featured:true});
+ config.services=[{id:'qa-session',name:{ar:'جلسة اختبار',en:'QA Session'},description:{ar:'وصف للاختبار',en:'QA description'},price:90000,duration:60,image:null,visible:true}];
+ config.week=Array.from({length:7},()=>[{start:'10:00',end:'14:00'}]);config.shippingEnabled=true;config.shipping=6500;
+ s=await successful(operator,{action:'save',revision:s.revision,config});
+ assert.equal((await visitor.request.get('/api/tarot-egypt/media/'+image)).status(),200);pass('Public site without password; premium admin login; authenticated media, unpublished stock and catalog publication');
+ await page.goto(p+'/shop');await page.getByRole('button',{name:'Add to bag',exact:true}).click();const dialog=page.getByRole('dialog');
+ for(const [k,v] of Object.entries({...person,...address})){if(k==='consent')continue;await dialog.locator('[name="'+k+'"]').fill(String(v))}
+ await dialog.locator('[name=consent]').check();await dialog.getByRole('button',{name:'Place order',exact:true}).click();await dialog.getByText('Thank you',{exact:true}).waitFor();const ref=(await dialog.locator('strong[dir=ltr]').innerText()).trim();assert.match(ref,/^TE-O-[A-F0-9]{16}$/);await page.screenshot({path:join(output,'order-receipt.png'),fullPage:true});
+ s=await successful(operator,{action:'read'});const order=s.records.find(x=>x.reference===ref);assert.equal(order.payload.customer.name,person.name);assert.equal(order.payload.address.street,address.street);assert.equal(order.payload.total,51500);assert.equal(s.config.products[0].stock,2);
+ assert.equal((await api(outsider,{action:'track',reference:ref,phone:'01099999999'})).status(),404);
+ const tracked=await successful(outsider,{action:'track',reference:ref,phone:person.phone});assert.equal(tracked.receipt.status,'pending');assert.ok(!JSON.stringify(tracked).includes(person.name)&&!JSON.stringify(tracked).includes(address.street));
+ await page.goto(p+'/track');await page.locator('input[name=reference]').fill(ref);await page.locator('input[name=phone]').fill(person.phone);await page.getByRole('button',{name:'Track',exact:true}).click();await page.getByRole('heading',{name:'Under review'}).waitFor();
+ await admin.reload();await admin.getByRole('button',{name:'Orders',exact:true}).click();await admin.getByText(ref,{exact:true}).waitFor();await admin.getByText(person.name,{exact:true}).waitFor();await admin.screenshot({path:join(output,'admin-order.png'),fullPage:true});
+ await successful(operator,{action:'status',reference:ref,status:'confirmed'});await successful(operator,{action:'status',reference:ref,status:'processing'});await successful(operator,{action:'status',reference:ref,status:'cancelled'});s=await successful(operator,{action:'read'});assert.equal(s.config.products[0].stock,3);assert.equal((await api(operator,{action:'status',reference:ref,status:'cancelled'})).status(),409);
+ pass('Customer checkout, full delivery address, admin order visibility, protected tracking, status transitions and exactly-once restock');
+ const date=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+ await page.goto(p+'/sessions');await page.locator('summary').filter({hasText:'Choose appointment'}).click();await page.locator('input[name=date]').fill(date);await page.locator('select').filter({has:page.locator('option[value="10:00"]')}).waitFor();await page.locator('select').selectOption('10:00');
+ for(const [k,v] of Object.entries(person)){if(k==='consent')continue;await page.locator('[name="'+k+'"]').fill(String(v))}await page.locator('[name=consent]').check();await page.getByRole('button',{name:'Request appointment',exact:true}).click();await page.getByText('Thank you',{exact:true}).waitFor();const bookingRef=(await page.locator('strong[dir=ltr]').innerText()).trim();assert.match(bookingRef,/^TE-B-[A-F0-9]{16}$/);
+ const availability=await successful(outsider,{action:'availability',service:'qa-session',date});assert.ok(!availability.slots.includes('10:00')&&!availability.slots.includes('10:30')&&availability.slots.includes('11:00'));
+ assert.equal((await api(outsider,{action:'book',id:randomUUID(),service:'qa-session',date,slot:'10:30',customer:person})).status(),409);
+ const booking=(await successful(operator,{action:'read'})).records.find(x=>x.reference===bookingRef);assert.equal(booking.payload.customer.phone,'201012345678');
+ pass('Weekly schedule, service duration, real appointment submission, shared admin booking and overlapping booking rejection');
+ const req={action:'checkout',id:randomUUID(),items:[{id:'qa-product',quantity:1}],customer:person,address};const first=await successful(visitor,req),again=await successful(visitor,req);assert.equal(first.receipt.reference,again.receipt.reference);assert.equal((await api(visitor,{...req,items:[{id:'qa-product',quantity:2}]})).status(),409);
+ s=await successful(operator,{action:'read'});const oldRev=s.revision;const changed={...s.config,announcement:{ar:'تحديث',en:'Updated'}};await successful(operator,{action:'save',revision:oldRev,config:changed});assert.equal((await api(operator,{action:'save',revision:oldRev,config:s.config})).status(),409);
+ pass('Idempotency, conflicting payload rejection and stale admin write prevention');
+ for(const locale of ['ar','en'])for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});await page.goto('/'+locale+'/tarot-egypt');await page.locator('#home img').evaluate(img=>img.decode());const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));assert.ok(size.scroll<=size.width,JSON.stringify(size)+' '+locale+' '+width);if(width===390||width===1440){await page.evaluate(async()=>{const imgs=Array.from(document.images);imgs.forEach(i=>i.loading='eager');await Promise.all(imgs.map(i=>i.decode()));});await page.screenshot({path:join(output,locale+'-home-'+width+'.png'),fullPage:true,animations:'disabled'});}}
+ await page.goto(p+'/guide');await page.locator('input[type=date]').fill('1999-02-04');await page.getByText('Aquarius',{exact:true}).waitFor();
+ assert.deepEqual(errors,[]);pass('Responsive Arabic/English, real image decode and zodiac calculator');
+ await successful(operator,{action:'logout'});assert.equal((await api(operator,{action:'read'})).status(),401);
+ await new Promise(res=>{server.once('exit',res);server.kill()});server=start();await ready();
+ const restart=await browser.newContext({baseURL:base});await successful(restart,{action:'login',email,password});const stored=await successful(restart,{action:'read'});assert.ok(stored.records.some(x=>x.reference===ref)&&stored.records.some(x=>x.reference===bookingRef));assert.equal(stored.config.announcement.en,'Updated');pass('Real server restart preserves orders, bookings, inventory and settings; logout revokes session');
+}finally{writeFileSync(join(output,'report.json'),JSON.stringify({checks,serverLog:log},null,2));await browser?.close();if(server&&!server.killed)await new Promise(res=>{server.once('exit',res);server.kill()});for(const suffix of ['','-wal','-shm'])rmSync(db+suffix,{force:true});}
