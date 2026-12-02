@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import Image from 'next/image';
 import {UploadCloud,ImageIcon,Trash2,CheckCircle2,ShieldCheck} from 'lucide-react';
-import {prepareImage} from './CommerceControls';
+import {prepareImageBlob} from './CommerceControls';
 import {catalog,type Commerce} from '@/lib/tarot-egypt/commerce';
 import {generatedProduct} from '@/lib/tarot-egypt/generated-media';
 import {type Lang} from '@/lib/tarot-egypt/content';
@@ -17,7 +17,7 @@ export function MediaLibrary({locale,commerce,media,references,onChange}:{locale
   if(!remove&&(!file||!consent))return;
   setBusy(true);setMessage('');
   try{
-   const body=remove?undefined:await (await fetch(await prepareImage(file!,900,900))).blob();
+   const body=remove?undefined:await prepareImageBlob(file!,900,900);
    const result=await fetch('/api/tarot-preview/media/'+encodeURIComponent(sku),{method:'POST',headers:{'Content-Type':remove?'application/x-tarot-remove':'image/webp'},body});
    if(!result.ok)throw Error(String(result.status));
    const data=await result.json();const next={...media};if(data.revision)next[sku]=data.revision;else delete next[sku];onChange(next);setMessage(t('تم حفظ الصورة وتحديث عرض المنتج.','Product image saved and storefront updated.'));

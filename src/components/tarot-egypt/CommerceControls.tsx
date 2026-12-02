@@ -12,9 +12,29 @@ export function BookingForm({locale,id,state,onChange}:{locale:Lang;id:string;st
  async function submit(){setBusy(true);setMessage('');try{const res=await requestCommerce({action:'book',id:reference||crypto.randomUUID(),sessionId:id,date,slot});onChange(res.state);setReference(res.reference??'');setMessage(t('تم تسجيل طلب الموعد دون إرسال أو دفع؛ يحتاج تأكيداً.','Appointment request saved; not sent or paid and requires confirmation.')+' '+res.reference);}catch{setMessage(t('الموعد غير متاح أو انتهت المعاينة. اختاري موعداً آخر.','Slot unavailable or preview expired. Choose another date.'));}finally{setBusy(false);}}
  return <div className="mt-5 border-t border-[#C5A36A]/40 pt-4 space-y-3 text-sm"><p>{t('حجز توضيحي لمدة 60 دقيقة • توقيت القاهرة • بدون بيانات شخصية','Illustrative 60-minute booking • Cairo time • no personal information')}</p><label className="block">{t('التاريخ','Date')}<input type="date" value={date} onChange={e=>{setDate(e.target.value);setReference('')}} className="block w-full bg-white text-[#160F24] p-3 mt-1 rounded"/></label><label className="block">{t('الوقت','Time')}<select value={slot} onChange={e=>{setSlot(e.target.value as typeof slot);setReference('')}} className="block w-full bg-white text-[#160F24] p-3 mt-1 rounded">{state.settings.activeSlots.map(s=><option key={s} value={s} disabled={state.bookings.some(b=>b.date===date&&b.slot===s&&b.status!=='cancelled')}>{s}{state.bookings.some(b=>b.date===date&&b.slot===s&&b.status!=='cancelled')?' — '+t('محجوز','Reserved'):''}</option>)}</select></label><button type="button" disabled={busy||!date||!!reference} onClick={()=>void submit()} className="w-full bg-[#E4CA92] text-[#160F24] p-3 font-semibold rounded flex items-center justify-center gap-2 disabled:opacity-50"><CalendarDays size={17}/>{t('تسجيل طلب الموعد','Save appointment request')}</button><p role="status" className="break-all">{message}</p></div>;
 }
-export async function prepareImage(file:File,maxWidth:number,maxHeight:number){
+export async function prepareImageBlob(file:File,maxWidth:number,maxHeight:number,maxBytes=140000){
  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw new Error('Choose PNG, JPEG or WebP under 8 MB');
- const bitmap=await createImageBitmap(file);try{const scale=Math.min(1,maxWidth/bitmap.width,maxHeight/bitmap.height);const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image conversion unavailable');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);for(const quality of [.8,.65,.5,.35]){const url=canvas.toDataURL('image/webp',quality);if(url.startsWith('data:image/webp;base64,')&&url.length<=70000)return url;}throw new Error('Image too detailed; choose a smaller image');}finally{bitmap.close();}
+ const bitmap=await createImageBitmap(file);
+ try{
+  const initial=Math.min(1,maxWidth/bitmap.width,maxHeight/bitmap.height);
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image conversion unavailable');
+  for(const factor of [1,.85,.7,.55,.4,.3]){
+   canvas.width=Math.max(1,Math.round(bitmap.width*initial*factor));canvas.height=Math.max(1,Math.round(bitmap.height*initial*factor));
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   for(const quality of [.84,.7,.55,.4,.28]){
+    const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+    if(blob?.type==='image/webp'&&blob.size>0&&blob.size<=maxBytes)return blob;
+   }
+  }
+  throw new Error('Image too detailed; choose a smaller image');
+ }finally{bitmap.close();}
+}
+export async function prepareImage(file:File,maxWidth:number,maxHeight:number){
+ const blob=await prepareImageBlob(file,maxWidth,maxHeight,52000);
+ const url=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Image conversion failed'));reader.readAsDataURL(blob);});
+ if(url.length>70000||!url.startsWith('data:image/webp;base64,'))throw new Error('Image conversion failed');
+ return url;
 }
 export function CommerceAdmin({locale,state,onChange,mode}:{locale:Lang;state:Commerce;onChange:(s:Commerce)=>void;mode:'settings'|'products'|'orders'|'bookings'}){
  const ar=locale==='ar',t=(a:string,e:string)=>ar?a:e;

@@ -118,9 +118,11 @@ try{
  await page.getByRole('button',{name:'Media library',exact:true}).click();
  await page.getByLabel('I have permission to use this photograph in the preview.').check();
  const mediaEndpoint='/api/tarot-preview/media/TE-001';
- const response=page.waitForResponse(res=>new URL(res.url()).pathname===mediaEndpoint&&res.request().method()==='POST');
+ const response=page.waitForResponse(res=>new URL(res.url()).pathname===mediaEndpoint&&res.request().method()==='POST',{timeout:15000}).catch(()=>null);
  await page.locator('input[type=file]').setInputFiles('public/assets/tarot-egypt/generated/TE-001.webp');
  const upload=await response;
+ const status=await page.getByRole('status').allTextContents();
+ assert.ok(upload,'Media upload not sent: '+status.join(' | '));
  assert.equal(upload.status(),200,await upload.text());
  await page.getByRole('status').filter({hasText:'Product image saved'}).waitFor();
  const stored=await request(context,mediaEndpoint);
