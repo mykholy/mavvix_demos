@@ -5,6 +5,8 @@ on:
       - 'src/lib/tarot-egypt/reference-photos.json'
       - 'scripts/tarot-media.mjs'
       - 'scripts/tarot-preview-qa.mjs'
+      - 'scripts/verify-tarot-generated-media.mjs'
+      - 'public/assets/tarot-egypt/generated/**'
       - 'src/components/tarot-egypt/**'
       - 'src/lib/tarot-egypt/**'
       - 'src/app/api/tarot-preview/**'
@@ -59,6 +61,7 @@ jobs:
           path: public/assets/tarot-egypt/reference
       - run: npm run db:migrate
       - run: npm run db:seed
+      - run: node scripts/verify-tarot-generated-media.mjs
       - run: npm run build
       - run: npm install --prefix /tmp/tarot-qa --no-save playwright@1.56.1
       - run: /tmp/tarot-qa/node_modules/.bin/playwright install --with-deps chromium
