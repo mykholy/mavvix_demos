@@ -3,6 +3,11 @@ import {tarotAccessReady,tarotBasicValid,tarotCookieValid,issueTarotCookie,TAROT
 import {checkRateLimit,getRequestIdentity} from '@/lib/security/rate-limit';
 const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow, noarchive'};
 export function proxy(request:NextRequest){
+ if(process.env.MAVVIX_TAROT_LIVE==='enabled'){
+  const path=request.nextUrl.pathname,match=path.match(/^\/(ar|en)\/(preview|studio)\/tarot-egypt(\/.*)?$/);
+  if(match){const url=request.nextUrl.clone();url.pathname='/'+match[1]+'/tarot-egypt'+(match[2]==='studio'?'/admin':match[3]??'');return NextResponse.redirect(url,307);}
+  return new NextResponse('Not found',{status:404,headers});
+ }
  if(!tarotAccessReady())return new NextResponse('Not found',{status:404,headers});
  const token=request.cookies.get(TAROT_ACCESS_COOKIE)?.value;
  const validCookie=tarotCookieValid(token);

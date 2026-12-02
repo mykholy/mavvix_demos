@@ -14,7 +14,7 @@ const scopedPatterns = [
  /^public\/assets\/portfolio\/([^/]+)\//,
 ];
 const tarotLocal = file => /^(src\/components\/tarot-egypt\/|src\/lib\/tarot-egypt\/|src\/app\/\[locale\]\/(preview|studio)\/tarot-egypt\/|src\/app\/api\/tarot-preview\/|public\/assets\/tarot-egypt\/|docs\/tarot-egypt\/)/.test(file) || /^(scripts\/(tarot-preview-qa|tarot-media|verify-tarot-generated-media)\.mjs|tests\/unit\/tarot-commerce\.test\.mjs|\.github\/workflows\/tarot-(reference-media|dependency-candidate)\.yml)$/.test(file);
-const tarotIntegration = new Set(['src/proxy.ts','src/lib/sandbox/store.ts','src/app/api/sandbox/[slug]/route.ts','scripts/sandbox-qa.mjs','package-lock.json']);
+const tarotIntegration = new Set(['.env.example','src/proxy.ts','src/lib/sandbox/store.ts','src/app/api/sandbox/[slug]/route.ts','scripts/sandbox-qa.mjs','package-lock.json']);
 export function chooseScope(files,sectors,requested=''){
  const known=new Set([...sectors,'showcase','tarot-egypt']);
  if(requested.trim()){
