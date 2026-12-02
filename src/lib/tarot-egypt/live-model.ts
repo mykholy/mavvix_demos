@@ -81,6 +81,7 @@ export type PublicAction=z.infer<typeof publicActionSchema>;
 export const adminActionSchema=z.discriminatedUnion('action',[
  z.object({action:z.literal('save'),revision:z.number().int().nonnegative(),config:configSchema}).strict(),
  z.object({action:z.literal('status'),reference:z.string().regex(/^TE-[OB]-[A-F0-9]{16}$/),status:z.enum(['pending','confirmed','processing','shipped','completed','cancelled'])}).strict(),
+ z.object({action:z.literal('analytics'),days:z.union([z.literal(7),z.literal(30),z.literal(90)])}).strict(),
  z.object({action:z.literal('read'),page:z.number().int().min(1).max(100000).optional(),query:z.string().trim().max(120).optional(),kind:z.enum(['order','booking']).optional()}).strict()
 ]);
 export type AdminAction=z.infer<typeof adminActionSchema>;
@@ -98,3 +99,6 @@ export function allowedSlots(config:LiveConfig,service:LiveService,date:string,r
  return result.sort();
 }
 export const imagePath=(id:string)=>'/api/tarot-egypt/media/'+id;
+
+export type AnalyticsDays=7|30|90;
+export type LiveAnalytics={days:AnalyticsDays;from:string;to:string;asOf:string;orders:number;bookings:number;pending:number;confirmed:number;completed:number;cancelled:number;orderValue:number;bookingValue:number;completedValue:number;unknownShipping:number;daily:{date:string;orders:number;bookings:number;value:number}[];statuses:{kind:'order'|'booking';status:OrderStatus;count:number}[];topProducts:{id:string;name:{ar:string;en:string};quantity:number;value:number}[];inventory:{published:number;hidden:number;requestOnly:number;inStock:number;lowStock:number;outOfStock:number};recent:{reference:string;kind:'order'|'booking';status:OrderStatus;createdAt:string}[]};

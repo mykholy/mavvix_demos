@@ -3,7 +3,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync,existsSync,realpathSync,statSync,chmodSync,readFileSync} from 'node:fs';
 import {dirname,resolve,isAbsolute} from 'node:path';
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
-import {initialConfig,configSchema,publicConfig,allowedSlots,minutes,type LiveConfig,type PublicAction,type AdminAction,type LiveRecord,type OrderStatus} from './live-model';
+import {initialConfig,configSchema,publicConfig,allowedSlots,minutes,cairoNow,type AnalyticsDays,type LiveAnalytics,type LiveConfig,type PublicAction,type AdminAction,type LiveRecord,type OrderStatus} from './live-model';
 import {applyEditorialSeed} from './editorial-seed';
 import {applyLaunchSeed} from './launch-seed';
 export const ADMIN_COOKIE='tarot_egypt_admin';
@@ -27,6 +27,7 @@ function db(){
  CREATE TABLE IF NOT EXISTS tarot_config(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL,document TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS tarot_requests(reference TEXT PRIMARY KEY, request_id TEXT UNIQUE NOT NULL, fingerprint TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('order','booking')), created_at TEXT NOT NULL, updated_at TEXT NOT NULL, status TEXT NOT NULL, phone_hash TEXT NOT NULL, payload TEXT NOT NULL);
  CREATE INDEX IF NOT EXISTS tarot_requests_kind ON tarot_requests(kind,created_at);
+ CREATE INDEX IF NOT EXISTS tarot_requests_created ON tarot_requests(created_at);
  CREATE TABLE IF NOT EXISTS tarot_media(id TEXT PRIMARY KEY, bytes BLOB NOT NULL, created_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS tarot_admin_sessions(token_hash TEXT PRIMARY KEY, credential_hash TEXT NOT NULL,expires_at INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS tarot_seed_history(version TEXT PRIMARY KEY,applied_at TEXT NOT NULL);
@@ -100,6 +101,7 @@ export function mutatePublic(a:PublicAction){
  });
 }
 export function mutateAdmin(a:AdminAction){
+ if(a.action==='analytics')return getAnalytics(a.days);
  if(a.action==='read')return getAdmin(a.page??1,a.query??'',a.kind);
  const result=transaction(d=>{
  const current=read(d);
@@ -123,4 +125,33 @@ export function mutateAdmin(a:AdminAction){
  d.prepare('INSERT INTO tarot_status_history(reference,status,at) VALUES(?,?,?)').run(a.reference,a.status,now);return {ok:true};
  });
  return 'error'in result?result:getAdmin();
+}
+
+function cairoMidnight(date:string){
+ // Find first instant in this local calendar day, including midnight DST transitions.
+ let lo=Date.parse(date+'T00:00:00Z')-86400000,hi=lo+172800000;
+ const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'});
+ while(hi-lo>1){const mid=Math.floor((lo+hi)/2);const parts=fmt.formatToParts(mid),get=(key:string)=>parts.find(p=>p.type===key)?.value??'';if(get('year')+'-'+get('month')+'-'+get('day')<date)lo=mid;else hi=mid;}
+ return new Date(hi).toISOString();
+}
+export function getAnalytics(days:AnalyticsDays):LiveAnalytics{
+ const d=db(),now=new Date(),today=cairoNow(now).date,mid=Date.parse(today+'T00:00:00Z');
+ const dates=Array.from({length:days+1},(_,i)=>new Date(mid+(i-days+1)*86400000).toISOString().slice(0,10));
+ const bounds=dates.map(cairoMidnight),from=bounds[0],to=bounds[days];
+ const intervals=dates.slice(0,-1).map((date,i)=>({date,start:bounds[i],end:bounds[i+1]}));
+ // Read a consistent snapshot across all aggregates, independent of the paginated inbox.
+ d.exec('BEGIN');
+ try{
+ const range='created_at>=? AND created_at<?';
+ const amount="CASE WHEN kind='order' THEN coalesce(json_extract(payload,'$.subtotal'),0) ELSE coalesce(json_extract(payload,'$.price'),0) END";
+ const stats=d.prepare(`SELECT coalesce(sum(kind='order'),0) orders,coalesce(sum(kind='booking'),0) bookings,coalesce(sum(status='pending'),0) pending,coalesce(sum(status IN ('confirmed','processing','shipped')),0) confirmed,coalesce(sum(status='completed'),0) completed,coalesce(sum(status='cancelled'),0) cancelled,coalesce(sum(CASE WHEN kind='order' AND status!='cancelled' THEN ${amount} ELSE 0 END),0) orderValue,coalesce(sum(CASE WHEN kind='booking' AND status!='cancelled' THEN ${amount} ELSE 0 END),0) bookingValue,coalesce(sum(CASE WHEN status='completed' THEN ${amount} ELSE 0 END),0) completedValue,coalesce(sum(kind='order' AND status!='cancelled' AND json_extract(payload,'$.shipping') IS NULL),0) unknownShipping FROM tarot_requests WHERE ${range}`).get(from,to)!;
+ const daily=d.prepare(`SELECT json_extract(j.value,'$.date') date,coalesce(sum(r.kind='order'),0) orders,coalesce(sum(r.kind='booking'),0) bookings,coalesce(sum(CASE WHEN r.status!='cancelled' THEN ${amount} ELSE 0 END),0) value FROM json_each(?) j LEFT JOIN tarot_requests r ON r.created_at>=json_extract(j.value,'$.start') AND r.created_at<json_extract(j.value,'$.end') GROUP BY j.key ORDER BY j.key`).all(JSON.stringify(intervals)).map(x=>({date:String(x.date),orders:Number(x.orders),bookings:Number(x.bookings),value:Number(x.value)}));
+ const statuses=d.prepare(`SELECT kind,status,count(*) count FROM tarot_requests WHERE ${range} GROUP BY kind,status ORDER BY kind,status`).all(from,to).map(x=>({kind:x.kind as 'order'|'booking',status:x.status as OrderStatus,count:Number(x.count)}));
+ const topProducts=d.prepare(`SELECT json_extract(j.value,'$.id') id,max(json_extract(j.value,'$.name')) name,sum(json_extract(j.value,'$.quantity')) quantity,sum(json_extract(j.value,'$.quantity')*json_extract(j.value,'$.unitPrice')) value FROM tarot_requests r,json_each(r.payload,'$.items') j WHERE r.kind='order' AND r.status!='cancelled' AND r.created_at>=? AND r.created_at<? GROUP BY id ORDER BY quantity DESC,id LIMIT 5`).all(from,to).map(x=>({id:String(x.id),name:JSON.parse(String(x.name)),quantity:Number(x.quantity),value:Number(x.value)}));
+ const recent=d.prepare(`SELECT reference,kind,status,created_at FROM tarot_requests WHERE ${range} ORDER BY created_at DESC,reference LIMIT 8`).all(from,to).map(x=>({reference:String(x.reference),kind:x.kind as 'order'|'booking',status:x.status as OrderStatus,createdAt:String(x.created_at)}));
+ const products=read(d).config.products,active=products.filter(p=>p.visible),stocked=active.filter(p=>!p.requestOnly);
+ const inventory={published:active.length,hidden:products.length-active.length,requestOnly:active.filter(p=>p.requestOnly).length,inStock:stocked.filter(p=>p.stock>0).length,lowStock:stocked.filter(p=>p.stock>0&&p.stock<=5).length,outOfStock:stocked.filter(p=>p.stock===0).length};
+ const result={days,from:dates[0],to:today,asOf:now.toISOString(),orders:Number(stats.orders),bookings:Number(stats.bookings),pending:Number(stats.pending),confirmed:Number(stats.confirmed),completed:Number(stats.completed),cancelled:Number(stats.cancelled),orderValue:Number(stats.orderValue),bookingValue:Number(stats.bookingValue),completedValue:Number(stats.completedValue),unknownShipping:Number(stats.unknownShipping),daily,statuses,topProducts,inventory,recent};
+ d.exec('COMMIT');return result;
+ }catch(e){d.exec('ROLLBACK');throw e;}
 }
