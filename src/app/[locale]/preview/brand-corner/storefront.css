@@ -359,3 +359,6 @@
 .bc-campaign .bc-hero[data-campaign="watches"] .bc-hero-copy,.bc-campaign .bc-hero[data-campaign="beauty"] .bc-hero-copy{margin:0 auto 0 0}
 }
 @media(max-width:760px){.bc-campaign .bc-hero[data-campaign-art=true] .bc-hero-media{min-height:0;aspect-ratio:16/9}.bc-campaign .bc-hero[data-campaign-art=true] .bc-hero-copy{order:1}}
+
+/* Maintain WCAG AA contrast on the warm lookbook panel. */
+.bc-lookbook-intro > .bc-overline{color:#604021}
