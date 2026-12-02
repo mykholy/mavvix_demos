@@ -91,7 +91,7 @@ export function mutateAdmin(a:AdminAction){
  const transitions:Record<string,string[]> = record.kind==='order'?{pending:['confirmed','cancelled'],confirmed:['processing','cancelled'],processing:['shipped','completed','cancelled'],shipped:['completed','cancelled']}:{pending:['confirmed','cancelled'],confirmed:['completed','cancelled']};
  if(!transitions[record.status]?.includes(a.status))return {error:'transition'};
  if(a.status==='cancelled'&&record.kind==='order'){
-  for(const line of record.payload.items as {id:string;quantity:number}[]){const p=current.config.products.find(p=>p.id===line.id);if(p)p.stock+=line.quantity;}
+  for(const line of record.payload.items as {id:string;quantity:number}[]){const p=current.config.products.find(p=>p.id===line.id);if(p){if(p.stock+line.quantity>100000)return {error:'stockLimit'};p.stock+=line.quantity;}}
   write(d,current.revision,current.config);
  }
  const now=new Date().toISOString();d.prepare('UPDATE tarot_requests SET status=?,updated_at=? WHERE reference=?').run(a.status,now,a.reference);
