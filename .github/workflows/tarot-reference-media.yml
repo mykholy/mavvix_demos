@@ -10,6 +10,9 @@ on:
       - 'src/components/tarot-egypt/**'
       - 'src/lib/tarot-egypt/**'
       - 'src/app/api/tarot-preview/**'
+      - 'src/app/api/tarot-egypt/**'
+      - 'src/app/\[locale\]/tarot-egypt/**'
+      - 'scripts/tarot-live-qa.mjs'
       - 'src/proxy.ts'
       - 'src/lib/sandbox/store.ts'
       - 'scripts/visual-scope.mjs'
@@ -51,10 +54,13 @@ jobs:
       - run: npm run build
       - run: npm install --prefix /tmp/tarot-qa --no-save --no-package-lock playwright@1.58.2
       - run: node scripts/tarot-preview-qa.mjs
+      - run: node scripts/tarot-live-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: tarot-egypt-browser-captures
-          path: test-results/tarot-preview
+          path: |
+            test-results/tarot-preview
+            test-results/tarot-live/captures
           if-no-files-found: warn
           retention-days: 14
