@@ -11,35 +11,25 @@ on:
       - 'src/lib/tarot-egypt/**'
       - 'src/app/api/tarot-preview/**'
       - 'src/proxy.ts'
-      - 'src/app/api/sandbox/[slug]/route.ts'
-      - 'src/app/[locale]/preview/tarot-egypt/**'
-      - 'src/app/[locale]/studio/tarot-egypt/**'
+      - 'src/lib/sandbox/store.ts'
+      - 'scripts/visual-scope.mjs'
+      - '.github/workflows/visual-quality.yml'
+      - 'package*.json'
+      - 'src/app/api/sandbox/\[slug\]/route.ts'
+      - 'src/app/\[locale\]/preview/tarot-egypt/**'
+      - 'src/app/\[locale\]/studio/tarot-egypt/**'
       - '.github/workflows/tarot-reference-media.yml'
   workflow_dispatch:
+concurrency:
+  group: tarot-acceptance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  reference-media:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: node scripts/tarot-media.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: tarot-egypt-licensed-reference-webp
-          path: public/assets/tarot-egypt/reference/
-          if-no-files-found: error
-          retention-days: 14
-
   preview-acceptance:
-    needs: reference-media
     runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
     timeout-minutes: 15
     env:
       SQLITE_DB_PATH: ./data/tarot-qa-live.sqlite
@@ -55,16 +45,11 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: tarot-egypt-licensed-reference-webp
-          path: public/assets/tarot-egypt/reference
       - run: npm run db:migrate
       - run: npm run db:seed
       - run: node scripts/verify-tarot-generated-media.mjs
       - run: npm run build
-      - run: npm install --prefix /tmp/tarot-qa --no-save playwright@1.56.1
-      - run: /tmp/tarot-qa/node_modules/.bin/playwright install --with-deps chromium
+      - run: npm install --prefix /tmp/tarot-qa --no-save --no-package-lock playwright@1.58.2
       - run: node scripts/tarot-preview-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()

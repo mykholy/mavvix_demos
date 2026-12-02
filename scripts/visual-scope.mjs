@@ -13,14 +13,19 @@ const scopedPatterns = [
  /^docs\/30-verticals\/(?:research|media)\/([^/.]+)(?:\.media-manifest\.json|\.md)$/,
  /^public\/assets\/portfolio\/([^/]+)\//,
 ];
+const tarotLocal = file => /^(src\/components\/tarot-egypt\/|src\/lib\/tarot-egypt\/|src\/app\/\[locale\]\/(preview|studio)\/tarot-egypt\/|src\/app\/api\/tarot-preview\/|public\/assets\/tarot-egypt\/|docs\/tarot-egypt\/)/.test(file) || /^(scripts\/(tarot-preview-qa|tarot-media|verify-tarot-generated-media)\.mjs|tests\/unit\/tarot-commerce\.test\.mjs|\.github\/workflows\/tarot-(reference-media|dependency-candidate)\.yml)$/.test(file);
+const tarotIntegration = new Set(['src/proxy.ts','src/lib/sandbox/store.ts','src/app/api/sandbox/[slug]/route.ts','scripts/sandbox-qa.mjs','package-lock.json']);
 export function chooseScope(files,sectors,requested=''){
- const known=new Set([...sectors,'showcase']);
+ const known=new Set([...sectors,'showcase','tarot-egypt']);
  if(requested.trim()){
   if(requested.trim()==='all')return {mode:'all',sectors:[],reason:'manual full run'};
   const selection=[...new Set(requested.split(',').map(x=>x.trim()).filter(Boolean))].sort();
-  if(!selection.length||selection.some(x=>!known.has(x)))throw Error('Unknown visual scope: '+requested);
+  if(!selection.length||selection.some(x=>!known.has(x))||(selection.includes('tarot-egypt')&&selection.length!==1))throw Error('Unknown visual scope: '+requested);
   return {mode:'selected',sectors:selection,reason:'explicit manual selection'};
  }
+ // Tarot has its own protected, browser-tested route family outside the 30-sector registry.
+ // Restrict this exception to its own files and its explicit integration surface.
+ if(files.some(tarotLocal)&&files.every(f=>tarotLocal(f)||tarotIntegration.has(f)||qaInfrastructure.has(f)))return {mode:'selected',sectors:['tarot-egypt'],reason:'Tarot dedicated acceptance + shared integration smoke'};
  const affected=new Set(),shared=[];
  for(const file of files){
   if(qaInfrastructure.has(file))continue;

@@ -26,3 +26,13 @@ test('visual scope: manual input and nonempty cases',()=>{
  assert.throws(()=>filterCases(cases,'typo'));
  assert.throws(()=>filterCases(cases,''));
 });
+
+test('Tarot-only change delegates to focused acceptance, never a general bypass',()=>{
+ const tarot='src/components/tarot-egypt/HeroSlider.tsx';
+ assert.deepEqual(chooseScope([tarot,'src/proxy.ts','src/lib/sandbox/store.ts','src/app/api/sandbox/[slug]/route.ts','scripts/sandbox-qa.mjs','package-lock.json','scripts/visual-scope.mjs'],sectors).sectors,['tarot-egypt']);
+ assert.equal(chooseScope([tarot,forma],sectors).mode,'all');
+ assert.equal(chooseScope([tarot,'src/app/layout.tsx'],sectors).mode,'all');
+ assert.equal(chooseScope(['package-lock.json'],sectors).mode,'all');
+ assert.deepEqual(chooseScope([],sectors,'tarot-egypt').sectors,['tarot-egypt']);
+ assert.throws(()=>chooseScope([],sectors,'tarot-egypt,dental'));
+});

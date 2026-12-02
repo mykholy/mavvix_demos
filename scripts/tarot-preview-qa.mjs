@@ -35,7 +35,8 @@ try{
  const anonymous=await browser.newContext({baseURL:base});
  for(const route of ['/en/preview/tarot-egypt','/ar/studio/tarot-egypt','/en/preview/tarot-egypt/products/TE-001','/api/tarot-preview/media/TE-001'])assert.equal((await anonymous.request.get(route)).status(),401);
  for(const route of ['/api/tarot-preview','/api/sandbox/tarot-egypt'])assert.equal((await anonymous.request.post(route,{headers:{Origin:base},data:{action:'open'}})).status(),401);
- assert.equal((await anonymous.request.get('/en/preview/construction')).status(),200);
+ for(const locale of ['ar','en'])for(const slug of ['construction','wholesale'])assert.equal((await anonymous.request.get('/'+locale+'/preview/'+slug)).status(),200);
+ assert.equal((await anonymous.request.get('/en/showcase')).status(),200);
  await anonymous.close();pass('Private preview access challenge protects pages and APIs; existing public sites remain accessible');
  const page=await context.newPage();
  const errors=[];
@@ -53,7 +54,14 @@ try{
  assert.equal(await page.locator('#collections a[href*="/collections/"]').count(),7);
  assert.equal(await page.locator('#gem-guide figure').count(),8);
  assert.equal(await page.locator('#home img[src*="/assets/tarot-egypt/generated/hero-01.webp"]').count(),1);
- for(let i=2;i<=5;i++){await page.getByRole('button',{name:'Next slide',exact:true}).click();await page.locator('#home img[src$="hero-0'+i+'.webp"]').waitFor();await page.locator('#home img').evaluate(img=>img.decode());}
+ for(let i=2;i<=5;i++){
+  const filename='hero-0'+i+'.webp';
+  const url='/assets/tarot-egypt/generated/'+filename;
+  const response=await context.request.get(url);assert.equal(response.status(),200,filename);assert.match(response.headers()['content-type']??'',/image\/webp/);
+  await page.getByRole('button',{name:'Next slide',exact:true}).click();
+  await page.waitForFunction(name=>{const img=document.querySelector('#home img');return img?.getAttribute('src')?.endsWith(name)&&img.complete&&img.naturalWidth>0;},filename,{timeout:15000});
+  assert.ok(await page.locator('#home img').evaluate(img=>img.naturalWidth>0),filename);
+ }
  await page.getByRole('button',{name:'Slide 1',exact:true}).click();
  await page.locator('#home img[src$="hero-01.webp"]').waitFor();
  for(const image of await page.locator('#gem-guide img').all()){
@@ -111,7 +119,7 @@ try{
  await page.getByLabel('I have permission to use this photograph in the preview.').check();
  const mediaEndpoint='/api/tarot-preview/media/TE-001';
  const response=page.waitForResponse(res=>new URL(res.url()).pathname===mediaEndpoint&&res.request().method()==='POST');
- await page.locator('input[type=file]').setInputFiles('public/assets/tarot-egypt/reference/amethyst.webp');
+ await page.locator('input[type=file]').setInputFiles('public/assets/tarot-egypt/generated/TE-001.webp');
  const upload=await response;
  assert.equal(upload.status(),200,await upload.text());
  await page.getByRole('status').filter({hasText:'Product image saved'}).waitFor();

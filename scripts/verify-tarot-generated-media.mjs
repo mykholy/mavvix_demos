@@ -13,6 +13,7 @@ for(const [name,meta] of Object.entries(manifest)){
  assert.equal(image.length,meta.bytes,name+' byte count');
  assert.equal(createHash('sha256').update(image).digest('hex'),meta.sha256,name+' sha256');
  const dimensions=await sharp(image).metadata();
+ await sharp(image,{failOn:'error'}).raw().toBuffer();
  assert.equal(dimensions.format,'webp');assert.equal(dimensions.width,meta.width);assert.equal(dimensions.height,meta.height);
 }
 console.log('PASS all 35 generated WebP files, checksums, dimensions and manifest paths');
