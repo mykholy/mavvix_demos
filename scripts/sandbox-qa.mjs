@@ -43,10 +43,12 @@ function tag(message) {
   console.log('PASS ' + message);
 }
 
+const tarotPassword=randomUUID()+randomUUID();
+const tarotCredentials={username:'tarot',password:tarotPassword};
 let browser;
 let serverLog = '';
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', base.port, '-H', base.hostname], {
-  env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
+  env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', MAVVIX_TAROT_PREVIEW: 'enabled', MAVVIX_TAROT_PREVIEW_PASSWORD: tarotPassword },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 for (const stream of [server.stdout, server.stderr]) {
@@ -469,6 +471,65 @@ try {
     console.log('PASS desktop and mobile ' + slug);
   }
   tag('30 bilingual workspaces at nine widths, 120 screenshots and Atlas axe audit in both languages');
+  const tarot = await browser.newContext({baseURL:base.origin,reducedMotion:'reduce',httpCredentials:tarotCredentials});
+  const outsider = await browser.newContext({baseURL:base.origin,reducedMotion:'reduce',httpCredentials:tarotCredentials});
+  const tp=await tarot.newPage();
+  const tBefore=snapshotLive();
+  const preview='/en/preview/tarot-egypt';
+  assert.equal((await tp.goto(preview)).status(),200);
+  await tp.getByRole('textbox',{name:'Search products'}).fill('Amethyst cluster');
+  await tp.getByRole('button',{name:'Add to bag',exact:true}).click();
+  await tp.getByRole('button',{name:'Save order request',exact:true}).click();
+  await tp.getByRole('status').filter({hasText:'Request saved without payment'}).waitFor();
+  const api='/api/tarot-preview';
+  const origin={Origin:base.origin};
+  const call=async(ctx,data)=>request(ctx,api,{method:'POST',headers:origin,data});
+  const date=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+  const book={action:'book',id:randomUUID(),sessionId:'00000000-0000-4000-8000-000000000101',date,slot:'10:00'};
+  const firstBooking=await call(tarot,book);
+  assert.equal(firstBooking.status(),200,await firstBooking.text());
+  const state=(await firstBooking.json()).state;
+  assert.equal(state.orders.length,1);
+  assert.equal(state.bookings.length,1);
+  assert.equal((await call(tarot,{...book,id:randomUUID()})).status(),409);
+  assert.equal((await call(tarot,book)).status(),200);
+  const save=await call(tarot,{action:'settings',revision:state.revision,settings:{...state.settings,announcement:{ar:'إعلان اختبار تاروت',en:'Tarot QA announcement'}}});
+  assert.equal(save.status(),200,await save.text());
+  await tp.goto(preview);
+  await tp.getByText('Tarot QA announcement',{exact:true}).waitFor();
+  const sharp=(await import('sharp')).default;
+  const testImage=await sharp({create:{width:80,height:80,channels:3,background:'#4c2c69'}}).webp().toBuffer();
+  const photoPath='/api/tarot-preview/media/TE-001';
+  const uploaded=await request(tarot,photoPath,{method:'POST',headers:{Origin:base.origin,'Content-Type':'image/webp'},data:testImage});
+  assert.equal(uploaded.status(),200,await uploaded.text());
+  const savedPhoto=await request(tarot,photoPath,{method:'GET'});
+  assert.equal(savedPhoto.status(),200);
+  assert.equal(savedPhoto.headers()['content-type'],'image/webp');
+  await outsider.request.get(preview);
+  assert.equal((await request(outsider,photoPath)).status(),404);
+  assert.equal((await request(tarot,photoPath,{method:'POST',headers:{Origin:base.origin,'Content-Type':'image/webp'},data:Buffer.from('not an image')})).status(),422);
+  await tp.goto(preview);
+  await tp.locator('#shop img[src*="/api/tarot-preview/media/TE-001"]').waitFor();
+  const other=await outsider.newPage();
+  await other.goto(preview);
+  assert.equal(await other.getByText('Tarot QA announcement',{exact:true}).count(),0);
+  assert.equal((await request(tarot,api,{method:'POST',headers:{Origin:'https://example.invalid'},data:book})).status(),403);
+  for(const locale of ['ar','en'])for(const route of ['preview','studio']){
+   assert.equal((await tp.goto('/'+locale+'/'+route+'/tarot-egypt')).status(),200);
+   for(const width of [390,1440]){
+    await tp.setViewportSize({width,height:900});
+    assert.ok(await tp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Tarot overflow '+locale+' '+route+' '+width);
+    const name='tarot-egypt-'+locale+'-'+route+'-'+width+'.png';
+    await tp.screenshot({path:join(out,name),fullPage:route==='studio',animations:'disabled'});shots.push(name);
+   }
+  }
+  assert.deepEqual(snapshotLive(),tBefore,'Tarot must not change live SQLite records');
+  const removed=await request(tarot,photoPath,{method:'POST',headers:{Origin:base.origin,'Content-Type':'application/x-tarot-remove'}});
+  assert.equal(removed.status(),200);
+  assert.equal((await request(tarot,photoPath,{method:'GET'})).status(),404);
+  await tarot.close();await outsider.close();
+  tag('Tarot isolated commerce, order persistence, collision prevention, settings propagation and eight responsive captures');
+
 } finally {
   writeFileSync(join(out, 'report.json'), JSON.stringify({ passed: stages, screenshots: shots }, null, 2) + '\n');
   await browser?.close();

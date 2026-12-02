@@ -1,0 +1,32 @@
+name: Tarot dependency lock repair candidate
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/tarot-dependency-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lock-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve patched version from official npm registry
+        run: |
+          npm view cross-spawn@7.1.0 version dist.integrity dist.tarball dependencies engines --json
+          npm audit fix --package-lock-only --ignore-scripts --audit-level=high
+          node -e 'console.log("LOCK_CANDIDATE", JSON.stringify(require("./package-lock.json").packages["node_modules/cross-spawn"]))'
+          git diff --stat -- package.json package-lock.json
+          git diff -- package.json package-lock.json
+      - name: Verify updated candidate
+        run: npm audit --audit-level=high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tarot-dependency-lock-candidate
+          path: package-lock.json
+          retention-days: 7

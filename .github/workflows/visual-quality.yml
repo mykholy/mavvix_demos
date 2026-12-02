@@ -53,16 +53,21 @@ jobs:
           MAVVIX_REQUESTED_SCOPE: ${{ inputs.sectors || 'all' }}
         run: node scripts/visual-scope.mjs
       - name: Locked install
+        if: steps.scope.outputs.sectors != 'tarot-egypt' || github.event_name == 'workflow_dispatch'
         run: npm ci
       - name: Fresh isolated database schema + authored data
+        if: steps.scope.outputs.sectors != 'tarot-egypt'
         run: |
           npm run db:migrate
           npm run db:seed
       - name: Production build
+        if: steps.scope.outputs.sectors != 'tarot-egypt'
         run: npm run build
       - name: Install pinned Playwright API and axe audit (browser preinstalled in official container)
+        if: steps.scope.outputs.sectors != 'tarot-egypt'
         run: npm install --prefix /tmp/mavvix-visual-qa --no-save --no-package-lock playwright@1.58.2 axe-core@4.10.3
       - name: Inspect actual mobile, tablet and desktop AR/EN browser layouts and record screenshots
+        if: steps.scope.outputs.sectors != 'tarot-egypt'
         env:
           MAVVIX_VISUAL_SECTORS: ${{ steps.scope.outputs.sectors }}
         run: node scripts/visual-qa.mjs
@@ -75,11 +80,28 @@ jobs:
         run: |
           node scripts/bootstrap-public-demo.mjs
           npm run test:e2e
+      - name: Delegate Tarot-only PR to required dedicated acceptance
+        if: steps.scope.outputs.sectors == 'tarot-egypt' && github.event_name == 'pull_request'
+        run: echo 'Tarot Egypt runs its own full browser acceptance workflow; general portfolio sweep not required for this scoped PR.'
+      - name: Run Tarot acceptance for manual targeted request
+        if: steps.scope.outputs.sectors == 'tarot-egypt' && github.event_name == 'workflow_dispatch'
+        env:
+          MAVVIX_SANDBOX_DB_PATH: ./data/tarot-manual-sandbox.sqlite
+          MAVVIX_TAROT_QA_PACKAGES: /tmp/mavvix-visual-qa
+        run: |
+          npm run db:migrate
+          npm run db:seed
+          node scripts/verify-tarot-generated-media.mjs
+          npm run build
+          npm install --prefix /tmp/mavvix-visual-qa --no-save --no-package-lock playwright@1.58.2
+          node scripts/tarot-preview-qa.mjs
       - name: Upload image artifacts, issue ledger and accessibility results even on failure
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mavvix-visual-qa-${{ github.run_id }}
-          path: artifacts/visual-qa
+          path: |
+            artifacts/visual-qa
+            test-results/tarot-preview
           retention-days: 30
           if-no-files-found: warn
