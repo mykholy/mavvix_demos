@@ -36,12 +36,19 @@ function read(d=db()){const row=d.prepare('SELECT revision,document FROM tarot_c
 function write(d:DatabaseSync,revision:number,config:LiveConfig){d.prepare('UPDATE tarot_config SET revision=?,document=? WHERE id=1').run(revision+1,JSON.stringify(config));}
 function rowRecord(row:Record<string,unknown>):LiveRecord{return {reference:String(row.reference),kind:row.kind as LiveRecord['kind'],status:row.status as OrderStatus,createdAt:String(row.created_at),updatedAt:String(row.updated_at),payload:JSON.parse(String(row.payload))};}
 export function getPublic(){return publicConfig(read().config);}
-export function getAdmin(){return {...read(),records:db().prepare('SELECT * FROM tarot_requests ORDER BY created_at DESC LIMIT 500').all().map(rowRecord)};}
+export function getAdmin(page=1,query='',kind?:'order'|'booking'){
+ const d=db(),where='WHERE (? IS NULL OR kind=?) AND (? = \'\' OR instr(lower(reference),lower(?))>0 OR instr(lower(payload),lower(?))>0)';
+ const args=[kind??null,kind??null,query,query,query] as const;
+ const total=Number(d.prepare('SELECT count(*) AS n FROM tarot_requests '+where).get(...args)?.n);
+ const stats=d.prepare("SELECT count(*) AS total,coalesce(sum(kind='order'),0) AS orders,coalesce(sum(kind='booking'),0) AS bookings,coalesce(sum(status='pending'),0) AS pending FROM tarot_requests").get()!;
+ const pages=Math.max(1,Math.ceil(total/50)),current=Math.min(page,pages);
+ return {...read(),records:d.prepare('SELECT * FROM tarot_requests '+where+' ORDER BY created_at DESC LIMIT 50 OFFSET ?').all(...args,(current-1)*50).map(rowRecord),page:current,pages,total,stats:{orders:Number(stats.orders),bookings:Number(stats.bookings),pending:Number(stats.pending)}};
+}
 export function adminValid(token:string|undefined){const s=secret();if(!s||!token||! /^[a-f0-9]{64}$/.test(token))return false;return !!db().prepare('SELECT 1 FROM tarot_admin_sessions WHERE token_hash=? AND credential_hash=? AND expires_at>?').get(hash(token),hash(s.email+'\0'+s.password),Date.now());}
 export function adminLogin(email:string,password:string){const s=secret();if(!s||!equal(s.email,email.trim().toLowerCase())||!equal(s.password,password))return null;return transaction(d=>{d.prepare('DELETE FROM tarot_admin_sessions WHERE expires_at<=?').run(Date.now());const token=randomBytes(32).toString('hex');d.prepare('INSERT INTO tarot_admin_sessions VALUES(?,?,?)').run(hash(token),hash(s.email+'\0'+s.password),Date.now()+8*3600000);return token;});}
 export function adminLogout(token:string|undefined){if(token&&/^[a-f0-9]{64}$/.test(token))db().prepare('DELETE FROM tarot_admin_sessions WHERE token_hash=?').run(hash(token));}
 function reserved(d:DatabaseSync,date:string){return d.prepare("SELECT payload FROM tarot_requests WHERE kind='booking' AND status!='cancelled' AND json_extract(payload,'$.date')=?").all(date).map(x=>{const p=JSON.parse(String(x.payload));return {start:minutes(p.slot),end:minutes(p.slot)+p.duration};});}
-function images(c:LiveConfig){return [c.logo,...c.slides.map(x=>x.image),...c.categories.map(x=>x.image),...c.products.map(x=>x.image),...c.services.map(x=>x.image)].filter((x):x is string=>!!x);}
+function images(c:LiveConfig){return [c.logo,...c.slides.map(x=>x.image),...c.categories.map(x=>x.image),...c.products.map(x=>x.image),...c.services.map(x=>x.image),...c.blocks.map(x=>x.image),...(c.zodiac??[]).map(x=>x.image)].filter((x):x is string=>!!x);}
 export function storeMedia(bytes:Uint8Array){return transaction(d=>{const id=hash(bytes);if(!d.prepare('SELECT 1 FROM tarot_media WHERE id=?').get(id)){const size=Number(d.prepare('SELECT coalesce(sum(length(bytes)),0) AS n FROM tarot_media').get()?.n);if(size+bytes.byteLength>500*1024*1024)return null;d.prepare('INSERT INTO tarot_media VALUES(?,?,?)').run(id,bytes,new Date().toISOString());}return id;});}
 export function readMedia(id:string,admin=false){if(!/^[a-f0-9]{64}$/.test(id)||(!admin&&!images(getPublic()).includes(id)))return null;return db().prepare('SELECT bytes FROM tarot_media WHERE id=?').get(id)?.bytes as Uint8Array|undefined;}
 export function mutatePublic(a:PublicAction){
@@ -68,7 +75,7 @@ export function mutatePublic(a:PublicAction){
  });
 }
 export function mutateAdmin(a:AdminAction){
- if(a.action==='read')return getAdmin();
+ if(a.action==='read')return getAdmin(a.page??1,a.query??'',a.kind);
  const result=transaction(d=>{
  const current=read(d);
  if(a.action==='save'){

@@ -15,9 +15,10 @@ export const productSchema=z.object({id:slug,category:slug,name:tr,description:l
 export const serviceSchema=z.object({id:slug,name:tr,description:longText,price:price.nullable(),duration:z.number().int().min(15).max(240),image:imageId.nullable(),visible:z.boolean()}).strict();
 export const slideSchema=z.object({id:slug,title:tr,description:longText,cta:tr,route:z.enum(['shop','sessions','about','guide']),image:imageId.nullable(),art:z.enum(['hero-01','hero-02','hero-03','hero-04','hero-05']),visible:z.boolean()}).strict();
 const social=z.object({label:z.string().trim().min(1).max(30),url:z.url().refine(v=>v.startsWith('https://'))}).strict();
-export const blockSchema=z.object({id:z.enum(['collections','featured','story','gifts','services','tools','guide','social','faq','tracking']),title:tr,description:longText,visible:z.boolean()}).strict();
+export const blockSchema=z.object({id:slug,title:tr,description:longText,visible:z.boolean(),image:imageId.nullable().optional(),cta:tr.optional(),route:z.enum(['shop','sessions','about','guide','track']).optional()}).strict();
+export const zodiacSchema=z.object({id:slug,name:tr,period:tr,description:longText,stone:longText,image:imageId.nullable()}).strict();
 const faqSchema=z.object({id:slug,question:tr,answer:longText}).strict();
-export const configSchema=z.object({brand:tr,headline:tr,intro:longText,announcement:tr,logo:imageId.nullable(),primary:z.string().regex(/^#[a-f0-9]{6}$/i),accent:z.string().regex(/^#[a-f0-9]{6}$/i),surface:z.string().regex(/^#[a-f0-9]{6}$/i),whatsapp:z.string().regex(/^\d{8,15}$/).or(z.literal('')),phone:z.string().max(30),email:z.email().or(z.literal('')),address:longText,social:z.array(social).max(10),shipping:price,shippingEnabled:z.boolean(),slides:z.array(slideSchema).max(12).refine(v=>unique(v.map(x=>x.id))),autoplay:z.boolean(),categories:z.array(categorySchema).max(100).refine(v=>unique(v.map(x=>x.id))),products:z.array(productSchema).max(1000).refine(v=>unique(v.map(x=>x.id))),services:z.array(serviceSchema).max(100).refine(v=>unique(v.map(x=>x.id))),week:z.array(windows).length(7),exceptions:z.array(z.object({date,windows}).strict()).max(365).refine(v=>unique(v.map(x=>x.date))),step:z.number().int().min(15).max(120),bookingHorizon:z.number().int().min(1).max(180),blocks:z.array(blockSchema).max(10).refine(v=>unique(v.map(x=>x.id))),faq:z.array(faqSchema).max(50).refine(v=>unique(v.map(x=>x.id))),orderThankYou:longText,bookingThankYou:longText,privacy:longText,terms:longText}).strict().superRefine((c,ctx)=>{
+export const configSchema=z.object({brand:tr,headline:tr,intro:longText,announcement:tr,logo:imageId.nullable(),primary:z.string().regex(/^#[a-f0-9]{6}$/i),accent:z.string().regex(/^#[a-f0-9]{6}$/i),surface:z.string().regex(/^#[a-f0-9]{6}$/i),whatsapp:z.string().regex(/^\d{8,15}$/).or(z.literal('')),phone:z.string().max(30),email:z.email().or(z.literal('')),address:longText,social:z.array(social).max(10),shipping:price,shippingEnabled:z.boolean(),slides:z.array(slideSchema).max(12).refine(v=>unique(v.map(x=>x.id))),autoplay:z.boolean(),categories:z.array(categorySchema).max(100).refine(v=>unique(v.map(x=>x.id))),products:z.array(productSchema).max(1000).refine(v=>unique(v.map(x=>x.id))),services:z.array(serviceSchema).max(100).refine(v=>unique(v.map(x=>x.id))),week:z.array(windows).length(7),exceptions:z.array(z.object({date,windows}).strict()).max(365).refine(v=>unique(v.map(x=>x.date))),step:z.number().int().min(15).max(120),bookingHorizon:z.number().int().min(1).max(180),zodiac:z.array(zodiacSchema).max(12).refine(v=>unique(v.map(x=>x.id))).optional(),blocks:z.array(blockSchema).max(24).refine(v=>unique(v.map(x=>x.id))),faq:z.array(faqSchema).max(50).refine(v=>unique(v.map(x=>x.id))),orderThankYou:longText,bookingThankYou:longText,privacy:longText,terms:longText}).strict().superRefine((c,ctx)=>{
  for(const p of c.products){if(!c.categories.some(x=>x.id===p.category)){ctx.addIssue({code:'custom',message:'Unknown product category: '+p.id});}if(p.visible&&(p.price===null||!p.image||!p.description.ar||!p.description.en||!c.categories.some(x=>x.id===p.category&&x.visible)))ctx.addIssue({code:'custom',message:'Published product requires price, real photo, description and active category: '+p.id});}
  for(const s of c.services)if(s.visible&&(s.price===null||!s.description.ar||!s.description.en))ctx.addIssue({code:'custom',message:'Published service requires price and description: '+s.id});
 });
@@ -26,7 +27,21 @@ export type LiveProduct=z.infer<typeof productSchema>;
 export type LiveService=z.infer<typeof serviceSchema>;
 export type LiveSlide=z.infer<typeof slideSchema>;
 const t=(ar:string,en:string)=>({ar,en});
-export const initialConfig:LiveConfig={
+export const initialZodiac=[
+ ['capricorn','الجدي','Capricorn','22 ديسمبر – 19 يناير','Dec 22 – Jan 19'],
+ ['aquarius','الدلو','Aquarius','20 يناير – 18 فبراير','Jan 20 – Feb 18'],
+ ['pisces','الحوت','Pisces','19 فبراير – 20 مارس','Feb 19 – Mar 20'],
+ ['aries','الحمل','Aries','21 مارس – 19 أبريل','Mar 21 – Apr 19'],
+ ['taurus','الثور','Taurus','20 أبريل – 20 مايو','Apr 20 – May 20'],
+ ['gemini','الجوزاء','Gemini','21 مايو – 20 يونيو','May 21 – Jun 20'],
+ ['cancer','السرطان','Cancer','21 يونيو – 22 يوليو','Jun 21 – Jul 22'],
+ ['leo','الأسد','Leo','23 يوليو – 22 أغسطس','Jul 23 – Aug 22'],
+ ['virgo','العذراء','Virgo','23 أغسطس – 22 سبتمبر','Aug 23 – Sep 22'],
+ ['libra','الميزان','Libra','23 سبتمبر – 22 أكتوبر','Sep 23 – Oct 22'],
+ ['scorpio','العقرب','Scorpio','23 أكتوبر – 21 نوفمبر','Oct 23 – Nov 21'],
+ ['sagittarius','القوس','Sagittarius','22 نوفمبر – 21 ديسمبر','Nov 22 – Dec 21']
+].map(([id,ar,en,periodAr,periodEn])=>({id,name:t(ar,en),period:t(periodAr,periodEn),description:t('',''),stone:t('',''),image:null}));
+export const initialConfig:LiveConfig={zodiac:initialZodiac,
  brand:tarotDefaults.brand,headline:tarotDefaults.headline,intro:tarotDefaults.intro,announcement:t('تاروت إيجيبت | اكتشفي عالمنا','Tarot Egypt | Discover our world'),logo:null,primary:'#160F24',accent:'#C5A36A',surface:'#F7F2E9',whatsapp:'201080827117',phone:'01080827117',email:'',address:t('',''),social:brandProfile.social,shipping:0,shippingEnabled:false,
  slides:[
  {id:'stones',title:t('عالم من الجمال والتفاصيل الفريدة','A world of extraordinary details'),description:t('الأحجار والإكسسوارات والرموز المصرية.','Gemstones, accessories and Egyptian symbolism.'),cta:t('اكتشفي المتجر','Explore the boutique'),route:'shop',image:null,art:'hero-01',visible:true},
@@ -64,7 +79,7 @@ export type PublicAction=z.infer<typeof publicActionSchema>;
 export const adminActionSchema=z.discriminatedUnion('action',[
  z.object({action:z.literal('save'),revision:z.number().int().nonnegative(),config:configSchema}).strict(),
  z.object({action:z.literal('status'),reference:z.string().regex(/^TE-[OB]-[A-F0-9]{16}$/),status:z.enum(['pending','confirmed','processing','shipped','completed','cancelled'])}).strict(),
- z.object({action:z.literal('read')}).strict()
+ z.object({action:z.literal('read'),page:z.number().int().min(1).max(100000).optional(),query:z.string().trim().max(120).optional(),kind:z.enum(['order','booking']).optional()}).strict()
 ]);
 export type AdminAction=z.infer<typeof adminActionSchema>;
 export type OrderStatus='pending'|'confirmed'|'processing'|'shipped'|'completed'|'cancelled';
