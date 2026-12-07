@@ -1,21 +1,14 @@
 {
-  "name": "mavvix-demo-factory",
-  "version": "2.0.0",
+  "name": "mavvix-tarot-egypt",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "db:migrate": "node scripts/migrate.mjs",
-    "db:seed": "node scripts/seed.mjs",
-    "sandbox:cleanup": "node scripts/cleanup-sandbox.mjs",
-    "test:unit": "node scripts/verify-vertical-registry.mjs && node --test --test-concurrency=1 tests/unit/*.test.mjs",
-    "test:e2e": "node scripts/sandbox-qa.mjs",
-    "test:a11y": "node scripts/visual-qa.mjs",
-    "qa:handoff": "node scripts/handoff-audit.mjs",
-    "test:registry": "node scripts/verify-vertical-registry.mjs"
+    "test:media": "node scripts/verify-tarot-generated-media.mjs",
+    "test:e2e": "node scripts/tarot-live-qa.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -39,5 +32,8 @@
     "postcss": "^8.5.2",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22.13.0 <23"
   }
 }

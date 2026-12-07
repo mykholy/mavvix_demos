@@ -1,13 +1,13 @@
 import 'server-only';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdirSync,existsSync,realpathSync,statSync,chmodSync,readFileSync} from 'node:fs';
+import {mkdirSync,chmodSync,readFileSync} from 'node:fs';
 import {dirname,resolve,isAbsolute} from 'node:path';
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {initialConfig,configSchema,publicConfig,allowedSlots,minutes,cairoNow,type AnalyticsDays,type LiveAnalytics,type LiveConfig,type PublicAction,type AdminAction,type LiveRecord,type OrderStatus} from './live-model';
 import {applyEditorialSeed} from './editorial-seed';
 import {applyLaunchSeed} from './launch-seed';
 export const ADMIN_COOKIE='tarot_egypt_admin';
-export const liveEnabled=()=>process.env.MAVVIX_TAROT_LIVE==='enabled';
+export const liveEnabled=()=>process.env.MAVVIX_TAROT_LIVE!=='disabled';
 const hash=(v:string|Uint8Array)=>createHash('sha256').update(v).digest('hex');
 const equal=(a:string,b:string)=>timingSafeEqual(Buffer.from(hash(a),'hex'),Buffer.from(hash(b),'hex'));
 function secret(){const email=process.env.MAVVIX_TAROT_ADMIN_EMAIL?.trim().toLowerCase(),password=process.env.MAVVIX_TAROT_ADMIN_PASSWORD;if(!email||!password||password.length<24||password.length>256)return null;return {email,password};}
@@ -17,11 +17,6 @@ function db(){
  const file=process.env.MAVVIX_TAROT_DB_PATH;
  if(!file||!isAbsolute(file))throw Error('Tarot requires a dedicated absolute persistent database path');
  mkdirSync(dirname(file),{recursive:true,mode:0o700});
- const canonical=(p:string):string=>existsSync(p)?realpathSync(p):resolve(realpathSync(dirname(p)),p.split('/').pop()!);
- for(const other of [process.env.SQLITE_DB_PATH||resolve('data/mavvix-demo.sqlite'),process.env.MAVVIX_SANDBOX_DB_PATH||resolve(dirname(process.env.SQLITE_DB_PATH||resolve('data/mavvix-demo.sqlite')),'mavvix-sandbox.sqlite')]){
-  const a=resolve(other),b=resolve(file);
-  if(a===b||(existsSync(a)&&existsSync(b)&&(canonical(a)===canonical(b)|| (statSync(a).ino===statSync(b).ino&&statSync(a).dev===statSync(b).dev))))throw Error('Tarot database must be separate');
- }
  const d=new DatabaseSync(file);chmodSync(file,0o600);
  d.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;
  CREATE TABLE IF NOT EXISTS tarot_config(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL,document TEXT NOT NULL);

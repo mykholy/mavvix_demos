@@ -1,4 +1,4 @@
-import type { SandboxWorkspace } from '@/lib/sandbox/model';
+
 export type Lang = 'ar' | 'en';
 export const categories = [
  ['stones','الأحجار والكريستال','Gemstones & crystals'],
@@ -30,7 +30,7 @@ export const brandProfile = {
 };
 export const referenceBySku:Record<string,string>={'TE-001':'amethyst','TE-002':'rose-quartz','TE-003':'clear-quartz','TE-005':'tourmaline','TE-009':'aventurine','TE-010':'lapis','TE-014':'rose-bracelet','TE-016':'lapis-bracelet'};
 export const products = names.map(([category,ar,en],i)=>({id:'TE-'+String(i+1).padStart(3,'0'),category,name:{ar,en},price:250+((i*137)%1000),verification:'unconfirmed_sample' as const}));
-export const tarotDefaults: SandboxWorkspace = {
+export const tarotDefaults = {
  brand:{ar:'ولاء محسن | تاروت إيجيبت',en:'Tarot Egypt | Walaa Mohsen'}, mark:'TE', accent:'#C5A36A',
  headline:{ar:'عالم من الجمال والتأمل والتفاصيل الفريدة',en:'Beauty, reflection & meaningful details'},
  intro:{ar:'اكتشفي مختارات من الأحجار والإكسسوارات، وتعرفي على تجارب تاروت إيجيبت الشخصية.',en:'Explore curated gemstones, accessories and personal reflection experiences.'},

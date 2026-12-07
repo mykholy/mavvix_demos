@@ -8,7 +8,7 @@ export const dynamic='force-dynamic';
 const json=(data:object,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 export async function POST(request:NextRequest){
  if(!liveEnabled())return json({error:'notFound'},404);
- const origin=process.env.MAVVIX_SANDBOX_ORIGIN||request.nextUrl.origin;
+ const origin=process.env.TAROT_PUBLIC_ORIGIN||(process.env.NODE_ENV==='production'?'':request.nextUrl.origin);
  if(request.headers.get('origin')!==origin||(request.headers.get('sec-fetch-site')&&!['same-origin'].includes(request.headers.get('sec-fetch-site')!)))return json({error:'origin'},403);
  if(request.headers.get('content-type')?.split(';')[0]!=='application/json')return json({error:'invalid'},415);
  const reader=request.body?.getReader();if(!reader)return json({error:'invalid'},400);

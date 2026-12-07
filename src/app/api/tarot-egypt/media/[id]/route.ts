@@ -11,7 +11,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
  if(!liveEnabled()||(await params).id!=='upload')return json({error:'notFound'},404);
  try{
  if(!adminValid(request.cookies.get(ADMIN_COOKIE)?.value))return json({error:'unauthorized'},401);
- if(request.headers.get('origin')!==(process.env.MAVVIX_SANDBOX_ORIGIN||request.nextUrl.origin))return json({error:'origin'},403);
+ if(request.headers.get('origin')!==(process.env.TAROT_PUBLIC_ORIGIN||(process.env.NODE_ENV==='production'?'':request.nextUrl.origin)))return json({error:'origin'},403);
  if(!checkRateLimit('tarot-live-media:'+getRequestIdentity(request),30).allowed)return json({error:'rateLimit'},429);
  if(!['image/webp','image/jpeg','image/png'].includes(request.headers.get('content-type')??''))return json({error:'invalid'},415);
  const reader=request.body?.getReader();if(!reader)return json({error:'invalid'},400);const chunks:Uint8Array[]=[];let size=0;

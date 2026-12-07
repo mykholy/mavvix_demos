@@ -11,7 +11,7 @@ const email='qa@example.invalid',password=randomUUID()+randomUUID();
 const {chromium}=await import(pathToFileURL(join(process.env.MAVVIX_TAROT_QA_PACKAGES||'/tmp/tarot-qa','node_modules/playwright/index.mjs')).href);
 const checks=[];let browser,server,log='';
 function pass(s){checks.push(s);console.log('PASS '+s)}
-function start(){const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','31470','-H','127.0.0.1'],{env:{...process.env,MAVVIX_TAROT_LIVE:'enabled',MAVVIX_TAROT_DB_PATH:db,MAVVIX_TAROT_ADMIN_EMAIL:email,MAVVIX_TAROT_ADMIN_PASSWORD:password,MAVVIX_SANDBOX_ORIGIN:base},stdio:['ignore','pipe','pipe']});for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{log=(log+b).slice(-8000)});return child}
+function start(){const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','31470','-H','127.0.0.1'],{env:{...process.env,MAVVIX_TAROT_LIVE:'enabled',MAVVIX_TAROT_DB_PATH:db,MAVVIX_TAROT_ADMIN_EMAIL:email,MAVVIX_TAROT_ADMIN_PASSWORD:password,TAROT_PUBLIC_ORIGIN:base},stdio:['ignore','pipe','pipe']});for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{log=(log+b).slice(-8000)});return child}
 async function ready(){for(let i=0;i<90;i++){try{if((await fetch(base+'/en/tarot-egypt')).ok)return}catch{}await sleep(500)}throw Error('Server unavailable: '+log)}
 const cookies=async ctx=>(await ctx.cookies()).map(c=>c.name+'='+c.value).join('; ');
 const api=async(ctx,data)=>ctx.request.post('/api/tarot-egypt',{headers:{Origin:base,Cookie:await cookies(ctx)},data});
@@ -23,7 +23,7 @@ try{
  server=start();await ready();browser=await chromium.launch();const visitor=await browser.newContext({baseURL:base,reducedMotion:'reduce'}),operator=await browser.newContext({baseURL:base,reducedMotion:'reduce'}),outsider=await browser.newContext({baseURL:base});
  const page=await visitor.newPage(),admin=await operator.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));admin.on('pageerror',e=>errors.push(e.message));
- assert.equal((await visitor.request.get(p)).status(),200);assert.equal((await visitor.request.get('/en/preview/tarot-egypt',{maxRedirects:0})).status(),307);
+ assert.equal((await visitor.request.get('/',{maxRedirects:0})).status(),307);assert.equal((await visitor.request.get(p)).status(),200);assert.equal((await visitor.request.get('/en/preview/dental')).status(),404);assert.equal((await visitor.request.get('/sitemap.xml')).status(),200);assert.equal((await visitor.request.get('/en/preview/tarot-egypt',{maxRedirects:0})).status(),307);
  assert.equal((await api(visitor,{action:'read'})).status(),401);assert.equal((await api(visitor,{action:'analytics',days:30})).status(),401);
  assert.equal((await visitor.request.post('/api/tarot-egypt/media/upload',{headers:{Origin:base,'Content-Type':'image/webp'},data:Buffer.from('bad')})).status(),401);
  await admin.goto(a);await admin.getByRole('heading',{name:'Welcome back'}).waitFor();await admin.screenshot({path:join(output,'admin-login.png'),fullPage:true});

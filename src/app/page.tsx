@@ -1,6 +1,1 @@
-import { redirect } from 'next/navigation';
-
-export default function RootPage() {
-  redirect('/ar/showcase');
-}
-
+import {redirect} from 'next/navigation';export default function Page(){redirect('/ar/tarot-egypt')}
